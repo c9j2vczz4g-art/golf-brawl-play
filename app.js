@@ -16075,6 +16075,37 @@ function fcScorecard(A){try{const J=A.J2||{},dn={raw:.05,under:.5,perfect:1,over
  ['🥨','Texture',J.tex||0],['💡','Creativity',J.cre||0],['🎨','Plating',A.pres||0],['🎰','Randomizer',A.rand||0]];
  return '<div style="font:900 12px Nunito;color:#ffd740;letter-spacing:1px;margin:8px 0 4px">📋 JUDGING CRITERIA</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font:800 12px Nunito">'+C.map(([e,n,v])=>{const [g,c]=FCSC_G(Math.max(0,Math.min(1,v)));return `<span style="display:flex;justify-content:space-between"><span>${e} ${n}</span><b style="color:${c}">${g}</b></span>`}).join('')+'</div>'}catch(e){return ''}}
 if(typeof fc4Report==='function'){fc4Report=(o=>function(d){let h=o.apply(this,arguments);try{if(d&&d.A&&!d.A.empty)h+=fcScorecard(d.A)}catch(e){}return h})(fc4Report)}
+/* ---------- flavor pairings: classic (+), bold (++ creativity), clash (roasted) ---------- */
+const FCP_L=[
+ /* classics */
+ ['bacon','maple','c'],['pork','maple','c'],['garlic','butter','c'],['tomato','basil','c'],['tomato','mozz','c'],['basil','mozz','c'],['lime','cilantro','c'],['chili','lime','c'],['avocado','lime','c'],['ginger','soy','c'],['ginger','scallion','c'],
+ ['salmon','dill','c'],['salmon','lemon','c'],['lamb','mint','c'],['lamb','rosemary','c'],['steak','rosemary','c'],['steak','butter','c'],['steak','blackpep','c'],['chicken','thyme','c'],['chicken','lemon','c'],['duck','orange','c'],['duck','cherry','c'],
+ ['pork','apple','c'],['shrimp','garlic','c'],['mussels','wine','c'],['clams','wine','c'],['lobster','butter','c'],['crab','butter','c'],['scallop','bacon','c'],['beef','mushroom','c'],['mushroom','thyme','c'],['potato','rosemary','c'],
+ ['pasta','pesto','c'],['pasta','parm','c'],['spag','marinara','c'],['mac','cheddar','c'],['rice','coconutmilk','c'],['curry','naan','c'],['tofu','sesame','c'],['tuna','sesame','c'],['eggplant','miso','c'],['beans','cumin','c'],['carrot','ginger','c'],
+ ['tortilla','salsa','c'],['chorizo','egg','c'],['egg','bacon','c'],['apple','cinnamon','c'],['banana','pbut','c'],['straw','cream','c'],['peach','cream','c'],['pumpkin','nutmeg','c'],['sweetpot','cinnamon','c'],['corn','butter','c'],
+ /* bold: weird but good */
+ ['chili','choc','b','Chili and chocolate'],['watermelonj','feta','b','Watermelon and feta'],['melon','feta','b','Melon and feta'],['honey','bluecheese','b','Honey and blue cheese'],['fig','goatcheese','b','Fig and goat cheese'],
+ ['straw','blackpep','b','Strawberry and black pepper'],['mango','chili','b','Mango and chili'],['pineapple','chili','b','Pineapple and chili'],['pineapple','ham','b','Pineapple and ham'],['peach','bacon','b','Peach and bacon'],
+ ['coffee','steak','b','Coffee-rubbed steak'],['coffee','brisket','b','Coffee and brisket'],['miso','caramel','b','Miso caramel'],['kimchi','cheddar','b','Kimchi and cheddar'],['kimchi','bacon','b','Kimchi and bacon'],['gochujang','honey','b','Gochujang honey'],
+ ['popcorn','caramel','b','Caramel popcorn'],['pretzel','choc','b','Pretzel and chocolate'],['chips','icecream','b','Chips and ice cream'],['avocado','choc','b','Avocado chocolate'],['durian','coconutmilk','b','Durian and coconut'],
+ ['pickle','hotchips','b','Pickles and hot chips'],['saffron','orange','b','Saffron and orange'],['cardamom','coffee','b','Cardamom coffee'],['tahini','choc','b','Tahini and chocolate'],['wasabi','avocado','b','Wasabi avocado'],['maple','sriracha','b','Maple sriracha'],
+ ['lemongrass','coconutmilk','b','Lemongrass and coconut'],['mint','watermelonj','b','Mint and watermelon'],['beet','goatcheese','b','Beet and goat cheese'],['plantain','chili','b','Spicy plantain'],
+ /* clashes: roasted */
+ ['salmon','choc','x','Salmon and chocolate'],['oysters','ketchup','x','Oysters and ketchup'],['tuna','marsh','x','Tuna and marshmallows'],['sardines','icecream','x','Sardines and ice cream'],['steak','gummy','x','Steak with gummy bears'],
+ ['shrimp','oreo','x','Shrimp and Oreos'],['crickets','milkshake','x','Crickets in a milkshake'],['spam','caramel','x','Spam in caramel'],['babyfood','steak','x','Steak with baby food'],['energy','curry','x','Energy drink curry'],['gatorade','pasta','x','Gatorade pasta'],['anchovy','straw','x','Anchovies and strawberries']];
+const FCP_N=id=>((window.FC_ING||FC_ING)[id]||{n:id}).n;
+fc2Analyze=(o=>function(items,RZ){const A=o.apply(this,arguments);try{const ids=new Set();(items||[]).forEach(i=>{if(!i)return;ids.add(i.id);(i.sea||[]).forEach(s=>ids.add(s));(i.bl||[]).forEach(s=>ids.add(s))});
+ A.pairs=FCP_L.filter(p=>ids.has(p[0])&&ids.has(p[1])).map(p=>({t:p[2],n:p[3]||FCP_N(p[0])+' and '+FCP_N(p[1]).toLowerCase()}));
+ const c=A.pairs.filter(p=>p.t==='c').length,b=A.pairs.filter(p=>p.t==='b').length,x=A.pairs.filter(p=>p.t==='x').length;
+ if(A.J2){A.J2.cre=Math.max(0,Math.min(1,A.J2.cre+Math.min(.12,c*.05)+Math.min(.35,b*.18)-x*.2));A.J2.bal=Math.max(0,Math.min(1,A.J2.bal+Math.min(.1,c*.04)-x*.1))}
+ if(typeof A.taste==='number')A.taste=Math.max(0,Math.min(1,A.taste+Math.min(.06,c*.025)+Math.min(.1,b*.05)-Math.min(.3,x*.15)))}catch(e){console.warn('pairs',e)}return A})(fc2Analyze);
+fc4Roast=(o=>function(A,q,ji){let ln=o.apply(this,arguments);try{if(!A||!A.pairs||!A.pairs.length||A.empty)return ln;A._pj=A._pj||{};const k=ji==null?0:ji;if(A._pj[k])return ln;
+ const x=A.pairs.find(p=>p.t==='x'),b=A.pairs.find(p=>p.t==='b'),c=A.pairs.find(p=>p.t==='c'),pk=a=>a[(Math.random()*a.length)|0];let add='';
+ if(x)add=pk([x.n+'?! Who HURT you?',x.n+'. I need to lie down.','Somebody call the food police. '+x.n+'. On ONE plate.',x.n+'… my ancestors are crying.']);
+ else if(b)add=k===2?pk([b.n+'. Hmph. The ONE smart thing on this plate.',b.n+'… I did not hate it. Do not tell anyone.']):pk([b.n+'?! BOLD. I LOVE it.',b.n+' — that is a chef taking a RISK. Respect.','Who thinks of '+b.n.toLowerCase()+'?! A genius. Or a maniac. Either way, it WORKS.']);
+ else if(c&&Math.random()<.6)add=k===2?pk([c.n+'. A classic. Also known as: the easy way out.',c.n+'. Safe. Predictable. Like a beige minivan.']):pk(['Ooh, '+c.n.toLowerCase()+' — a classic for a reason.',c.n+' together? You know your basics.']);
+ if(!add)return ln;A._pj[k]=1;return (ln&&ln!=='…'?ln+' ':'')+add}catch(e){return ln}})(fc4Roast);
+{const sc0=fcScorecard;fcScorecard=function(A){let h=sc0(A);try{if(A.pairs&&A.pairs.length)h+='<div style="font:800 11.5px Nunito;margin-top:5px;line-height:1.5">🤝 '+A.pairs.slice(0,4).map(p=>`<span style="color:${p.t==='b'?'#e040fb':p.t==='x'?'#ff5252':'#80d8ff'}">${p.n}${p.t==='b'?' (bold!)':p.t==='x'?' (yikes)':''}</span>`).join(' · ')+'</div>'}catch(e){}return h}}
 
 /* ---------- v201: phone play — landscape prompt, fit-to-screen, no keyboard hints ---------- */
 (function(){const TOUCH=()=>matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;if(!TOUCH())return;
