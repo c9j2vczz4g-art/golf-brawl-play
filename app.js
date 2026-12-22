@@ -15050,12 +15050,12 @@ const FC9_CHEFS=[
  {n:'Chef Rosie Flanagan',from:'Dublin, Ireland',bio:'Comfort-food queen. Potatoes are her love language.',q:'Never underestimate a potato.',cf:'I\'m the underdog. Underdogs bite.'},
  {n:'Chef Diego Cruz',from:'Oaxaca, Mexico',bio:'Mole master. His sauce has 34 ingredients.',q:'Mole takes three days. I have thirty minutes. Watch me.',cf:'Pressure? I live for pressure.'},
  {n:'Chef Yuki Tanaka',from:'Tokyo, Japan',bio:'Molecular gastronomy wizard. Makes spheres out of soup.',q:'Science is just cooking with goggles.',cf:'I brought liquid nitrogen. Nobody asked why.'}];
-const FC9_RND=['QUARTERFINAL','SEMIFINAL','GRAND FINAL'],FC9_LVL=['HARD','INSANE','LEGEND'],FC9_LVLC=['#ff6d00','#d500f9','#ffd600'];
+const FC9_RND=['QUARTERFINAL','SEMIFINAL','GRAND FINAL'],FC9_LVL=['EASY','NORMAL','HARD','INSANE','LEGEND'],FC9_LVLC=['#43a047','#1e88e5','#ff6d00','#d500f9','#ffd600'];
 window.FCT=null;window.FCQ=window.FCQ||{lvl:0};
-const fc9Streak=v=>{if(v===undefined){const s=FC9_LS('fcTStreak');return s||{lvl:0,titles:0,best:0}}FC9_LS('fcTStreak',v)};
+const fc9Streak=v=>{if(v===undefined){const s=FC9_LS('fcTStreak')||{lvl:0,titles:0,best:0};if(s.v!==2){s.v=2;s.pick=2;s.lvl=Math.min(4,(s.lvl||0)+3);try{FC9_LS('fcTStreak',s)}catch(e){}}if(s.pick==null)s.pick=2;return s}FC9_LS('fcTStreak',v)};
 /* rival quality target & spectacle tier */
-function fc9Target(){if(window.FCP){if(!FCP.opp||!FCP.opp.bot)return null;if(window.__fcBotT!=null)return window.__fcBotT;const b=[[.62,.72],[.70,.80],[.78,.88]][Math.min(2,FCP.round||0)];return b[0]+Math.random()*(b[1]-b[0])}if(window.FCT){const b=[[.70,.78],[.80,.87],[.88,.95]][FCT.round],add=[0,.03,.05][FCT.lvl||0];return Math.min(.99,b[0]+add+Math.random()*(b[1]-b[0]))}const l=(window.FCQ&&FCQ.lvl)||0;if(l===1)return .80+Math.random()*.07;if(l===2)return .88+Math.random()*.07;return null}
-function fc9Tier(){if(window.FCP)return FCP.opp&&FCP.opp.bot?Math.min(3,(FCP.round||0)+1):0;if(window.FCT)return FCT.round+1+(FCT.lvl>=2?1:0);const l=(window.FCQ&&FCQ.lvl)||0;return l===1?2:l===2?3:0}
+function fc9Target(){if(window.FCP){if(!FCP.opp||!FCP.opp.bot)return null;if(window.__fcBotT!=null)return window.__fcBotT;const b=[[.62,.72],[.70,.80],[.78,.88]][Math.min(2,FCP.round||0)];return b[0]+Math.random()*(b[1]-b[0])}if(window.FCT){const b=[[.70,.78],[.80,.87],[.88,.95]][FCT.round],add=[-.24,-.14,-.07,0,.04][FCT.lvl||0];return Math.max(.35,Math.min(.99,b[0]+add+Math.random()*(b[1]-b[0])))}const l=(window.FCQ&&FCQ.lvl)||0;if(l===1)return .80+Math.random()*.07;if(l===2)return .88+Math.random()*.07;return null}
+function fc9Tier(){if(window.FCP)return FCP.opp&&FCP.opp.bot?Math.min(3,(FCP.round||0)+1):0;if(window.FCT)return Math.max(0,Math.min(3,FCT.round+[-1,0,0,1,2][FCT.lvl||0]));const l=(window.FCQ&&FCQ.lvl)||0;return l===1?2:l===2?3:0}
 function fc9Rig(ROS,name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))>>>0;return ROS[h%ROS.length]}
 /* ---------- spectacular rival plates ---------- */
 function fc9Spec(g,tier){if(!tier)return;const T=THREE,t0=performance.now(),M=(c,x)=>new T.MeshPhongMaterial(Object.assign({color:c,shininess:90},x||{}));
@@ -15075,22 +15075,22 @@ function fc9BracketHTML(){const B=FCT.br,R=FCT.res||[];const nm=i=>i===0?'<b sty
  const r0=[0,1,2,3,4,5,6,7],r1=FCT.alive[1]||[null,null,null,null],r2=FCT.alive[2]||[null,null],ch=FCT.champ!=null?[FCT.champ]:[null];
  return `<div style="display:flex;gap:10px;align-items:stretch;justify-content:center;flex-wrap:wrap">${col(r0,'QUARTERFINALS',0)}${col(r1,'SEMIFINALS',1)}${col(r2,'GRAND FINAL',2)}${col(ch,'🏆 CHAMPION',3)}</div>`}
 function fc9NewTournament(){const st=fc9Streak();const pool=FC9_CHEFS.map((c,i)=>i).sort(()=>Math.random()-.5).slice(0,7);
- FCT={round:0,lvl:Math.min(2,st.lvl||0),br:[-1].concat(pool),alive:{0:[0,1,2,3,4,5,6,7]},out:[],outR:{},champ:null};fc9SetOpp()}
+ FCT={round:0,lvl:Math.max(0,Math.min(4,st.pick==null?2:st.pick)),br:[-1].concat(pool),alive:{0:[0,1,2,3,4,5,6,7]},out:[],outR:{},champ:null};fc9SetOpp()}
 function fc9SetOpp(){const a=FCT.alive[FCT.round],k=a.indexOf(0),pi=k%2?k-1:k+1;FCT.opp=a[pi];const c=FC9_CHEFS[FCT.br[FCT.opp]];FCT.rv=c.n;FCT.chef=c}
 function fc9SimRound(){const a=FCT.alive[FCT.round],nx=[];for(let k=0;k<a.length;k+=2){const x=a[k],y=a[k+1];let w;if(x===0||y===0)w=FCT.lastWin?0:(x===0?y:x);else w=Math.random()<.5?x:y;const l=w===x?y:x;FCT.out.push(l);FCT.outR[l]=FCT.round;nx.push(w)}FCT.alive[FCT.round+1]=nx;if(nx.length===1)FCT.champ=nx[0]}
 /* ---------- mode menu ---------- */
-function fc9Menu(go){const st=fc9Streak();const L=Math.min(2,st.lvl||0);
+function fc9Menu(go){const st=fc9Streak();const L=Math.max(0,Math.min(4,st.pick==null?2:st.pick));
  const card=(id,emo,title,sub,col,extra)=>`<div style="background:linear-gradient(160deg,${col}33,rgba(255,255,255,.04));border:2px solid ${col};border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="font:900 22px Nunito">${emo} ${title}</div><div style="font:700 13px Nunito;color:#ddd;line-height:1.35">${sub}</div>${extra||''}<button id="${id}" style="margin-top:auto;background:${col};color:#fff;border:0;border-radius:12px;padding:11px;font:900 15px Nunito;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)">Play</button></div>`;
  const o=fc9Panel(`<div style="width:min(860px,94vw);padding:14px"><div style="text-align:center;font:900 46px 'Arial Black',Nunito;letter-spacing:1px;background:linear-gradient(#ffd54f,#ff6d00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 12px rgba(255,109,0,.5))">FLAVOR CLASH</div><div style="text-align:center;color:#ffab91;font:800 13px Nunito;margin-bottom:14px">PICK YOUR MODE</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
   ${card('fm_q','🍳','Quick Cook','One match vs a bot chef. Random twists, events and judges every time.','#ff6d00',`<div id="fm_d" style="display:flex;gap:6px">${['Normal','Hard','Insane'].map((n,i)=>`<span data-d="${i}" style="flex:1;text-align:center;padding:6px;border-radius:9px;font:900 12px Nunito;cursor:pointer;background:${(FCQ.lvl||0)===i?'#fff':'rgba(255,255,255,.12)'};color:${(FCQ.lvl||0)===i?'#d84315':'#fff'}">${n}</span>`).join('')}</div>`)}
-  ${card('fm_t','🏆','Solo Tournament','8-chef bracket. Quarterfinal → Semifinal → Grand Final. Rivals get scarier, judges get meaner, dishes get WILD. Lose once and you\'re out.','#d500f9',`<div style="font:800 12px Nunito">Difficulty: <b style="color:${FC9_LVLC[L]}">${FC9_LVL[L]}</b> · Titles: ${st.titles||0}</div>`)}
+  ${card('fm_t','🏆','Solo Tournament','8-chef bracket. Quarterfinal → Semifinal → Grand Final. Rivals get scarier, judges get meaner, dishes get WILD. Lose once and you\'re out.','#d500f9',`<div style="font:800 12px Nunito">Titles: ${st.titles||0}</div><div id="fm_td" style="display:flex;gap:4px;flex-wrap:wrap">${FC9_LVL.map((n,i)=>`<span data-td="${i}" style="flex:1;text-align:center;padding:6px 2px;border-radius:9px;font:900 11px Nunito;cursor:pointer;background:${L===i?FC9_LVLC[i]:'rgba(255,255,255,.12)'};color:#fff">${n}</span>`).join('')}</div>`)}
   ${typeof fc9PvpMenu==='function'?card('fm_p','⚔️','Friends & PvP','Join-code 1v1 or a Friends Tournament with bots filling empty seats. Vote on dishes; knocked-out friends become JUDGES.','#00b0ff'):''}
   ${typeof bakeOff==='function'?card('fm_b','🧁','The Cozy Bake','Same arena — baking edition! Cakes, cookies and pastries for Gaston, Poppy and Margot. No fire, just frosting.','#ec407a'):''}
   </div><div style="display:flex;justify-content:center;margin-top:14px">${fc9Btn('fm_x','Back','#333',0)}</div></div>`);
  o.style.zIndex=320;o.style.position='fixed';
  kitchenAI.menu(o);
- o.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{FCQ.lvl=+e.dataset.d;o.querySelectorAll('[data-d]').forEach(x=>{const on=+x.dataset.d===FCQ.lvl;x.style.background=on?'#fff':'rgba(255,255,255,.12)';x.style.color=on?'#d84315':'#fff'})});
+ o.querySelectorAll('[data-td]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const st2=fc9Streak();st2.pick=+e.dataset.td;fc9Streak(st2);o.querySelectorAll('[data-td]').forEach(x=>{const i=+x.dataset.td;x.style.background=i===st2.pick?FC9_LVLC[i]:'rgba(255,255,255,.12)'})});o.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{FCQ.lvl=+e.dataset.d;o.querySelectorAll('[data-d]').forEach(x=>{const on=+x.dataset.d===FCQ.lvl;x.style.background=on?'#fff':'rgba(255,255,255,.12)';x.style.color=on?'#d84315':'#fff'})});
  o.querySelector('#fm_q').onclick=()=>{o.remove();FCT=null;window.FCP=null;go()};
  o.querySelector('#fm_t').onclick=()=>{o.remove();window.FCP=null;fc9NewTournament();fc9BracketScreen(go)};
  o.querySelector('#fm_x').onclick=()=>o.remove();
@@ -15139,7 +15139,7 @@ function fc9TReveal(o){const {D,scores,me,rv,G,bigText,puff,V,T,SC}=o;const yi=D
   if(youWin){try{bigText(FCT.round===2?'🏆 CHAMPION!':'✅ YOU ADVANCE!',2200,'#ffd740')}catch(e){}for(let i=0;i<100;i++)puff(new V((Math.random()-.5)*10,3+Math.random()*4,20+Math.random()*6),[0xffd740,0xff3d00,0xffffff,0x40c4ff][i%4],.25,-2)}
   const after=()=>{if(!box.isConnected)return;fc9SimRound();const st=fc9Streak();const B=box.querySelector('#frB');
    if(youWin&&FCT.round<2){const nr=FCT.round+1;B.innerHTML=fc9Btn('fc2N2','Next round → '+FC9_RND[nr],'#c62828',2)+fc9Btn('frX','Exit','#333');B.querySelector('#fc2N2').onclick=()=>{FCT.round=nr;fc9SetOpp();box.remove();o.restart()}}
-   else if(youWin){st.titles=(st.titles||0)+1;st.lvl=Math.min(2,(st.lvl||0)+1);fc9Streak(st);box.style.display='none';fc9Ceremony(o,()=>{box.style.display='flex';msg.innerHTML='🏆 TOURNAMENT CHAMPION! Next tournament: <span style="color:'+FC9_LVLC[st.lvl]+'">'+FC9_LVL[st.lvl]+'</span>';B.innerHTML=fc9Btn('frN','New tournament','#d500f9',2)+fc9Btn('frX','Exit','#333');B.querySelector('#frN').onclick=()=>{fc9NewTournament();box.remove();o.restart()};B.querySelector('#frX').onclick=()=>{FCT=null;o.exit()}})}
+   else if(youWin){st.titles=(st.titles||0)+1;st.pick=Math.min(4,(FCT.lvl||0)+1);st.lvl=Math.max(st.lvl||0,st.pick);fc9Streak(st);box.style.display='none';fc9Ceremony(o,()=>{box.style.display='flex';msg.innerHTML='🏆 TOURNAMENT CHAMPION! Next tournament: <span style="color:'+FC9_LVLC[st.pick]+'">'+FC9_LVL[st.pick]+'</span>';B.innerHTML=fc9Btn('frN','New tournament','#d500f9',2)+fc9Btn('frX','Exit','#333');B.querySelector('#frN').onclick=()=>{fc9NewTournament();box.remove();o.restart()};B.querySelector('#frX').onclick=()=>{FCT=null;o.exit()}})}
    else{st.lvl=0;fc9Streak(st);B.innerHTML=fc9Btn('frN','New tournament','#d500f9',2)+fc9Btn('frX','Exit','#333');B.querySelector('#frN').onclick=()=>{fc9NewTournament();box.remove();o.restart()}}
    const x=B.querySelector('#frX');if(x)x.onclick=()=>{FCT=null;o.exit()};
    const inn=box.firstElementChild;inn.style.maxHeight='96vh';inn.style.overflowY='auto';['t','r','p'].forEach(k=>{const r=box.querySelector(`.fr[data-k="${k}"]`);if(r)r.style.display='none'});box.querySelectorAll('img').forEach(i=>{i.style.width=i.style.height='44px'});const sm=document.createElement('div');sm.style.cssText='text-align:center;font:800 12px Nunito;color:#bbb';sm.textContent=`Taste ${C.t[yi]}–${C.t[ri]} · Randomizer ${C.r[yi]}–${C.r[ri]} · Presentation ${C.p[yi]}–${C.p[ri]}  (you–them)`;box.querySelector('.fr[data-k="T"]').after(sm);const bh=document.createElement('div');bh.style.cssText='margin-top:10px;transform:scale(.9);transform-origin:top center';bh.innerHTML=fc9BracketHTML();box.firstElementChild.appendChild(bh)};
@@ -15520,30 +15520,55 @@ function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=d
  /* ===== state ===== */
  let day=1;const S={food:[2,2],wood:[1,1],fort:[0,0]};const tribeName=tr=>merged?CC_MERGE.n:CC_TRIBES[tr].n;
  const members=tr=>alive().filter(p=>merged||p.tribe===tr);
- const sideUpd=()=>{const mt=members(ME.tribe).filter(p=>!p.you);side.innerHTML=`<div style="font:900 14px Nunito;color:${merged?'#f9a825':CC_TRIBES[ME.tribe].css}">${tribeName(ME.tribe)} tribe · Day ${day}</div>`+(merged?'':`<div>Food ${S.food[ME.tribe]} · Firewood ${S.wood[ME.tribe]}</div>`)+(()=>{const n=S.fort[merged?0:ME.tribe];return `<div>Fort <span style="letter-spacing:1px;color:#8d6e63">${'▰'.repeat(n)}<span style="color:#d7ccc8">${'▰'.repeat(4-n)}</span></span> ${n>=4?'<b style="color:#2e7d32">built!</b>':'<span style="color:#8d6e63">next: '+FORT_ST[n]+'</span>'}</div>`})()+(ME.idol?'<div style="color:#f57f17">You have a HIDDEN IMMUNITY IDOL</div>':'')+(pact?'<div style="color:#00796b">🤝 Deal: '+esc(pact.b.n)+' → '+esc(pact.target.n)+'</div>':'')+`<div style="margin-top:4px;font-size:11px;color:#8d6e63">TRUST</div>`+mt.map(b=>`<div style="display:flex;justify-content:space-between;gap:6px"><span>${b.n}${b.ally?' (ally)':''}</span><span style="letter-spacing:-1px;color:#e65100">${'●'.repeat(Math.max(0,Math.min(10,b.trust)))}<span style="color:#d7ccc8">${'●'.repeat(Math.max(0,10-Math.min(10,b.trust)))}</span></span></div>`).join('')};
+ const sideUpd=()=>{const mt=members(ME.tribe).filter(p=>!p.you);side.innerHTML=`<div style="font:900 14px Nunito;color:${merged?'#f9a825':CC_TRIBES[ME.tribe].css}">${tribeName(ME.tribe)} tribe · Day ${day}</div>`+(merged?'':`<div>Food ${S.food[ME.tribe]} · Firewood ${S.wood[ME.tribe]}</div>`)+(()=>{const n=S.fort[merged?0:ME.tribe];return `<div>Fort <span style="letter-spacing:1px;color:#8d6e63">${'▰'.repeat(n)}<span style="color:#d7ccc8">${'▰'.repeat(4-n)}</span></span> ${n>=4?'<b style="color:#2e7d32">built!</b>':'<span style="color:#8d6e63">next: '+FORT_ST[n]+'</span>'}</div>`})()+(ME.idol?'<div style="color:#f57f17">You have a HIDDEN IMMUNITY IDOL</div>':'')+(pact?'<div style="color:#00796b">🤝 Deal: '+esc(pact.b.n)+' → '+esc(pact.target.n)+'</div>':'')+`<div style="margin-top:4px;font-size:11px;color:#8d6e63">TRUST</div>`+mt.map(b=>`<div style="display:flex;justify-content:space-between;gap:6px"><span>${b.n} <b style="font-size:10px;color:${b.ally?'#2e7d32':b.trust>=7?'#558b2f':b.trust>=5?'#8d6e63':'#c62828'}">${b.ally?'ALLY':b.trust>=7?'likes you':b.trust>=5?'neutral':b.trust>=3?'wary':'suspicious'}</b></span><span style="letter-spacing:-1px;color:#e65100">${'●'.repeat(Math.max(0,Math.min(10,b.trust)))}<span style="color:#d7ccc8">${'●'.repeat(Math.max(0,10-Math.min(10,b.trust)))}</span></span></div>`).join('')};
  /* ===== CAMP ===== */
- const DIG=[];{const spots=[[-22,-8],[22,-8],[-8,14],[9,15],[-26,12],[26,13],[0,-12],[-12,-16],[12,-16]];spots.forEach(([x,z])=>{const m=add(SC,new T.SphereGeometry(.5,10,6),M(0xe0c48a),x,-.15,z);m.scale.y=.35;DIG.push({x,z,m,dug:0})})}
+ const DIG=[];{const spots=[[-22,-8],[22,-8],[-8,14],[9,15],[-26,12],[26,13],[0,-12],[-12,-16],[12,-16]];spots.forEach(([x,z])=>{const m=add(SC,new T.SphereGeometry(.5,10,6),M(0xe0c48a),x,-.15,z);m.scale.y=.35;m.visible=false;DIG.push({x,z,m,dug:0})})}
  let idolAt=(Math.random()*DIG.length)|0;
+ /* ---- v204 camp life: far island for the other tribe, visible chatter, hidden idol clues ---- */
+ let ISL=null;const islandFor=tr=>{if(ISL&&ISL.tr===tr)return ISL;if(ISL){SC.remove(ISL.g)}const c=CAMPS[tr].g.position,ox=c.x>0?1:-1,g=new T.Group;g.position.set(ox*84,0,-6);SC.add(g);
+  const sd=new T.Mesh(new T.CylinderGeometry(15,17,1,40),M(0xf3dca4));sd.position.y=-.5;g.add(sd);const gr=new T.Mesh(new T.CylinderGeometry(9,11,.4,32),M(0x7cb342));gr.position.y=-.1;g.add(gr);
+  const hl=new T.Mesh(new T.SphereGeometry(7,20,12,0,Math.PI*2,0,Math.PI/2),M(0x558b2f));hl.scale.y=.5;hl.position.set(-ox*2,-.1,-4);g.add(hl);
+  [[-6,-3,1.4],[5,-5,1.6],[7,3,1.2],[-4,5,1.3],[0,-7,1.5]].forEach(([x,z,s])=>{const p=palm(0,0,s);SC.remove(p);p.position.set(x,0,z);g.add(p)});
+  const hut=new T.Group;hut.position.set(0,0,1);g.add(hut);const wd=M(0x8d6e63),th=M(0xd4b26a);for(const sx of [-1,1])for(const sz of [-1,1])add(hut,new T.CylinderGeometry(.12,.12,2.4,6),wd,sx*1.6,1.2,sz*1.2);const rf=add(hut,new T.ConeGeometry(2.6,1.6,4),th,0,3.1,0);rf.rotation.y=Math.PI/4;
+  const fl=add(g,new T.ConeGeometry(.5,1.1,8),new T.MeshBasicMaterial({color:0xff7043}),2.5,.55,4);const fl2=add(g,new T.ConeGeometry(.3,.8,8),new T.MeshBasicMaterial({color:0xffca28}),2.5,.45,4);
+  const flag=add(g,new T.BoxGeometry(1.6,1,.05),M(CC_TRIBES[tr].c),-1,4.6,3.5);add(g,new T.CylinderGeometry(.05,.05,4.6,6),wd,-1.85,2.3,3.5);
+  const sg=ccSign(CC_TRIBES[tr].n.toUpperCase()+' TRIBE',CC_TRIBES[tr].css||'#455a64');sg.scale.set(14,3.5,1);sg.position.set(0,9,0);g.add(sg);
+  ISL={g,tr,fl,fl2,flag,ox};return ISL};
+ const LINES={camp:['Did you see the fort?','I am SO hungry.','We need to win tomorrow.','Who are you voting?','Keep this between us...','I trust you. Mostly.','Is it just me, or...','Where did they go?','I found nothing digging.','This heat is unreal.','We should fish more.','Okay, here is the plan.'],
+  sus:['Where do they keep going?','Idol hunting again. Watch.','They never help out.','I do not trust them.','Notice how they are always gone?'],lazy:['They have not lifted a finger.','We build, they chill.','Are they even helping?']};
+ const bubble=(b,txt,ms)=>{try{if(b.bub){b.P.g.remove(b.bub);b.bub=null}const sp=ccSign(txt,'#ffffff');sp.userData.draw(txt,'#fffde7');sp.scale.set(3.2,.8,1);sp.position.set(0,3.1,0);b.P.g.add(sp);b.bub=sp;setTimeout(()=>{try{if(b.bub===sp){b.P.g.remove(sp);b.bub=null}}catch(e){}},ms||3200)}catch(e){}};
+ const idolMark=()=>{try{if(window.__ccIM){SC.remove(window.__ccIM);window.__ccIM=null}const d=DIG[idolAt];if(!d)return;const g=new T.Group;g.position.set(d.x,.03,d.z);const sm=new T.MeshBasicMaterial({color:0x3e2723,transparent:true,opacity:.28,depthWrite:false});
+   [[.6,1],[-.6,1]].forEach(([a])=>{const s=new T.Mesh(new T.PlaneGeometry(.55,9),sm);s.rotation.x=-Math.PI/2;s.rotation.z=a;g.add(s)});SC.add(g);window.__ccIM=g;
+   const ang=[.6,-.6];ang.forEach(a=>{const px=d.x+Math.sin(a)*5.2,pz=d.z+Math.cos(a)*5.2;const p=palm(px,pz,1.5);g.userData.p=(g.userData.p||[]).concat([p])});
+   const old=g.userData.p||[];g.userData.rm=()=>old.forEach(p=>SC.remove(p))}catch(e){console.warn('idolMark',e)}};
+ const idolMarkReset=()=>{try{const g=window.__ccIM;if(g&&g.userData.rm)g.userData.rm()}catch(e){}idolMark()};
+ const dirWord=(x,z)=>(z<-6?'north':z>8?'south':'')+(x<-8?(z<-6||z>8?'-west':'west'):x>8?(z<-6||z>8?'-east':'east'):'')||'middle';
+
+ setTimeout(idolMark,0);
  const campRound=async(scr)=>{if(!scr)pact=null;const mineCamp=merged?CAMPS[0]:CAMPS[ME.tribe];const cx=mineCamp.g.position.x,cz=mineCamp.g.position.z;
   alive().forEach((p,i)=>{if(p.you)return;const c=merged?CAMPS[0]:CAMPS[p.tribe];place(p,c.g.position.x+rnd(-3,3),c.g.position.z+rnd(1,4));p.talked=0;p.gift=0});place(ME,cx,cz+4.5,Math.PI);PL={x:cx,z:cz+4.5,yaw:Math.PI};camT.p.set(cx,9,cz+15.5);camT.l.set(cx,1,cz+3.5);snap();if(alive_()&&!scr)await dramaIntro();if(!alive_())return;camT.p.set(cx,9,cz+15.5);camT.l.set(cx,1,cz+3.5);weatherOn();
   const spots=[{k:'coco',x:cx+(cx<0?-4:4),z:cz-3.5,lab:'Coconut palm'},{k:'wood',x:cx+(cx<0?3.5:-3.5),z:cz-2.5,lab:'Fallen log'},{k:'fish',x:cx*1.45,z:cz+11,lab:'Fishing rocks'}];
   const spotM=[];spots.forEach(s=>{const g=new T.Group;g.position.set(s.x,0,s.z);SC.add(g);if(s.k==='coco'){const pl=palm(0,0,1.1);SC.remove(pl);g.add(pl)}else if(s.k==='wood'){const lg=add(g,new T.CylinderGeometry(.35,.4,3,10),M(0x6d4c41),0,.35,0);lg.rotation.z=Math.PI/2;add(g,new T.BoxGeometry(.1,.5,.3),P_(0xb0bec5),.6,.9,0)}else{for(let i=0;i<4;i++)add(g,new T.DodecahedronGeometry(.6,0),M(0x8d8d8d),i*.7-1,.2,0);const rod=add(g,new T.CylinderGeometry(.03,.03,2.4,5),M(0x5d4037),0,1.2,.6);rod.rotation.x=.6}spotM.push(g)});
   const myF=FORT[merged?0:ME.tribe];{const w=fortW(myF);spots.push({k:'fort',x:w.x,z:w.z+2.3,lab:'Fort'})}
-  topB.textContent=`Day ${day} · ${tribeName(ME.tribe)} camp`;side.style.display='block';pad.style.display='block';prm.style.display='block';sideUpd();roam=true;let left=scr?50:80,holdT=0,done=false;if(scr){topB.textContent=`Day ${day} · SCRAMBLE before Tribal`}
+  {const BP=shuffle([[-20,-2],[20,-2],[-6,-20],[6,-20],[-24,16],[24,16],[0,24],[-14,22],[14,22],[-28,0],[28,0]]).slice(0,5);const ci=(Math.random()*BP.length)|0;BP.forEach(([x,z],i)=>{const g=new T.Group;g.position.set(x,0,z);SC.add(g);for(let k=0;k<4;k++)add(g,new T.SphereGeometry(.7+Math.random()*.3,10,8),M(k%2?0x388e3c:0x2e7d32),Math.cos(k*1.6)*.6,.55,Math.sin(k*1.6)*.6);spotM.push(g);spots.push({k:'bush',x,z,lab:'Bush',clue:i===ci,g})})}
+  const oth=merged?-1:1-ME.tribe,hid=[];let isl=null;if(oth>=0){isl=islandFor(oth);isl.g.visible=true;CAMPS[oth].g.visible=false;members(oth).forEach((b,i)=>{if(!b.P.g.visible)return;hid.push(b);b.P.g.visible=false;const d=b.P.g.clone();d.visible=true;const a=i*1.3;d.position.set(isl.g.position.x+Math.cos(a)*5,0,isl.g.position.z+Math.sin(a)*4+1);d.rotation.y=a+Math.PI;SC.add(d);hid.push({dec:d,ph:a})})}
+  let awayT=0,campT=0,chatT=2,nag1=0,nag2=0,campFrame=0;
+  topB.textContent=`Day ${day} · ${tribeName(ME.tribe)} camp`;side.style.display='block';pad.style.display='block';prm.style.display='block';sideUpd();roam=true;let left=scr?90:150,holdT=0,done=false;if(scr){topB.textContent=`Day ${day} · SCRAMBLE before Tribal`}
   const skip=document.createElement('button');skip.className='ccB';skip.textContent=scr?'Go to Tribal Council':'Head to the challenge';skip.style.cssText+=';position:absolute;right:12px;bottom:20px;pointer-events:auto';UI.hud.appendChild(skip);skip.onclick=()=>{done=true};
-  say(scr?'You lost. Scramble! Talk to your tribe and lock in the votes before Tribal Council. (Timer stops while you talk.)':(merged?'One big merged camp now. Everyone is a threat…':'Welcome to camp! Gather food, chop wood, hunt for idols — and make friends.')+(touch?'':' (A/D turn · W walk · S back · E use)'));{const tr=merged?0:ME.tribe,nk={paddle:'Raft Race',balance:'Balance Beam',toss:'Coconut Toss',puzzle:'Totem Puzzle'}[CH_ORDER[(day-1)%CH_ORDER.length]];const ev=(day===1||scr)?null:pick([['TREE MAIL! A picnic basket from home: +3 food',()=>S.food[tr]+=3],['TREE MAIL hints at today\'s challenge: "'+nk+'"',()=>0],S.fort[tr]>=3?['A storm hit last night… but your fort kept everyone dry! (+1 trust all round)',()=>members(tr).forEach(b=>{if(!b.you)b.trust++})]:['A storm soaked camp last night… -1 firewood (a fort with a roof would help!)',()=>S.wood[tr]=Math.max(0,S.wood[tr]-1)],['A crab stole some coconuts! -1 food',()=>S.food[tr]=Math.max(0,S.food[tr]-1)],['Rumour: someone found an idol clue near the big rocks…',()=>0],['Sunny day! Everyone is in a good mood (+1 trust all round)',()=>members(tr).forEach(b=>{if(!b.you)b.trust++})]]);if(ev){setTimeout(()=>{if(!alive_())return;ev[1]();sideUpd();big(ev[0].split(/[:!…]/)[0]+'!',1500,'#ffca28');say(ev[0]);snd(660);snd(880,.12)},1500)}}
+  say(scr?'You lost. Scramble! Talk to your tribe and lock in the votes before Tribal Council. (Timer stops while you talk.)':(merged?'One big merged camp now. Everyone is a threat…':'Welcome to camp! Gather food, chop wood, hunt for idols — and make friends.')+(touch?'':' (A/D turn · W walk · S back · E use)'));{const tr=merged?0:ME.tribe,nk={paddle:'Raft Race',balance:'Balance Beam',toss:'Coconut Toss',puzzle:'Totem Puzzle',dive:'Dive & Puzzle'}[CH_ORDER[(day-1)%CH_ORDER.length]];const ev=(day===1||scr)?null:pick([['TREE MAIL! A picnic basket from home: +3 food',()=>S.food[tr]+=3],['TREE MAIL hints at today\'s challenge: "'+nk+'"',()=>0],S.fort[tr]>=3?['A storm hit last night… but your fort kept everyone dry! (+1 trust all round)',()=>members(tr).forEach(b=>{if(!b.you)b.trust++})]:['A storm soaked camp last night… -1 firewood (a fort with a roof would help!)',()=>S.wood[tr]=Math.max(0,S.wood[tr]-1)],['A crab stole some coconuts! -1 food',()=>S.food[tr]=Math.max(0,S.food[tr]-1)],['Rumour: someone found an idol clue near the big rocks…',()=>0],['Sunny day! Everyone is in a good mood (+1 trust all round)',()=>members(tr).forEach(b=>{if(!b.you)b.trust++})]]);if(ev){setTimeout(()=>{if(!alive_())return;ev[1]();sideUpd();big(ev[0].split(/[:!…]/)[0]+'!',1500,'#ffca28');say(ev[0]);snd(660);snd(880,.12)},1500)}}
   let talkOpen=false;const GL={};
   const signs=[],mkSign=(t,b,x,y,z,s)=>{const sp=ccSign(t,b);s=s||1;sp.scale.set(2.7*s,.68*s,1);sp.position.set(x,y,z);SC.add(sp);const o={sp,y};signs.push(o);return o};
-  spots.forEach(s=>{if(s.k==='fort')return;const d={coco:['🥥 COCONUTS','#2e7d32',6.4],wood:['🪓 FIREWOOD','#6d4c41',2.6],fish:['🎣 FISHING','#0277bd',3.0]}[s.k];mkSign(d[0],d[1],s.x,d[2],s.z)});
+  spots.forEach(s=>{if(s.k==='fort'||s.k==='bush')return;const d={coco:['🥥 COCONUTS','#2e7d32',6.4],wood:['🪓 FIREWOOD','#6d4c41',2.6],fish:['🎣 FISHING','#0277bd',3.0]}[s.k];mkSign(d[0],d[1],s.x,d[2],s.z)});
   const fortSign=(()=>{const w=fortW(myF);return mkSign('🏗️ BUILD FORT','#e65100',w.x,6.4,w.z).sp})();
   const digSigns=DIG.map(d=>{const o=mkSign('⛏️ DIG?','#8d6e63',d.x,1.5,d.z,.62);o.d=d;o.sp.visible=false;return o});
   goals.style.display='block';goals.querySelector('.ccHelp').onclick=async()=>{if(talkOpen||!roam)return;talkOpen=true;roam=false;await ask(helpHTML(),[['Got it!','#2e7d32']],90000);talkOpen=false;roam=true};
   const uiTick=t=>{signs.forEach((o,i)=>{o.sp.position.y=o.y+Math.sin(t*2.6+i)*.14});const tr=merged?0:ME.tribe,n=S.fort[tr],fk=n>=4?(myF.rest===day?'🏠 YOUR FORT':'🎉 FORT PARTY'):'🏗️ BUILD FORT';if(fortSign.userData.k!==fk){fortSign.userData.k=fk;fortSign.userData.draw(fk,n>=4?'#ad1457':'#e65100')}
-   digSigns.forEach(o=>{o.sp.visible=!o.d.dug&&Math.hypot(PL.x-o.d.x,PL.z-o.d.z)<9});
-   const al=GL.ally||alive().some(b=>!b.you&&b.ally),w=S.wood[tr],its=[['wood','🪓','Chop firewood','hold E at the 🪓 log'],['fort','🏗️',n>=4?'Throw a fort party':'Build the fort',n>=4?'hold E at your fort':w>0?'hold E at the 🏗️ fort sign':'chop firewood first'],['food','🥥','Get food','hold E at a 🥥 palm or 🎣 rocks'],['talk','💬','Talk to a tribemate','walk up to someone, press E'],['ally','🤝','Make an ally','talk → Propose alliance'],['dig','⛏️','Hunt for the idol','hold E on ⛏️ sand mounds']];
+   digSigns.forEach(o=>{o.sp.visible=false});
+   const al=GL.ally||alive().some(b=>!b.you&&b.ally),w=S.wood[tr],its=[['wood','🪓','Chop firewood','walk to the FIREWOOD sign (fallen log) and hold E'],['fort','🏗️',n>=4?'Throw a fort party':'Build the fort',n>=4?'hold E at your fort':w>0?'hold E at the 🏗️ fort sign':'chop firewood first'],['food','🥥','Get food','hold E at a 🥥 palm or 🎣 rocks'],['talk','💬','Talk to a tribemate','walk up to someone, press E'],['ally','🤝','Make an ally','talk → Propose alliance'],['dig','⛏️','Hunt for the idol',ME.clue?'CLUE: '+ME.clue:'search the bushes for a clue (hold E)']];
    let nx=null,dn=0;const rows=its.map(([k,ic,tt,hint])=>{const done=k==='ally'?al:k==='fort'?(GL.fort||(n>=4&&myF.rest===day)):!!GL[k];if(done)dn++;else if(!nx)nx=k;return {k,ic,tt,hint,done}});const small=UI.o.clientHeight<520||UI.o.clientWidth<600;
    const html=(small?rows.filter(r=>r.k===nx):rows).map(r=>`<div style="display:flex;gap:6px;align-items:flex-start;margin-top:4px;${r.done?'opacity:.5':''}"><span style="width:18px;flex:none">${r.done?'✅':r.k===nx?'👉':'⬜'}</span><span><b style="${r.done?'text-decoration:line-through':''}">${r.ic} ${r.tt}</b>${!r.done&&r.k===nx?`<br><span style="font:700 11px Nunito;color:#bf360c">${r.hint}</span>`:''}</span></div>`).join('')+(small?`<div style="font:700 11px Nunito;color:#8d6e63;margin-top:3px">${dn}/6 done</div>`:'')+(dn>=6?'<div style="margin-top:4px;color:#2e7d32">🎉 All done! Head to the challenge.</div>':'');
    if(goals._h!==html){goals._h=html;goals.querySelector('.ccGl').innerHTML=html}};
+  const allyNear=()=>alive().find(b=>!b.you&&b.ally&&(merged||b.tribe===ME.tribe)&&Math.hypot(b.P.g.position.x-PL.x,b.P.g.position.z-PL.z)<5);
   const near=()=>{let best=null,bd=1.9;alive().forEach(p=>{if(p.you||(!merged&&p.tribe!==ME.tribe))return;const d=Math.hypot(PL.x-p.P.g.position.x,PL.z-p.P.g.position.z);if(d<bd){bd=d;best={k:'talk',p}}});spots.forEach(s=>{const d=Math.hypot(PL.x-s.x,PL.z-s.z);if(d<bd+.4){bd=d;best=s}});DIG.forEach((d0,i)=>{if(d0.dug)return;const d=Math.hypot(PL.x-d0.x,PL.z-d0.z);if(d<bd){bd=d;best={k:'dig',d:d0,i}}});return best};
   function islandWorker(){
    let model;
@@ -15564,79 +15589,54 @@ function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=d
     }catch(err){postMessage({error:String(err)})}
    };
   }
+  function ccBrain(b,t){const s=t.toLowerCase(),pk=a=>a[(Math.random()*a.length)|0],others=members(ME.tribe).filter(x=>x!==b&&!x.you&&alive().includes(x));
+   const nm=others.find(x=>s.includes(x.n.toLowerCase().split(' ')[0]));const per=b.per;const warm=b.ally||b.trust>=6;
+   if(/\b(hi|hey|hello|yo|sup|wassup|whats up|what's up)\b/.test(s))return pk(warm?['Hey! Good to see you.','Yo! Was hoping you would come by.','Hey hey. What is on your mind?']:['Oh. Hi.','Hey. What do you want?','Hello... can I help you?']);
+   if(/vote|voting|tribal|boot|eliminat|get rid|target/.test(s)){if(nm)return warm?pk(['Honestly? I have thought about '+nm.n+' too.','Keep your voice down... but yeah, '+nm.n+' worries me.','If you are voting '+nm.n+', I could see that.']):pk(['Why would I tell you that?','Not sure yet. Why, are you voting '+nm.n+'?','Maybe. Maybe not.']);
+    if(pact&&pact.b===b)return 'We already have a plan: '+pact.target.n+'. Stick to it.';return warm?pk(['I am still deciding. Use Plan a vote if you want a real deal.','Who are YOU thinking?','Not you, if that is what you are asking.']):pk(['That is my business.','Still thinking.','Ask me after the challenge.'])}
+   if(/ally|alliance|team up|together|trust me|final/.test(s))return b.ally?pk(['We are already allies. I have got your back.','Ride or die. Final two?']):warm?pk(['I like the sound of that. Use Propose alliance and make it official.','You know what... I am in. Make it official.']):pk(['I barely know you.','Prove it at the next challenge first.','Let me think about that.']);
+   if(/idol|clue|advantage/.test(s))return per==='schemer'?pk(['Idol? Never heard of it. Why, did you find one?','I would never look for an idol. Wink.']):pk(['People keep sneaking off to dig. It is suspicious.','If you find one, keep it quiet.','I have not found anything. Have you?']);
+   if(/fort|shelter|build|wood|chop|tree/.test(s))return GL.fort?pk(['Thanks for helping with the fort. People noticed.','The fort looks great. Good work.']):pk(['Honestly, people want you to help build the fort. Chop wood at the log, then bring it to the fort sign.','You should help with the shelter. Everyone is watching who works.']);
+   if(/food|hungry|eat|coconut|fish/.test(s))return pk(['I am starving. Bring some coconuts and you are my favorite.','Fishing at the rocks works if you are patient.','If you share food, people remember it.']);
+   if(/challenge|win|immunity/.test(s))return pk(['We HAVE to win the next one.','I am fast in the water. Put me on the swim.','If we lose, someone is going home. Do not let it be us.']);
+   if(nm)return pk([nm.n+'? Kind of hard to read.','I do not totally trust '+nm.n+'.',nm.n+' talks a lot. Not sure they mean it.']);
+   if(/how are you|you good|you ok|how you doing/.test(s))return pk(['Tired, hungry, sunburned. Living the dream.','Honestly? Kind of paranoid.','Better now that someone is talking to me.']);
+   if(/\?$/.test(s))return pk(['Good question. I will think about it.','I do not know... what do you think?','Ask me again tonight.']);
+   return pk(per==='sweet'?['Aww, I like talking to you.','You are so easy to talk to.']:per==='brain'?['Interesting. I am noting that.','Hm. That changes things.']:per==='schemer'?['Totally. One hundred percent. Absolutely.','Sure... sure.']:['Fair enough.','Ha, true.','Okay, I hear you.'])}
   function chat(b){
    return new Promise(resolve=>{
-    const box=P('<div class="ccT">'+esc(b.n)+' · Camp chat</div><div class="ccS">On device · AI can get details wrong. Use Plan a vote for binding deals.</div>'+
+    const box=P('<div class="ccT">'+esc(b.n)+' · Camp chat</div><div class="ccS">Type anything and hit Send. Use Plan a vote for binding deals.</div>'+
      '<div role="log" style="max-height:28dvh;overflow:auto;overflow-wrap:anywhere"></div>'+
-     '<div role="status" class="ccS" style="padding:10px 0"></div>'+
-     '<form style="display:flex;flex-wrap:wrap;gap:6px"><input aria-label="Message" placeholder="Say anything…" maxlength="220" autocomplete="off" style="min-width:0;flex:1 0 45%;font:16px system-ui;padding:8px;border:1px solid #95b8aa;border-radius:9px" hidden><button class="ccB" style="background:#086861">Enable local AI</button><button class="ccB" type="button" style="background:#394d51">Leave</button></form>');
+     '<div role="status" class="ccS" style="padding:6px 0"></div>'+
+     '<form style="display:flex;flex-wrap:wrap;gap:6px"><input aria-label="Message" placeholder="Say anything..." maxlength="220" autocomplete="off" style="min-width:0;flex:1 0 45%;font:16px system-ui;padding:8px;border:1px solid #95b8aa;border-radius:9px"><button class="ccB" style="background:#086861">Send</button><button class="ccB" type="button" style="background:#394d51">Leave</button><button class="ccB" type="button" style="background:#6a4c93;font-size:12px">Smart AI (slow)</button></form>');
     const [log,status,form]=box.querySelectorAll('[role=log],[role=status],form');
-    const [input,send,leave]=form.elements;
+    const [input,send,leave,aiB]=form.elements;
     const history=b.memory||(b.memory=[]);
-    const draw=()=>{
-     log.replaceChildren();
-     for(const m of history){
-      const row=document.createElement('div');
-      row.style.cssText='padding:8px;margin:5px 0;border-radius:9px;background:'+(m.role==='user'?'#e1f2ec':'#f3e9d1');
-      row.textContent=(m.role==='user'?'You':b.n)+' · '+m.content;log.appendChild(row);
-     }
-     log.scrollTop=log.scrollHeight;
-    };
-    draw();
-    let pending='',timer,closed=false;
-    const stop=()=>{islandAI?.terminate();islandAI=null;clearTimeout(timer)};
-    const exit=()=>{
-     if(closed)return;closed=true;clearInterval(check);
-     if(send.disabled)stop();
-     else if(islandAI)islandAI.onmessage=islandAI.onerror=null;
-     if(panel===box)closeP();resolve();
-    };
+    const draw=()=>{log.replaceChildren();for(const m of history){const row=document.createElement('div');row.style.cssText='padding:8px;margin:5px 0;border-radius:9px;background:'+(m.role==='user'?'#e1f2ec':'#f3e9d1');row.textContent=(m.role==='user'?'You':b.n)+' · '+m.content;log.appendChild(row)}log.scrollTop=log.scrollHeight};
+    draw();let closed=false,busy=false,aiOn=!!(islandAI&&window.__ccAIok),timer;
+    status.textContent=aiOn?'Smart AI on · '+b.trust+' trust':b.trust+' trust';
+    const add=(u,r)=>{history.push({role:'user',content:u},{role:'assistant',content:r});if(history.length>10)history.splice(0,2);GL.talk=1;if(!b.talked){b.talked=1;b.trust++;sideUpd()}draw()};
+    const exit=()=>{if(closed)return;closed=true;clearInterval(check);clearTimeout(timer);if(islandAI)islandAI.onmessage=islandAI.onerror=null;if(panel===box)closeP();resolve()};
     const check=setInterval(()=>{if(!alive_()||!box.isConnected)exit()},500);
-    leave.onclick=exit;
-    input.onkeydown=e=>{if(e.key==='Escape')exit()};
-    function ready(){
-     clearTimeout(timer);send.disabled=input.hidden=input.disabled=false;
-     send.textContent='Send';status.textContent='Running locally · '+b.trust+' trust';
-    }
-    function fail(){
-     stop();send.disabled=false;input.hidden=true;send.textContent='Retry';
-     status.textContent='Local AI unavailable. Check your connection or free up memory. No paid fallback.';
-    }
-    if(islandAI)ready();
-    else status.textContent='Optional download from Hugging Face and jsDelivr · about 420 MB. Use Wi-Fi. Your browser may cache it. No AI fees.';
-    form.onsubmit=e=>{
-     e.preventDefault();if(send.disabled||closed)return;
-     pending=input.hidden?'':input.value.trim();
-     if(!input.hidden&&!pending)return;
-     send.disabled=input.disabled=true;
-     status.textContent=pending?b.n+' is thinking…':'Loading on device…';
-     timer=setTimeout(fail,pending?90000:300000);
-     try{
-      if(!islandAI){
-       const url=URL.createObjectURL(new Blob(['('+islandWorker.toString()+')()'],{type:'text/javascript'}));
-       try{islandAI=new Worker(url,{type:'module'})}finally{URL.revokeObjectURL(url)}
-      }
-      islandAI.onerror=fail;
-      islandAI.onmessage=({data})=>{
-       if(closed)return;
-       if(data.error){fail();return}
-       if(data.mb!=null){status.textContent='Loading model · '+data.mb+' / 388 MB';return}
-       if(data.reply){
-        history.push({role:'user',content:pending},{role:'assistant',content:data.reply});
-        if(history.length>8)history.splice(0,2);
-        GL.talk=1;if(!b.talked){b.talked=1;b.trust++;sideUpd()}
-        input.value='';draw();
-       }
-       ready();
-      };
-      const style=PER[b.per]?.t|| (b.soc>.7?'outgoing and playful':b.str>.65?'competitive and blunt':'quiet and dryly funny');
-      const context='You are '+b.n+', a '+style+' contestant in an island survival game. Day '+day+'. You are talking to a fellow contestant. You '+(b.ally?'are allies':b.trust>=6?'like them':'are wary of them')+'. Others here: '+members(ME.tribe).filter(x=>x!==b&&!x.you).map(x=>x.n).join(', ')+'. '+(pact?.b===b?'You agreed to vote against '+pact.target.n+'. ':'')+'Reply directly in one short casual sentence. Stay in character. No speaker labels.';
-      islandAI.postMessage(pending?[{role:'system',content:context},...history,{role:'user',content:pending}]:null);
-     }catch(err){fail()}
-    };
+    leave.onclick=exit;input.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')exit()};
+    const aiOff=msg=>{clearTimeout(timer);try{islandAI&&islandAI.terminate()}catch(e){}islandAI=null;window.__ccAIok=0;aiOn=false;busy=false;send.disabled=input.disabled=false;aiB.disabled=false;aiB.textContent='Smart AI (slow)';status.textContent=msg};
+    const mkW=()=>{if(islandAI)return;const url=URL.createObjectURL(new Blob(['('+islandWorker.toString()+')()'],{type:'text/javascript'}));try{islandAI=new Worker(url,{type:'module'})}finally{URL.revokeObjectURL(url)}};
+    aiB.onclick=()=>{if(aiOn){aiOff('Smart AI off. Quick replies on.');return}aiB.disabled=true;status.textContent='Downloading Smart AI (about 420 MB, use Wi-Fi). You can keep chatting meanwhile.';
+     try{mkW();islandAI.onerror=()=>aiOff('Smart AI could not load on this device. Quick replies still work.');
+      islandAI.onmessage=({data})=>{if(closed)return;if(data.error){aiOff('Smart AI could not load on this device. Quick replies still work.');return}if(data.mb!=null){status.textContent='Downloading Smart AI · '+data.mb+' / 388 MB';return}if(data.ready){clearTimeout(timer);window.__ccAIok=1;aiOn=true;aiB.disabled=false;aiB.textContent='Smart AI: ON';status.textContent='Smart AI on. If it takes over 20 seconds, quick replies take over.'}};
+      timer=setTimeout(()=>aiOff('Smart AI took too long to load. Quick replies still work.'),240000);islandAI.postMessage(null)}catch(e){aiOff('Smart AI is not supported here. Quick replies still work.')}};
+    form.onsubmit=e=>{e.preventDefault();if(closed||busy)return;const t=input.value.trim();if(!t)return;input.value='';
+     if(!aiOn||!islandAI){add(t,ccBrain(b,t));return}
+     busy=true;send.disabled=input.disabled=true;status.textContent=b.n+' is thinking...';
+     timer=setTimeout(()=>{if(closed)return;add(t,ccBrain(b,t));aiOff('Smart AI was too slow on this device, so it is off now. Quick replies are on.')},20000);
+     islandAI.onmessage=({data})=>{if(closed||!busy)return;clearTimeout(timer);busy=false;send.disabled=input.disabled=false;if(data.reply){add(t,data.reply);status.textContent='Smart AI on · '+b.trust+' trust'}else{add(t,ccBrain(b,t));aiOff('Smart AI hit a problem. Quick replies are on.')}};
+     const style=PER[b.per]?.t||(b.soc>.7?'outgoing and playful':b.str>.65?'competitive and blunt':'quiet and dryly funny');
+     const context='You are '+b.n+', a '+style+' contestant in an island survival game. Day '+day+'. You are talking to a fellow contestant. You '+(b.ally?'are allies':b.trust>=6?'like them':'are wary of them')+'. Others here: '+members(ME.tribe).filter(x=>x!==b&&!x.you).map(x=>x.n).join(', ')+'. '+(pact?.b===b?'You agreed to vote against '+pact.target.n+'. ':'')+'Reply directly in one short casual sentence. Stay in character. No speaker labels.';
+     try{islandAI.postMessage([{role:'system',content:context},...history,{role:'user',content:t}])}catch(err){clearTimeout(timer);add(t,ccBrain(b,t));aiOff('Smart AI hit a problem. Quick replies are on.')}};
+    setTimeout(()=>{try{input.focus()}catch(e){}},50);
    });
   }
-  const talk=async b=>{talkOpen=true;roam=false;faceTo(b,PL.x,PL.z);const opts=[['Chat','#6d4c41'],['Give food','#2e7d32'],['Propose alliance','#ef6c00'],['Who are you voting for?','#5d4037'],['🤝 Plan a vote','#00796b'],['Local AI chat','#086861'],['Walk away','#a1887f']];
+  const talk=async b=>{talkOpen=true;roam=false;faceTo(b,PL.x,PL.z);const opts=[['Chat','#6d4c41'],['Give food','#2e7d32'],['Propose alliance','#ef6c00'],['Who are you voting for?','#5d4037'],['🤝 Plan a vote','#00796b'],['💬 Type a message','#086861'],['Tell a secret','#7b1fa2'],['Give your idol','#f9a825'],['Walk away','#a1887f']];
    const i=await ask(`<div class="ccT">${esc(b.n)} · ${b.trust} trust <span style="font-size:13px;opacity:.85">${PER[b.per]?PER[b.per].e+' '+PER[b.per].t:''}</span></div><div class="ccS">${b.ally?'Your ally.':b.trust>=7?'Seems to really like you.':b.trust>=5?'Friendly enough.':'Keeps their distance…'}</div>`,opts,30000);
    if(i===5)await chat(b);if(i<4)GL.talk=1;if(i===0){if(b.talked){say(b.n+': "We already talked today!"')}else{b.talked=1;const g=b.riv===ME?(Math.random()<.3?1:0):Math.random()<.5+b.soc*.4+(b.per==='sweet'?.2:0)?(Math.random()<.4?2:1):0;b.trust+=g;const CL={schemer:[': "Of course I trust you. Totally."',': "We should talk more… privately."'],sweet:[': "Aww, you\'re the best!"',': "I\'m so glad you\'re here."'],brain:[': "Interesting. Let\'s keep our options open."',': "You think like me. I like that."'],wild:[': "I tried to arm-wrestle a crab today. I lost."',': "Let\'s do something CRAZY at tribal."'],joker:[': "Why did the coconut go to tribal? It was nuts!"',': "I put sand in everyone\'s shoes. Bonding!"'],loyal:[': "Loyalty is everything to me."',': "You have my back, I have yours."']}[b.per]||[': "Ha! You\'re funny."'];say(g?b.n+pick(CL):b.n+(b.riv===ME?': "…sure. Whatever."':': "…cool story."'));snd(g?660:300)}}
    if(i===1){const f=merged?S.food[0]:S.food[ME.tribe];if(f<=0)say('No food left to share — go get some!');else if(b.gift)say(b.n+': "You already gave me some, thanks!"');else{b.gift=1;if(merged)S.food[0]--;else S.food[ME.tribe]--;b.trust+=2;say(b.n+': "Wow, thank you!" (+2 trust)');snd(880)}}
@@ -15648,6 +15648,9 @@ function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=d
     else if(!targets.length)say('Nobody else to vote against.');
     else{const j=await ask('<div class="ccT">Pick a target</div><div class="ccS">'+esc(b.n)+' will vote for them at Tribal tonight. Break your word and lose 3 trust and their alliance. Immunity cancels the deal.</div>',targets.map(t=>[esc(t.n),'#00796b']).concat([['Cancel','#a1887f']]),45000);
      if(targets[j]){pact={b,target:targets[j]};say('🤝 Deal! '+b.n+' votes '+targets[j].n+' tonight');snd(580)}}}
+   if(i===6){if(b.secret)say(b.n+': "You already told me your secret. It is safe with me."');else{b.secret=1;b.trust+=2;GL.talk=1;say(b.n+': "'+pick(['Whoa. I will not tell anyone.','That stays between us. Promise.','Okay... now I trust you way more.'])+'" (+2 trust)');snd(660);
+     if(b.per==='schemer'&&Math.random()<.5)setTimeout(()=>{try{const o=members(merged?0:ME.tribe).filter(x=>!x.you&&!x.out&&x!==b);o.forEach(x=>x.trust-=1);if(o[0])bubble(o[0],'I heard your secret...',3500);say(b.n+' spread your secret around camp! (-1 trust with everyone else)');sideUpd()}catch(e){}},9000)}}
+   if(i===7){if(!ME.idol)say('You do not have an idol to give. Find one first (search the bushes for a clue).');else{const k=await ask('<div class="ccT">Give your idol to '+esc(b.n)+'?</div><div class="ccS">They will owe you BIG and become your ally. You will not have it anymore.</div>',[['Give it','#f9a825'],['Keep it','#6d4c41']],25000);if(k===0){ME.idol=0;b.idolG=1;b.ally=1;b.trust+=4;GL.ally=1;big('IDOL GIVEN!',1600,'#ffca28');story('You gave your idol to '+b.n);say(b.n+': "You... gave me your IDOL?! I am with you to the END."');snd(523);snd(784,.15)}}}
    sideUpd();talkOpen=false;roam=true};
   const act=(dt)=>{const s=near();if(!s){prm.textContent=touch?'Go to a sign + hold E · E near people to talk':'Walk to a floating sign and hold E · walk up to people and press E to talk';holdT=0;return}
    if(s.k==='talk'){prm.textContent='E: talk to '+s.p.n;if(KB.eT&&!talkOpen)talk(s.p);return}
@@ -15655,31 +15658,40 @@ function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=d
     if(n>=4){if(myF.rest===day){prm.textContent='Your fort looks amazing. Go make some friends!';holdT=0;return}
      if(KB.e){holdT+=dt;prm.textContent='Hanging out in the fort… '+Math.round(holdT/1.5*100)+'%';if(holdT>=1.5){holdT=0;GL.fort=1;myF.rest=day;members(tr).forEach(b=>{if(!b.you&&!b.out)b.trust++});big('FORT PARTY!',1500,'#ffca28');say('Everyone piles into the fort for coconut drinks and campfire stories. (+1 trust all round)');snd(523);snd(659,.1);snd(784,.2);puffs(new V(s.x,3,s.z-2.3),[0xffca28,0xff7043,0x4fc3f7],24);sideUpd()}}else{holdT=0;prm.textContent='Hold E: throw a fort party (once a day)'}return}
     if(S.wood[tr]<=0){holdT=0;prm.textContent='Fort — '+FORT_ST[n]+' needs 1 firewood. Chop the fallen log first!';return}
-    if(KB.e){holdT+=dt;ME.P.g.position.y=Math.abs(Math.sin(performance.now()/70))*.12;if(Math.random()<dt*7)snd(180+Math.random()*60,0,.05,'square',.03);prm.textContent='Building: '+FORT_ST[n]+'… '+Math.round(holdT/2.4*100)+'%';
+    if(KB.e){const an=allyNear();holdT+=dt*(an?1.8:1);if(an&&!an.helpT){an.helpT=1;bubble(an,'I got you! Building!',2500)}ME.P.g.position.y=Math.abs(Math.sin(performance.now()/70))*.12;if(Math.random()<dt*7)snd(180+Math.random()*60,0,.05,'square',.03);prm.textContent='Building: '+FORT_ST[n]+'… '+Math.round(holdT/2.4*100)+'%';
      if(holdT>=2.4){holdT=0;GL.fort=1;S.wood[tr]--;S.fort[tr]=n+1;fortSet(myF,n+1,true);const w=fortW(myF);puffs(new V(w.x,2,w.z),[0xcdb85c,0xd4b26a,0xffffff],20,1.6);snd(392);snd(523,.1);
       const mates=shuffle(members(tr).filter(b=>!b.you&&!b.out)).slice(0,2);mates.forEach(b=>b.trust++);
       if(n+1>=4){big('FORT COMPLETE!',2200,'#ffca28');try{gbTrophy.bump('ccForts')}catch(e){}say('Your tribe has a real home now! '+(mates[0]?mates[0].n+': "Best. Fort. EVER."':'')+' (+trust)');snd(784,.3);snd(1047,.45);puffs(new V(w.x,5,w.z),[0xffca28,0xff7043,0x4fc3f7,0xffffff],40,2)}
       else{big(FORT_ST[n].toUpperCase()+' BUILT!',1500,'#ffe082');say((mates[0]?mates[0].n+pick([': "Whoa, nice work on the fort!"',': "Look at you, master builder!"',': "Now THAT\'s teamwork."']):'Fort progress!')+' Next: '+FORT_ST[n+1]+'. (+trust)')}
       sideUpd()}}else{holdT=0;prm.textContent='Hold E: build the fort — '+FORT_ST[n]+' (1 firewood)'}return}
-   const need=s.k==='dig'?1.6:s.k==='fish'?2.2:1.3,lab={coco:'shake the palm for coconuts',wood:'chop firewood',fish:'fish for dinner',dig:'dig in the sand'}[s.k];
+   const need=s.k==='dig'?1.6:s.k==='fish'?2.2:s.k==='bush'?1.4:1.3,lab={coco:'shake the palm for coconuts',wood:'chop firewood',fish:'fish for dinner',dig:'dig in the sand',bush:'search the bush'}[s.k];
    if(KB.e){holdT+=dt;ME.P.g.position.y=Math.abs(Math.sin(performance.now()/90))*.1;prm.textContent=lab.replace(/^\w/,c=>c.toUpperCase())+'… '+Math.round(holdT/need*100)+'%';
     if(holdT>=need){holdT=0;const tr=merged?0:ME.tribe;
      if(s.k==='coco'){GL.food=1;S.food[tr]++;puffs(new V(s.x,4,s.z),0x6d4c41,4);say('Thunk! A coconut for the tribe. (+1 food)');snd(300)}
-     else if(s.k==='wood'){GL.wood=1;S.wood[tr]++;say('Chop chop! (+1 firewood)');snd(200,0,.08,'square',.04)}
+     else if(s.k==='wood'){GL.wood=1;S.wood[tr]++;const an=allyNear();if(an){S.wood[tr]++;bubble(an,'Teamwork!',2200);say('Chop chop! '+an.n+' helped you: +2 firewood!')}else say('Chop chop! (+1 firewood)');snd(200,0,.08,'square',.04)}
      else if(s.k==='fish'){if(Math.random()<.55){GL.food=1;S.food[tr]+=2;say('You caught a fish! (+2 food)');snd(880)}else say('Nothing bit… try again.')}
+     else if(s.k==='bush'){GL.dig=1;s.g.rotation.y+=.4;if(s.clue&&idolAt>=0&&!ME.idol){const d=DIG[idolAt];ME.clue='where the shadows of two palm trees cross on the '+dirWord(d.x,d.z)+' side of the island, dig';big('IDOL CLUE!',1800,'#ffca28');say('A rolled-up note: "'+ME.clue.replace(/^./,c=>c.toUpperCase())+'." Hold E right on the X.');snd(660);snd(880,.12);s.clue=false}else if(ME.idol)say('You already have the idol.');else say(pick(['Just leaves.','A lizard runs out. No clue here.','Nothing but bugs.','Empty. Try another bush.']))}
      else if(s.k==='dig'){GL.dig=1;s.d.dug=1;s.d.m.visible=false;if(s.i===idolAt&&!ME.idol){ME.idol=1;idolAt=-1;const p=new V(s.d.x,0,s.d.z);idolM.position.copy(p);SC.add(idolM);big('HIDDEN IMMUNITY IDOL!',2200,'#ffca28');snd(523);snd(659,.12);snd(784,.24);snd(1047,.36);puffs(p.clone().add(new V(0,1,0)),[0xffca28,0xffffff],30);setTimeout(()=>SC.remove(idolM),2500)}else say(pick(['Just sand.','A crab pinches you. Nope, no idol.','An old flip-flop. Not an idol.','Nothing here…']))}
      sideUpd()}}else{holdT=0;prm.textContent='Hold E: '+lab}};
-  const botAI=(dt,t)=>{alive().forEach((b,i)=>{if(b.you)return;const c=merged?CAMPS[0]:CAMPS[b.tribe];b.wt-=dt;if(b.wt<=0){b.wt=rnd(2,6);b.tx=c.g.position.x+rnd(-5,5);b.tz=c.g.position.z+rnd(-2,6);const fw=fortW(FORT[merged?0:b.tribe]);if(Math.abs(b.tx-fw.x)<2.1&&Math.abs(b.tz-fw.z)<2.1)b.tx=fw.x-FORT[merged?0:b.tribe].o*2.4}const g=b.P.g,dx=b.tx-g.position.x,dz=b.tz-g.position.z,d=Math.hypot(dx,dz);if(d>.2){g.position.x+=dx/d*Math.min(d,2.2*dt);g.position.z+=dz/d*Math.min(d,2.2*dt);g.rotation.y=Math.atan2(dx,dz);anim(b,dt,1)}else anim(b,dt,0)});
+  const botAI=(dt,t)=>{alive().forEach((b,i)=>{if(b.you)return;const c=merged?CAMPS[0]:CAMPS[b.tribe];b.wt-=dt;if(b.wt<=0){b.wt=rnd(2,6);b.tx=c.g.position.x+rnd(-5,5);b.tz=c.g.position.z+rnd(-2,6);const fw=fortW(FORT[merged?0:b.tribe]);if(Math.abs(b.tx-fw.x)<2.1&&Math.abs(b.tz-fw.z)<2.1)b.tx=fw.x-FORT[merged?0:b.tribe].o*2.4}if(!b.ally&&roam&&Math.random()<.1&&DIG.length){const d=pick(DIG);b.tx=d.x+rnd(-1,1);b.tz=d.z+rnd(-1,1);b.wt=rnd(6,9);b.hunt=1;if(merged||b.tribe===ME.tribe)setTimeout(()=>{try{if(b.P.g.visible)bubble(b,pick(['Just going for a walk...','Nothing to see here.','Looking for... shells.','*digging quietly*']),2600)}catch(e){}},2500)}else b.hunt=0;if(b.ally&&(merged||b.tribe===ME.tribe)&&roam){const a=i*1.9+t*.1;b.tx=PL.x+Math.cos(a)*2.3;b.tz=PL.z+Math.sin(a)*2.3;b.wt=rnd(.5,1)}const g=b.P.g,dx=b.tx-g.position.x,dz=b.tz-g.position.z,d=Math.hypot(dx,dz);if(d>.2){g.position.x+=dx/d*Math.min(d,2.2*dt);g.position.z+=dz/d*Math.min(d,2.2*dt);g.rotation.y=Math.atan2(dx,dz);anim(b,dt,1)}else anim(b,dt,0)});
    if(Math.random()<dt*.018){const tr=merged?0:(Math.random()<.5?0:1),F=FORT[tr];if(S.fort[tr]<4&&S.wood[tr]>0){const ms=members(tr).filter(b=>!b.you&&!b.out);if(ms.length){S.wood[tr]--;S.fort[tr]++;fortSet(F,S.fort[tr],true);if(tr===(merged?0:ME.tribe)){const bb=pick(ms);say(bb.n+' added the '+FORT_ST[S.fort[tr]-1].toLowerCase()+' to the fort!'+(S.fort[tr]>=4?' The fort is DONE!':''));snd(523)}sideUpd()}}}
    if(Math.random()<dt*.05){const tr=merged?0:(Math.random()<.5?0:1);S.food[tr]+=Math.random()<.5?1:0;S.wood[tr]+=Math.random()<.4?1:0;sideUpd()}};
   if(day===1&&!scr){talkOpen=true;roam=false;await ask(helpHTML(),[["Let's go!",'#2e7d32']],90000);talkOpen=false;if(!alive_())return;roam=true}
   await new Promise(res=>{const f=(dt,t)=>{if(!alive_()){res();return 1}if(roam)left-=dt;topB.textContent=scr?`🔥 Scramble · Tribal in ${Math.max(0,Math.ceil(left))}s`:`Day ${day} · ${tribeName(ME.tribe)} camp · ${Math.max(0,Math.ceil(left))}s`;
     if(roam){const tn=KB.l-KB.r,fw=KB.u-KB.d;if(tn)PL.yaw+=tn*2.7*dt;const L=Math.abs(fw);if(L){const sp=fw>0?6:3.5;PL.x+=Math.sin(PL.yaw)*fw*sp*dt;PL.z+=Math.cos(PL.yaw)*fw*sp*dt}anim(ME,dt,!!(L||tn));const r=Math.hypot(PL.x,PL.z);if(r>33){PL.x*=33/r;PL.z*=33/r}FORT.forEach(F=>{if(F.n<1||!F.c.g.visible)return;const w=fortW(F),dx=PL.x-w.x,dz=PL.z-w.z,H=1.75;if(Math.abs(dx)<H&&Math.abs(dz)<H){if(H-Math.abs(dx)<H-Math.abs(dz))PL.x=w.x+Math.sign(dx||1)*H;else PL.z=w.z+Math.sign(dz||1)*H}});ME.P.g.position.x=PL.x;ME.P.g.position.z=PL.z;ME.P.g.rotation.y=PL.yaw;act(dt)}
-    KB.eT=0;botAI(dt,t);uiTick(t);{const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw);const cd=CAM.aspect<.8?7.2:10.5,ch=CAM.aspect<.8?5.6:7.5;camT.p.set(PL.x-sy*cd,ch,PL.z-cy*cd);camT.l.set(PL.x+sy*3,1.2,PL.z+cy*3)}if((left<=0||done)&&!talkOpen){res();return 1}};fx.push(f)});
-  roam=false;skip.remove();signs.forEach(o=>{SC.remove(o.sp);try{o.sp.material.map.dispose();o.sp.material.dispose()}catch(e){}});goals.style.display='none';prm.style.display='none';pad.style.display='none';closeP();spotM.forEach(g=>SC.remove(g));
+    KB.eT=0;botAI(dt,t);uiTick(t);try{if(roam){campT+=dt;const dc=Math.hypot(PL.x-cx,PL.z-cz);if(dc>13)awayT+=dt;}hid.forEach(o=>{if(o.dec){o.dec.position.y=Math.abs(Math.sin(t*2+o.ph))*.08;o.dec.rotation.y+=Math.sin(t*.5+o.ph)*.004}});if(isl){isl.fl.scale.y=1+Math.sin(t*9)*.15;isl.flag.rotation.y=Math.sin(t*1.3)*.25}
+   chatT-=dt;if(chatT<=0){chatT=rnd(2.2,4.2);const tr0=merged?0:ME.tribe,mm=members(tr0).filter(b=>!b.you&&!b.out&&b.P.g.visible);if(mm.length){const b=pick(mm),o=pick(mm.filter(x=>x!==b))||null;const sus=awayT>25&&Math.random()<.5,lazy=campT>50&&!GL.wood&&!GL.fort&&Math.random()<.5;const me='you';let ln=sus?pick(LINES.sus):lazy?pick(LINES.lazy):pick(LINES.camp);ln=ln.replace(/ME/g,me);bubble(b,ln);if(o){faceTo(b,o.P.g.position.x,o.P.g.position.z);setTimeout(()=>{if(o.P.g.visible)bubble(o,pick(sus||lazy?['I KNOW, right?','Totally noticed.','Ugh. Yes.','Watch them.']:['Ha, true.','No way.','Same.','I am with you.','Hmm...','Shh, they will hear.']))},1300)}}}
+   if(!scr&&!nag1&&campT>55&&!GL.wood&&!GL.fort){nag1=1;const b=pick(members(merged?0:ME.tribe).filter(x=>!x.you&&!x.out));if(b){bubble(b,'HEY! Help with the fort!',4500);say(b.n+': "Hey! We are all working on the fort. Chop wood at the FIREWOOD log and bring it to BUILD FORT!"')}}
+   if(!nag2&&awayT>40){nag2=1;const b=pick(members(merged?0:ME.tribe).filter(x=>!x.you&&!x.out));if(b){bubble(b,'Where did you GO?',4500);say(b.n+': "Where do you keep disappearing to? Looking for an idol, huh?" (people are getting suspicious)')}}}catch(e){}{const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw);const cd=CAM.aspect<.8?7.2:10.5,ch=CAM.aspect<.8?5.6:7.5;camT.p.set(PL.x-sy*cd,ch,PL.z-cy*cd);camT.l.set(PL.x+sy*3,1.2,PL.z+cy*3)}if((left<=0||done)&&!talkOpen){res();return 1}};fx.push(f)});
+  roam=false;skip.remove();signs.forEach(o=>{SC.remove(o.sp);try{o.sp.material.map.dispose();o.sp.material.dispose()}catch(e){}});goals.style.display='none';prm.style.display='none';pad.style.display='none';closeP();spotM.forEach(g=>SC.remove(g));try{hid.forEach(o=>{if(o.dec)SC.remove(o.dec);else o.P.g.visible=true});if(oth>=0)CAMPS[oth].g.visible=true;alive().forEach(b=>{if(b.bub){b.P.g.remove(b.bub);b.bub=null}})}catch(e){}
+  if(!scr&&alive_()){const tr=merged?0:ME.tribe,mates=members(tr).filter(b=>!b.you&&!b.out),notes=[];
+   if(!GL.wood&&!GL.fort&&mates.length){mates.forEach(b=>b.trust-=1);ME.lazy=(ME.lazy||0)+1;notes.push('<b>'+esc(pick(mates).n)+'</b>: "You did NOTHING for the fort today. Everybody noticed." <span style="color:#c62828">(-1 trust with your whole tribe)</span>')}
+   else if(GL.fort){notes.push('Your tribe saw you working on the fort. <span style="color:#2e7d32">They respect that.</span>')}
+   if(campT>30&&awayT>campT*.45&&mates.length){mates.forEach(b=>b.trust-=1);ME.sus=(ME.sus||0)+1;notes.push('<b>'+esc(pick(mates).n)+'</b>: "You were gone most of the day. You are looking for an idol, aren\'t you?" <span style="color:#c62828">(-1 trust, they are suspicious)</span>')}
+   if(notes.length){story('Day '+day+': '+(ME.sus?'the tribe got suspicious of you':'the tribe complained you did not help'));await ask('<div class="ccT">Back at camp...</div><div style="font:800 15px Nunito;text-align:left;line-height:1.5">'+notes.join('<br><br>')+'</div>',[['Head to the challenge','#6d4c41']],25000);if(!alive_())return}}
   /* bots socialise too */alive().forEach(b=>{if(b.you)return;members(b.tribe).forEach(o=>{if(o!==b&&!o.you)b.rel[o.n]=Math.max(0,Math.min(10,(b.rel[o.n]||5)+rnd(-1,1.2)))});if(!b.talked&&(merged||b.tribe===ME.tribe))b.trust-=Math.random()<.35?1:0})};
  /* ===== bot voting brain ===== */
- const threat=p=>p.you?(ME.wins*1.4+(ME.idol?.5:0)+BOTS.filter(b=>b.ally&&!b.out).length*.8):(p.str*2+p.soc*1.5);
+ const threat=p=>p.you?(ME.wins*1.4+(ME.idol?.5:0)+(ME.sus||0)*.7+(ME.lazy||0)*.6+BOTS.filter(b=>b.ally&&!b.out).length*.8):(p.str*2+p.soc*1.5);
  const botTarget=(b,pool)=>{let best=null,bs=-1e9;pool.forEach(p=>{if(p===b||p.imm)return;const tr=p.you?b.trust:(b.rel[p.n]||5);const sc=-tr+threat(p)*(b.per==='brain'?1.4:.9)+(p.you&&b.ally?-20:0)+rnd(-1.5,b.per==='wild'?4:1.5)+(b.riv===p?4:0)+(b.sm===p?-20:0);if(sc>bs){bs=sc;best=p}});return best};
  /* ===== CHALLENGES ===== */
  const lineup=(ps,z)=>ps.forEach((p,i)=>{place(p,(i-(ps.length-1)/2)*1.6,z,Math.PI)});
@@ -15695,8 +15707,8 @@ function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=d
   chal=null;pad.style.display='none';closeP();CH.visible=true;SC.remove(by);rafts.forEach(r=>{r.tm.ps.forEach(p=>{SC.add(p.P.g)});SC.remove(r.g)});return winner};
  const chBalance=async(ps)=>{/* returns order of elimination; last standing = ps winner */const posts=ps.map((p,i)=>{const x=(i-(ps.length-1)/2)*2.2;const g=new T.Group;g.position.set(x,0,26);SC.add(g);add(g,new T.CylinderGeometry(.14,.18,3,8),M(0x8d6e63),0,1.2,0);add(g,new T.CylinderGeometry(.35,.35,.1,10),M(0xa1887f),0,2.75,0);p.P.g.position.set(x,2.8,26);p.P.g.rotation.y=Math.PI;return {p,g,x,in:1,bal:0,v:0,fall:0}});
   const pool_=new T.Mesh(new T.BoxGeometry(ps.length*2.2+3,.3,3.4),new T.MeshPhongMaterial({color:0x29b6f6,transparent:true,opacity:.85,shininess:120}));pool_.position.set(0,.02,26);SC.add(pool_);const rim=new T.Mesh(new T.BoxGeometry(ps.length*2.2+3.6,.28,4),M(0x8d6e63));rim.position.set(0,0,26);SC.add(rim);topB.textContent='Endurance — last one standing wins!';let pos=0,vel=0,tt=0,drift=0;const order=[];
-  const pn=P(`<div class="ccT">BALANCE BEAM</div><div class="ccS">Keep the marker in the middle with <b>← →</b>. It gets windier…</div><div style="position:relative;height:26px;background:linear-gradient(90deg,#ef5350,#ffca28 25%,#66bb6a 40%,#66bb6a 60%,#ffca28 75%,#ef5350);border-radius:13px;margin-top:8px"><div id="ccBm" style="position:absolute;top:-3px;bottom:-3px;width:8px;border-radius:4px;background:#3e2723;left:50%"></div></div>`);pad.style.display='block';
-  await new Promise(res=>{fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;const wind=.35+tt*.035;drift+=rnd(-1,1)*dt*3;drift=Math.max(-1,Math.min(1,drift));
+  window.__ccStg=0;const pn=P(`<div class="ccT">BALANCE BEAM</div><div class="ccS">Keep the marker in the middle with <b>← →</b>. It gets windier…</div><div style="position:relative;height:26px;background:linear-gradient(90deg,#ef5350,#ffca28 25%,#66bb6a 40%,#66bb6a 60%,#ffca28 75%,#ef5350);border-radius:13px;margin-top:8px"><div id="ccBm" style="position:absolute;top:-3px;bottom:-3px;width:8px;border-radius:4px;background:#3e2723;left:50%"></div></div>`);pad.style.display='block';
+  await new Promise(res=>{fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;const stg=Math.floor(tt/12);if(stg!==(window.__ccStg||0)){window.__ccStg=stg;big('LEVEL '+(stg+1)+'! '+['','Windier!','Gusts!','STORM!','HURRICANE!'][Math.min(4,stg)],1200,'#ffca28');snd(440+stg*60)}const wind=.35+stg*.28+tt*.02;drift+=rnd(-1,1)*dt*(3+stg*1.5);if(stg>=2&&Math.random()<dt*(.15+stg*.08))drift+=(Math.random()<.5?-1:1)*(.5+stg*.12);drift=Math.max(-1,Math.min(1,drift));
     const me=posts.find(q=>q.p.you);if(me&&me.in){vel+=(drift*wind+(KB.r-KB.l)*-1.6)*dt;vel*=.96;pos+=vel*dt*1.6;pos=Math.max(-1.2,Math.min(1.2,pos));const bm=pn.querySelector('#ccBm');if(bm)bm.style.left=`calc(${50+pos/1.2*48}% - 4px)`;me.p.P.g.rotation.z=pos*.5;if(Math.abs(pos)>=1.1){me.in=0;order.push(me.p);say('You lose your balance — SPLASH!')}}
     posts.forEach(q=>{if(q.p.you||!q.in)return;q.p.P.g.rotation.z=Math.sin(tt*3+q.x)*.15*wind;if(Math.random()<dt*(.02+wind*.05)*(1.4-q.p.str)*1.4){q.in=0;order.push(q.p);say(q.p.n+' falls in! SPLASH!')}});
     posts.forEach(q=>{if(!q.in&&!q.fall){q.fall=1;const g=q.p.P.g;let a=0,vy=2;fx.push(d2=>{a+=d2;vy-=12*d2;g.position.y=Math.max(-.9,g.position.y+vy*d2);g.rotation.x+=d2*4;if(g.position.y<=-.8){puffs(new V(g.position.x,0,g.position.z),[0xffffff,0x81d4fa],12);return 1}})}});
@@ -15717,17 +15729,41 @@ function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=d
   cards.forEach(b=>b.onclick=()=>{if(lockP||b.dataset.f||open.includes(b))return;show(b,1);open.push(b);snd(500);if(open.length===2){if(open[0].textContent===open[1].textContent){open.forEach(x=>{x.dataset.f=1;x.style.background='#c5e1a5'});found++;open=[];snd(880)}else{lockP=true;setTimeout(()=>{open.forEach(x=>show(x,0));open=[];lockP=false},650)}}});
   await new Promise(res=>{fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;const e=pn.querySelector('#ccPt');if(e)e.textContent=tt.toFixed(1)+'s';if(found>=6||tt>60){res();return 1}})});
   closeP();const times=new Map();ps.forEach(p=>times.set(p,p.you?(found>=6?tt:99):rnd(12,34)*(1.35-p.str*.6)));return times};
- const CH_ORDER=shuffle(['paddle','balance','toss','puzzle']);
+ const chDive=async(ps)=>{/* swim out, dive for 3 puzzle pieces, swim back, solve */const lanes=new Map(),buoys=[];
+  ps.forEach((p,i)=>{const x=(i-(ps.length-1)/2)*1.8;place(p,x,21,0);const T0=rnd(42,66)*(1.32-p.str*.5);lanes.set(p,{x,T0});const b=add(SC,new T.SphereGeometry(.32,12,10),M(0xff7043),x,.05,35);buoys.push(b)});
+  topB.textContent='Dive & Puzzle: swim out, dive for 3 pieces, swim back, solve!';camT.p.set(0,10,9);camT.l.set(0,0,30);snap();
+  let ph='out',z=21,pieces=0,ox=1,mk=0,md=1,zn=[.4,.58],tt=0,lock=0,order=shuffle([1,2,3,4,5,6]),next=1,fin=0;
+  const pn=P(`<div class="ccT">DIVE &amp; PUZZLE</div><div id="dvS" class="ccS">Tap SWIM fast to swim out to your buoy!</div><div id="dvBar" style="display:none;position:relative;height:22px;background:#455a64;border-radius:11px;margin-top:8px;overflow:hidden"><div id="dvZ" style="position:absolute;top:0;bottom:0;background:#66bb6a"></div><div id="dvM" style="position:absolute;top:0;bottom:0;width:8px;border-radius:4px;background:#fff"></div></div><div id="dvO" style="display:none;height:8px;background:#29b6f6;border-radius:4px;margin-top:6px"></div><div id="dvP" style="display:none;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:8px"><button id="dvB" class="ccB" style="flex:1;min-height:54px;font-size:20px;background:#0277bd">SWIM</button></div><div id="dvT" class="ccS" style="margin-top:4px">0.0s</div>`);
+  const $=id=>pn.querySelector('#'+id),btn=$('dvB'),st=$('dvS');
+  const setPh=n=>{ph=n;if(n==='dive'){st.textContent='DIVE! Tap GRAB when the white marker is in the green. Piece '+(pieces+1)+' of 3';btn.textContent='GRAB';btn.style.background='#00897b';$('dvBar').style.display='block';$('dvO').style.display='block';ox=1;newZ()}
+   else if(n==='back'){st.textContent='Got all 3 pieces! Tap SWIM to race back to the beach!';btn.textContent='SWIM';btn.style.background='#0277bd';$('dvBar').style.display='none';$('dvO').style.display='none';ME.P.g.position.y=0}
+   else if(n==='puzzle'){st.textContent='Build the totem! Tap the pieces in order 1 to 6.';btn.style.display='none';const g=$('dvP');g.style.display='grid';g.innerHTML=order.map(n=>`<button data-n="${n}" style="height:56px;border:0;border-radius:12px;background:hsl(${n*55},60%,55%);color:#fff;font:900 24px Nunito;cursor:pointer">${n}</button>`).join('');
+    g.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(fin)return;if(+b.dataset.n===next){b.style.visibility='hidden';next++;snd(500+next*60);if(next>6){fin=1;snd(784);snd(1047,.15);st.textContent='TOTEM COMPLETE!'}}else{snd(150,0,.15,'square',.04);st.textContent='Wrong piece! Find number '+next+'.';tt+=1}})}};
+  const newZ=()=>{const w=.2-pieces*.035,a=rnd(.05,.95-w);zn=[a,a+w];const e=$('dvZ');e.style.left=a*100+'%';e.style.width=w*100+'%'};
+  const tap=()=>{if(lock||fin)return;if(ph==='out'){z=Math.min(35,z+.75);snd(300+Math.random()*80,0,.04,'sine',.03);if(z>=35)setPh('dive')}
+   else if(ph==='back'){z=Math.max(21,z-.75);snd(300+Math.random()*80,0,.04,'sine',.03);if(z<=21)setPh('puzzle')}
+   else if(ph==='dive'){if(mk>=zn[0]&&mk<=zn[1]){pieces++;snd(880);big('PIECE '+pieces+'!',600,'#4fc3f7');if(pieces>=3)setPh('back');else{st.textContent='Nice! Piece '+(pieces+1)+' of 3';ox=Math.min(1,ox+.25);newZ()}}else{ox-=.22;snd(160,0,.1,'square',.03)}}};
+  btn.onclick=tap;chal={key:k=>{if(k==='e')tap()}};
+  await new Promise(res=>{fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;const e=$('dvT');if(e)e.textContent=tt.toFixed(1)+'s';
+   if(ph==='dive'){mk+=md*dt*(1.1+pieces*.35);if(mk>1){mk=1;md=-1}if(mk<0){mk=0;md=1}const m=$('dvM');if(m)m.style.left='calc('+mk*100+'% - 4px)';ox-=dt/7.5;const o=$('dvO');if(o)o.style.width=Math.max(0,ox)*100+'%';ME.P.g.position.y=-.9;
+    if(ox<=0&&!lock){lock=1;st.textContent='Out of air! Surfacing...';ME.P.g.position.y=0;setTimeout(()=>{lock=0;ox=1;if(ph==='dive')st.textContent='Dive again! Piece '+(pieces+1)+' of 3'},1600)}}
+   else ME.P.g.position.y=(ph==='out'||ph==='back')&&z>23?-.35+Math.sin(tt*9)*.08:0;
+   ME.P.g.position.z=z;ME.P.g.rotation.y=ph==='back'?Math.PI:0;
+   ps.forEach(p=>{if(p.you)return;const L=lanes.get(p),u=Math.min(1,tt/L.T0),g=p.P.g;let zz=21,yy=0;if(u<.35)zz=21+14*(u/.35);else if(u<.6){zz=35;yy=-.9*(Math.sin((u-.35)/.25*Math.PI*3)>0?1:.2)}else if(u<.85)zz=35-14*((u-.6)/.25);g.position.z=zz;g.position.y=(u<.35||(u>.6&&u<.85))&&zz>23?-.35+Math.sin(tt*9+L.x)*.08:yy;g.rotation.y=u>.6&&u<.85?Math.PI:0;anim(p,dt,u<1)});
+   anim(ME,dt,ph==='out'||ph==='back');
+   if(fin||tt>150){res();return 1}})});
+  chal=null;closeP();buoys.forEach(b=>SC.remove(b));ps.forEach(p=>{p.P.g.position.y=0});const times=new Map();ps.forEach(p=>times.set(p,p.you?(fin?tt:999):lanes.get(p).T0));return times};
+ const CH_ORDER=['dive',...shuffle(['paddle','balance','toss','puzzle'])];
  const challenge=async()=>{weatherOff();const kind=CH_ORDER[(day-1)%CH_ORDER.length];const ps=alive();ps.forEach(p=>p.imm=0);
   place(HOST,0,18,0);lineup(ps,21);ps.forEach(p=>faceTo(p,0,18));camT.p.set(0,5,10.5);camT.l.set(0,1.8,21);snap();topB.textContent=`Day ${day} · Immunity Challenge`;
-  const nm={paddle:'Raft Race',balance:'Balance Beam',toss:'Coconut Toss',puzzle:'Totem Puzzle'}[kind];
+  const nm={paddle:'Raft Race',balance:'Balance Beam',toss:'Coconut Toss',puzzle:'Totem Puzzle',dive:'Dive & Puzzle'}[kind];
   await hostSay(merged?`Come on in! Today: <b>${nm}</b>. It's every castaway for themselves now — the winner gets the immunity necklace and <b>cannot be voted out</b> tonight.`:`Come on in, guys! Today's challenge: <b>${nm}</b>. The winning tribe is safe. The losing tribe goes to <b>Tribal Council</b>, where somebody will be voted out.`,'Survivors ready? GO!');
   if(!alive_())return null;place(HOST,-13,22,Math.PI/2);let loserTribe=null,winnerP=null;
   if(!merged){const bonus=tr=>Math.min(.6,(S.food[tr]+S.wood[tr])*.06+S.fort[tr]*.05);
    if(kind==='paddle'){const w=await chPaddle([0,1].map(tr=>({ps:members(tr),col:CC_TRIBES[tr].c,bonus:bonus(tr)})));loserTribe=1-w}
    else if(kind==='balance'){const order=await chBalance(ps);const lastT=order[order.length-1].tribe;loserTribe=1-lastT}
    else if(kind==='toss'){const sc=await chToss(ps);const sum=[0,1].map(tr=>members(tr).reduce((a,p)=>a+sc.get(p),0)/members(tr).length+bonus(tr));loserTribe=sum[0]>=sum[1]?1:0;say(`Tiki ${sum[0].toFixed(1)} vs Reef ${sum[1].toFixed(1)} average hits`)}
-   else{const tm=await chPuzzle(ps);const best=[0,1].map(tr=>Math.min(...members(tr).map(p=>tm.get(p)))-bonus(tr)*6);loserTribe=best[0]<=best[1]?1:0}
+   else{const tm=await (kind==='dive'?chDive(ps):chPuzzle(ps));const best=[0,1].map(tr=>Math.min(...members(tr).map(p=>tm.get(p)))-bonus(tr)*6);loserTribe=best[0]<=best[1]?1:0}
    const wT=1-loserTribe;if(!alive_())return null;lineup(alive(),21);place(HOST,0,18,0);camT.p.set(0,5,10.5);camT.l.set(0,1.8,21);snap();big(CC_TRIBES[wT].n.toUpperCase()+' WINS IMMUNITY!',2200,CC_TRIBES[wT].css);snd(523);snd(659,.15);snd(784,.3);if(wT===ME.tribe){ME.wins+=.3}
    await hostSay(wT===ME.tribe?`${CC_TRIBES[wT].n}, immunity is yours! Nobody from your tribe goes home tonight. ${CC_TRIBES[loserTribe].n}… I'll see you at Tribal Council.`:`${CC_TRIBES[wT].n} wins immunity! ${CC_TRIBES[loserTribe].n} — that means you. Tribal Council tonight. Somebody will be voted out.`,'Continue');
    if(loserTribe!==ME.tribe){/* watch from afar: other tribe votes someone out */const pool=members(loserTribe);const votes=new Map();pool.forEach(b=>{const t=botTarget(b,pool);if(t)votes.set(t,(votes.get(t)||0)+1)});let out=pool[0],mx=-1;votes.forEach((v,p)=>{if(v>mx){mx=v;out=p}});out.out=1;out.P.g.visible=false;const ti=TORCHES.findIndex(t=>t.on>0);
@@ -15736,7 +15772,7 @@ function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=d
   /* individual */let winner=null;if(kind==='paddle'){const w=await chPaddle(ps.map(p=>({ps:[p],col:p.you?0xffca28:0xbdbdbd,bonus:0})));winner=ps[w]}
   else if(kind==='balance'){const order=await chBalance(ps);winner=order[order.length-1]}
   else if(kind==='toss'){const sc=await chToss(ps);let b=-1;ps.forEach(p=>{const v=sc.get(p)+(p.you?.01:Math.random()*.02);if(v>b){b=v;winner=p}})}
-  else{const tm=await chPuzzle(ps);let b=1e9;ps.forEach(p=>{if(tm.get(p)<b){b=tm.get(p);winner=p}})}
+  else{const tm=await (kind==='dive'?chDive(ps):chPuzzle(ps));let b=1e9;ps.forEach(p=>{if(tm.get(p)<b){b=tm.get(p);winner=p}})}
   if(!alive_())return null;winner.imm=1;if(winner.you)ME.wins++;lineup(alive(),21);place(HOST,0,18,0);camT.p.set(0,5,10.5);camT.l.set(0,1.8,21);snap();
   const nk=necklace.clone();nk.position.set(0,1.55,.1);winner.P.g.add(nk);winner.nk=nk;big(winner.you?'YOU WIN IMMUNITY!':winner.n.toUpperCase()+' WINS IMMUNITY!',2200,'#4fc3f7');snd(523);snd(784,.2);
   await hostSay(winner.you?'You win individual immunity! Put on the necklace — you are <b>safe</b> tonight.':`${esc(winner.n)} wins individual immunity and is safe tonight. Everyone else is fair game.`,'Continue');return 'tribal'};
@@ -15770,7 +15806,7 @@ function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=d
   pool.forEach(b=>{if(b.you)return;let on=null;if(pact&&pact.b===b&&pact.target!==b)on=pact.target;else if(b.ally&&myVote&&myVote!==b&&b.trust>=6)on=myVote;else on=botTarget(b,pool.filter(p=>!p.imm&&p!==b));if(on)votes.push({by:b,on})});
   if(pact){const kept=myVote===pact.target;pact.b.trust=Math.max(0,pact.b.trust+(kept?1:-3));if(!kept)pact.b.ally=0;say(pact.b.n+(kept?' · Promise kept, +1 trust':' · Broke the deal! −3 trust'));if(kept)try{gbTrophy.bump('ccPacts')}catch(e){}story(kept?'You kept your vote deal with '+pact.b.n:'You BROKE your vote deal with '+pact.b.n+'!');pact=null}
   /* idol */let idolOn=null;if(ME.idol){const k=await ask(`<div class="ccT">Hidden Immunity Idol</div><div class="ccS">"If anybody has a hidden immunity idol and wants to play it, now would be the time." Votes cast against the person you protect will NOT count.</div>`,[['Play it on myself','#f9a825'],...pool.filter(p=>!p.you&&p.ally).map(p=>['Play it on '+esc(p.n),'#8d6e63']),['Keep it','#6d4c41']],25000);
-   const opts=[ME,...pool.filter(p=>!p.you&&p.ally)];if(k<opts.length){idolOn=opts[k];ME.idol=0;DIG.forEach(d=>{d.dug=0;d.m.visible=true});idolAt=(Math.random()*DIG.length)|0;sideUpd();big('IDOL PLAYED!',1800,'#ffca28');snd(392);snd(523,.15);snd(659,.3);const im=idolM.clone();im.position.set(0,1.1,-24);SC.add(im);setTimeout(()=>SC.remove(im),3500);await hostSay(`This IS a hidden immunity idol! Any votes cast for <b>${idolOn.you?'you':esc(idolOn.n)}</b> will not count.`,'Read the votes')}}
+   const opts=[ME,...pool.filter(p=>!p.you&&p.ally)];if(k<opts.length){idolOn=opts[k];ME.idol=0;DIG.forEach(d=>{d.dug=0;d.m.visible=false});idolAt=(Math.random()*DIG.length)|0;ME.clue=0;idolMarkReset();sideUpd();big('IDOL PLAYED!',1800,'#ffca28');snd(392);snd(523,.15);snd(659,.3);const im=idolM.clone();im.position.set(0,1.1,-24);SC.add(im);setTimeout(()=>SC.remove(im),3500);await hostSay(`This IS a hidden immunity idol! Any votes cast for <b>${idolOn.you?'you':esc(idolOn.n)}</b> will not count.`,'Read the votes')}}
   if(!alive_())return;
   /* read votes */camT.p.set(1.5,2.6,-20.6);camT.l.set(0,1.1,-24.5);const shuffled=shuffle(votes);const tally=new Map();let out=null;
   const vc=document.createElement('div');vc.style.cssText='position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-2deg);background:#fffde7;border:2px solid #d7ccc8;border-radius:8px;padding:18px 34px;font:italic 900 min(44px,8vw) "Comic Sans MS","Marker Felt",cursive;color:#3e2723;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;pointer-events:none';UI.hud.appendChild(vc);
@@ -16385,12 +16421,13 @@ const FCP_L=[
  ['shrimp','oreo','x','Shrimp and Oreos'],['crickets','milkshake','x','Crickets in a milkshake'],['spam','caramel','x','Spam in caramel'],['babyfood','steak','x','Steak with baby food'],['energy','curry','x','Energy drink curry'],['gatorade','pasta','x','Gatorade pasta'],['anchovy','straw','x','Anchovies and strawberries']];
 const FCP_N=id=>((window.FC_ING||FC_ING)[id]||{n:id}).n;
 fc2Analyze=(o=>function(items,RZ){const A=o.apply(this,arguments);try{const ids=new Set();(items||[]).forEach(i=>{if(!i)return;ids.add(i.id);(i.sea||[]).forEach(s=>ids.add(s));(i.bl||[]).forEach(s=>ids.add(s))});
- A.pairs=FCP_L.filter(p=>ids.has(p[0])&&ids.has(p[1])).map(p=>({t:p[2],n:p[3]||FCP_N(p[0])+' and '+FCP_N(p[1]).toLowerCase()}));
- const c=A.pairs.filter(p=>p.t==='c').length,b=A.pairs.filter(p=>p.t==='b').length,x=A.pairs.filter(p=>p.t==='x').length;
+ const fz=RZ?[RZ.protein,RZ.curve].filter(Boolean):[];A.pairs=FCP_L.filter(p=>ids.has(p[0])&&ids.has(p[1])).map(p=>({t:(p[2]==='x'&&fz.includes(p[0])&&fz.includes(p[1]))?'f':p[2],n:p[3]||FCP_N(p[0])+' and '+FCP_N(p[1]).toLowerCase()}));
+ const c=A.pairs.filter(p=>p.t==='c').length,b=A.pairs.filter(p=>p.t==='b').length+A.pairs.filter(p=>p.t==='f').length*.5,x=A.pairs.filter(p=>p.t==='x').length;
  if(A.J2){A.J2.cre=Math.max(0,Math.min(1,A.J2.cre+Math.min(.12,c*.05)+Math.min(.35,b*.18)-x*.2));A.J2.bal=Math.max(0,Math.min(1,A.J2.bal+Math.min(.1,c*.04)-x*.1))}
  if(typeof A.taste==='number')A.taste=Math.max(0,Math.min(1,A.taste+Math.min(.06,c*.025)+Math.min(.1,b*.05)-Math.min(.3,x*.15)))}catch(e){console.warn('pairs',e)}return A})(fc2Analyze);
 fc4Roast=(o=>function(A,q,ji){let ln=o.apply(this,arguments);try{if(!A||!A.pairs||!A.pairs.length||A.empty)return ln;A._pj=A._pj||{};const k=ji==null?0:ji;if(A._pj[k])return ln;
  const x=A.pairs.find(p=>p.t==='x'),b=A.pairs.find(p=>p.t==='b'),c=A.pairs.find(p=>p.t==='c'),pk=a=>a[(Math.random()*a.length)|0];let add='';
+ const f=A.pairs.find(p=>p.t==='f');if(!x&&f&&k!==2)add=pk(['The Randomizer stuck you with '+f.n.toLowerCase()+'. Brutal draw, chef. Not your fault. I am judging what you DID with it.',f.n+'? That was the mystery ingredient. Rough luck. You made it work better than I expected.','Nobody CHOOSES '+f.n.toLowerCase()+'. The machine did that to you. Respect for fighting it.']);else
  if(x)add=pk([x.n+'?! Who HURT you?',x.n+'. I need to lie down.','Somebody call the food police. '+x.n+'. On ONE plate.',x.n+'… my ancestors are crying.']);
  else if(b)add=k===2?pk([b.n+'. Hmph. The ONE smart thing on this plate.',b.n+'… I did not hate it. Do not tell anyone.']):pk([b.n+'?! BOLD. I LOVE it.',b.n+' — that is a chef taking a RISK. Respect.','Who thinks of '+b.n.toLowerCase()+'?! A genius. Or a maniac. Either way, it WORKS.']);
  else if(c&&Math.random()<.6)add=k===2?pk([c.n+'. A classic. Also known as: the easy way out.',c.n+'. Safe. Predictable. Like a beige minivan.']):pk(['Ooh, '+c.n.toLowerCase()+' — a classic for a reason.',c.n+' together? You know your basics.']);
