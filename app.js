@@ -13029,7 +13029,7 @@ flavorClash=function(){let run=true,R=null;const UI=axOverlay('Flavor Clash',()=
    try{if(insEl)insEl.style.display='none';insS=null;vb.style.display='none'}catch(e){}D.forEach(d=>{if(d.g)d.g.visible=false});
    try{JR=fc3Judging({R,T,V,SC,JT,judges,D,scores,showDlg,bigText,puff,me,rv,rvName,G,camL,CAM,hud:UI.hud,crowd:CR,done:()=>{G.talk=-1;reveal(D,scores)}})}catch(e){console.warn('judging',e);G.talk=-1;try{dlg.style.display='none'}catch(_){}reveal(D,scores)}}
   function reveal(D,scores){if(window.FCT&&typeof fc9TReveal==='function'){try{return fc9TReveal({D,scores,me,rv,rvName,G,T,V,SC,puff,bigText,CR,hud:UI.hud,restart:()=>{window.__fcSkipMenu=1;run=false;try{R&&R.dispose()}catch(e){}flavorClash()},exit:()=>{const x=document.getElementById('axO');x&&x.remove();run=false}})}catch(e){console.warn('treveal',e);window.FCT=null}}const tot=D.map((d,i)=>Math.round(scores[i].reduce((a,s)=>a+s.t+s.r+s.p,0)/3));const yi=D.findIndex(d=>d.who==='you'),ri=1-yi,win=tot[yi]>tot[ri]?'you':tot[yi]<tot[ri]?'rival':'tie';
-   G.ph='done';try{window.fcWalkout&&fcWalkout({rv,win,tot,yi,ri,G,bigText,puff,V,SC,rvName})}catch(e){}const box=div('position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(0,0,0,.45)');
+   G.ph='done';try{window.fcWalkout&&fcWalkout({rv,win,tot,yi,ri,G,bigText,puff,V,SC,rvName})}catch(e){}try{window.fcWhy&&fcWhy({D,scores,yi,ri,tot})}catch(e){}const box=div('position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(0,0,0,.45)');
    box.innerHTML=`<div style="background:rgba(14,8,10,.96);border:3px solid #ff6d00;border-radius:20px;padding:18px 22px;color:#fff;font:800 15px Nunito,system-ui;width:min(760px,94vw)"><div style="text-align:center;font:900 26px Nunito;color:#ffb74d">THE SCORES</div>
     <div style="text-align:center;color:#aaa;font-size:12px;margin-bottom:10px">Taste /50 · Randomizer /30 · Presentation /20 — averaged across 3 judges</div>
     ${D.map((d,i)=>`<div style="display:grid;grid-template-columns:1.6fr repeat(3,1fr) .8fr;gap:6px;align-items:center;padding:8px;border-radius:12px;margin:6px 0;background:rgba(255,255,255,.06)"><div><b>${d.lbl}</b> <span style="color:${d.who==='you'?'#ffd740':'#90caf9'}">(${d.who==='you'?'YOU':rvName})</span><div style="font-size:12px;color:#ccc">${d.name}</div></div>${scores[i].map((s,j)=>`<div style="text-align:center;font-size:12px"><div style="color:#aaa">${FC_JUDGES[j].n.replace('Chef ','')}</div>${s.t} · ${s.r} · ${s.p}</div>`).join('')}<div class="fc2tot" data-v="${tot[i]}" style="text-align:center;font:900 34px Nunito;color:#ff6d00">0</div></div>`).join('')}
@@ -16124,5 +16124,71 @@ fc4Roast=(o=>function(A,q,ji){let ln=o.apply(this,arguments);try{if(!A||!A.pairs
   o.querySelectorAll('div').forEach(el=>{if(el.__gbPan||el.scrollHeight<=el.clientHeight+4)return;const cs=getComputedStyle(el);if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+4){el.__gbPan=1;el.style.touchAction='pan-y'}});
   /* hide keyboard-only hint lines */
   o.querySelectorAll('div,span,p').forEach(el=>{if(el.__gbH||el.children.length>2)return;const t=el.textContent||'';if(t.length<170&&HINT.test(t)&&!/tap|stick|drag|hold|button/i.test(t)){el.__gbH=1;el.style.display='none'}})},600)})();
+
+/* ---------- v202: Flavor Clash cooking knowledge — methods, blender recipes, cuisine expectations, reasons, why-you-won ---------- */
+const FCK_RED=['steak','beef','lamb','venison','bison','brisket','duck','pork','sausage','chorizo','meatball','hotdog','bacon'],FCK_BIRD=['chicken','wings','drum','turkey','quail'],FCK_SHELL=['shrimp','scallop','squid','octopus','lobster','crab','crawfish','clams','mussels','oysters'],FCK_FISH=['salmon','tuna','cod','anchovy','sardines'],FCK_SOY=['tofu','tempeh'],FCK_GRILLVEG=['pepper','zucchini','eggplant','corn','broccoli','asparagus','mushroom','onion','brussels','pumpkin','carrot','sweetpot','plantain','bokchoy','cabbage'];
+const FCK_BEST={};FCK_RED.forEach(k=>FCK_BEST[k]={good:['grill','oven'],ok:['wok','fryer'],bad:['pot']});FCK_BIRD.forEach(k=>FCK_BEST[k]={good:['grill','oven','fryer'],ok:['wok'],bad:['pot']});
+FCK_SHELL.forEach(k=>FCK_BEST[k]={good:['grill','wok'],ok:['fryer','pot'],bad:['oven']});['clams','mussels','crab','lobster','crawfish'].forEach(k=>FCK_BEST[k]={good:['pot','grill'],ok:['wok','oven'],bad:['fryer']});
+FCK_FISH.forEach(k=>FCK_BEST[k]={good:['grill','oven'],ok:['fryer','wok'],bad:['pot']});FCK_BEST.cod={good:['fryer','oven'],ok:['grill'],bad:['pot']};FCK_SOY.forEach(k=>FCK_BEST[k]={good:['wok','fryer'],ok:['grill','oven'],bad:['pot']});
+FCK_GRILLVEG.forEach(k=>FCK_BEST[k]={good:['grill','oven','wok'],ok:['fryer'],bad:['pot']});FCK_BEST.potato={good:['oven','fryer'],ok:['pot','grill'],bad:['wok']};FCK_BEST.corn={good:['grill','pot'],ok:['oven'],bad:['fryer']};
+const FCK_HOWN={grill:'grilled',oven:'roasted',fryer:'deep-fried',wok:'wok-fried',pot:'boiled'};
+const FCK_NM=id=>((FC_ING[id]||{n:id}).n||id).toLowerCase();
+/* blender recipes */
+function fckBlend(bl){const has=a=>a.some(x=>bl.includes(x)),cat=id=>(FC_ING[id]||{}).c,s=new Set(bl);
+ const prot=bl.find(x=>cat(x)==='protein'&&!/^b_/.test(x));if(prot)return {k:'meatshake',n:FCK_NM(prot)+' smoothie',bad:1};
+ if(has(['basil','parsley','cilantro','mint'])&&has(['olive','parm','cheese','garlic','peanuts','b_almond','b_pecan']))return {k:'pesto',n:'homemade pesto'};
+ if(has(['potato','sweetpot'])&&bl.every(x=>['potato','sweetpot','butter','milk','cream','garlic','salt','pepperb','blackpep','chives','parm','cheese','sourcream'].includes(x)))return {k:'mash',n:has(['sweetpot'])?'mashed sweet potatoes':'mashed potatoes'};
+ if(s.has('avocado')&&has(['lime','onion','cilantro','tomato','chili','jalapeno','salt']))return {k:'guac',n:'fresh guacamole'};
+ if(s.has('chickpea')&&has(['tahini','lemon','garlic','olive']))return {k:'hummus',n:'homemade hummus'};
+ if(s.has('tomato')&&has(['chili','jalapeno','onion','cilantro','lime','garlic','tomatillo']))return {k:'salsa',n:'fresh blended salsa'};
+ if(has(['chili','jalapeno'])&&has(['garlic','ginger','lemongrass','shallot']))return {k:'paste',n:'homemade curry paste'};
+ if(bl.length&&bl.every(x=>['fruit'].includes(cat(x))||['honey','sugar','yogurt','milk','icecream','mint','maple'].includes(x)))return {k:'coulis',n:bl.some(x=>['yogurt','milk','icecream'].includes(x))?'fruit smoothie sauce':'fruit coulis'};
+ if(bl.length>=5)return {k:'sludge',n:'mystery blender sludge',bad:1};return null}
+/* cuisine expectations */
+const FCK_CUI={
+ indian:{chopP:['chicken','lamb','paneer','tofu','shrimp','beef'],carbs:['naan','rice'],sauce:['curry','garam','coconutmilk','yogurt'],tip:'Indian curry needs bite-size chopped meat, naan or rice, and real curry flavor.'},
+ bbq:{cookP:['grill','oven'],sides:['potato','corn','cabbage','bread','cornbread','beans','mac'],sauce:['bbq','smoky'],mash:1,tip:'BBQ wants grilled or smoked meat, BBQ sauce, and proper sides like mashed potatoes, corn, slaw or cornbread.'},
+ mexican:{chopP:['chicken','steak','beef','pork','shrimp','chorizo','fish'],carbs:['tortilla','rice'],sauce:['salsa','taco','guac'],tip:'Mexican wants tortillas, chopped filling and salsa or guac.'},
+ italian:{carbs:['pasta','spag','gnocchi','bread','mac'],potCarb:1,sauce:['marinara','pesto','alfredo','herbs'],tip:'Italian wants properly boiled pasta, a real sauce and parmesan.'},
+ japanese:{carbs:['rice','noodles','ramen','udon'],sauce:['teriyaki','soy','miso','sesame'],cookP:['grill','wok','fryer'],tip:'Japanese wants rice or noodles, teriyaki/soy/miso, and grilled or fried protein.'},
+ thai:{carbs:['noodles','rice','ricenoodle'],sauce:['coconut','coconutmilk','lemongrass','paste'],cookP:['wok','grill'],tip:'Thai wants wok cooking, noodles or rice, coconut curry and lime.'}};
+function fckJudge(items,RZ){const L=[],D=[],cat=id=>(FC_ING[id]||{}).c;let dT=0,dTech=0,dCre=0;const food=(items||[]).filter(i=>i&&FC_ING[i.id]&&!i.drz);
+ const sea=new Set();(items||[]).forEach(i=>{if(!i)return;sea.add(i.id);(i.sea||[]).forEach(s=>sea.add(s))});
+ /* 1. right method for each food */
+ food.forEach(it=>{const B=FCK_BEST[it.id];if(!B||!it.how)return;const nm=FCK_NM(it.id),hw=FCK_HOWN[it.how]||it.how;
+  if(B.good.includes(it.how)){L.push(`${hw} ${nm} — the right way to cook it`);dTech+=.05}else if(B.bad.includes(it.how)){D.push(`${hw} ${nm}? That should be ${B.good.map(h=>FCK_HOWN[h]).join(' or ')}`);dTech-=.12;dT-=.06}});
+ /* 2. blender recipes */
+ const blends=(items||[]).filter(i=>i&&i.id==='blend'&&Array.isArray(i.bl));const made=[];blends.forEach(b=>{const r=fckBlend(b.bl);if(!r)return;made.push(r.k);
+  if(r.k==='mash'&&(b.cook||0)<.4){D.push('mashed potatoes from RAW potatoes — boil them first');dT-=.1;return}if(r.bad){D.unshift(r.k==='meatshake'?`a ${r.n}?! Meat does NOT go in a blender`:`${r.n} — too much random stuff in one blender`);dT-=r.k==='meatshake'?.2:.08}else{if(!(r.k==='mash'&&RZ&&RZ.style==='bbq'))L.push(`${r.n} from scratch`);dT+=.06;dCre+=.08}});
+ /* 3. cuisine expectations */
+ const C=FCK_CUI[RZ&&RZ.style];if(C){const pr=food.filter(i=>cat(i.id)==='protein'||i.id==='paneer');
+  if(C.chopP){const whole=pr.find(i=>C.chopP.includes(i.id)&&!i.chop),cut=pr.find(i=>C.chopP.includes(i.id)&&i.chop);if(cut){L.push(`${FCK_NM(cut.id)} cut into bite-size pieces, like it should be`);dT+=.04}else if(whole){D.push(`a whole ${FCK_NM(whole.id)}? In ${RZ.style==='indian'?'a curry':'this cuisine'} it should be chopped up`);dT-=.06}}
+  if(C.carbs){const c=C.carbs.find(x=>sea.has(x));if(c){L.push(`${FCK_NM(c)} on the side — exactly right`);dT+=.03}else{D.push(`no ${C.carbs.slice(0,2).map(FCK_NM).join(' or ')} — ${(FC_STY[RZ.style]||{n:RZ.style}).n} needs it`);dT-=.05}}
+  if(C.sauce){if(C.sauce.some(x=>sea.has(x))||made.some(m=>C.sauce.includes(m))){dT+=.03}else{D.push(`it doesn't TASTE ${(FC_STY[RZ.style]||{n:RZ.style}).n}. ${C.tip}`);dT-=.05}}
+  if(C.cookP){const p=pr.find(i=>i.how);if(p&&C.cookP.includes(p.how)&&!(FCK_BEST[p.id]&&FCK_BEST[p.id].good.includes(p.how))){L.push(`${FCK_HOWN[p.how]} ${FCK_NM(p.id)} — proper ${(FC_STY[RZ.style]||{n:''}).n} style`);dT+=.03}}
+  if(C.mash){if(made.includes('mash')){L.push('real mashed potatoes with the BBQ — chef\'s kiss');dT+=.06;dCre+=.05}else if(C.sides&&!C.sides.some(x=>sea.has(x)))D.push('no BBQ sides — where are the mashed potatoes, corn or slaw?')}
+  if(C.potCarb){const pa=food.find(i=>C.carbs.includes(i.id)&&['pasta','spag','gnocchi','mac'].includes(i.id));if(pa&&pa.how&&pa.how!=='pot')D.push(`${FCK_HOWN[pa.how]} ${FCK_NM(pa.id)}? Pasta gets boiled`)}}
+ return {L,D,dT:Math.max(-.35,Math.min(.15,dT)),dTech:Math.max(-.3,Math.min(.15,dTech)),dCre:Math.max(0,Math.min(.15,dCre))}}
+fc2Analyze=(o=>function(items,RZ){const A=o.apply(this,arguments);try{if(A.empty)return A;const K=fckJudge(items,RZ);A.likes=K.L;A.dislikes=K.D;
+ if(typeof A.taste==='number')A.taste=Math.max(0,Math.min(1,A.taste+K.dT));if(A.J2){A.J2.tech=Math.max(0,Math.min(1,A.J2.tech+K.dTech));A.J2.cre=Math.max(0,Math.min(1,A.J2.cre+K.dCre))}}catch(e){console.warn('fck',e)}return A})(fc2Analyze);
+/* judges explain: one thing they liked, one thing that hurt you */
+fc4Roast=(o=>function(A,q,ji){let ln=o.apply(this,arguments);try{if(!A||A.empty)return ln;const k=ji==null?0:ji,Lk=A.likes||[],Dk=A.dislikes||[];let add='';
+ const like=Lk.length?Lk[k%Lk.length]:null,dis=Dk.length?Dk[k===2?0:(k+1)%Dk.length]:null;const cap=s=>{s=s.charAt(0).toUpperCase()+s.slice(1);return /[.!?]$/.test(s)?s:s+'.'};
+ if(like&&k!==2)add+=' 👍 '+cap(like);if(like&&k===2&&q>=.8)add+=' 👍 Fine — '+cap(like).replace(/^./,c=>c.toLowerCase());if(dis)add+=' 👎 '+cap(dis);
+ if(!add&&!Lk.length&&!Dk.length)return ln;return (ln||'')+add}catch(e){return ln}})(fc4Roast);
+/* results: "Why did they win?" */
+const FCK_CR={nosalt:'no seasoning at all',boilsteak:'boiled the steak',starch:'cooked the starch the wrong way',fryleaf:'deep-fried leafy greens',cookherb:'cooked the fresh herbs to death',hotfruit:'cooked fruit that should be fresh',hotdairy:'heated dairy that should stay cold',soggybread:'boiled the bread',burntgarlic:'burnt the garlic',rawpotato:'raw potato',boilfish:'boiled the fish',salt:'WAY too much salt',spicy:'way too spicy',overspice:'dumped way too much spice',cuisine:'tastes like the wrong cuisine',dessert:'dessert sauce on meat',fishcheese:'fish with cheese',carbs:'too many carbs on one plate'};
+window.fcWhy=function(o){try{const {D,scores,yi,ri,tot}=o;if(!D||!D[yi]||!D[ri])return;const host=document.getElementById('axO');if(!host)return;
+ const crit=A=>{const J=A.J2||{},dn={raw:.05,under:.5,perfect:1,over:.5,burnt:0};return {Cooking:A.pMissing?0:(dn[A.pDone]!=null?dn[A.pDone]:.5),Taste:A.taste||0,Balance:J.bal||0,Texture:J.tex||0,Technique:J.tech||0,Creativity:J.cre||0,Plating:A.pres||0,Randomizer:A.rand||0}};
+ const a=crit(D[yi].A),b=crit(D[ri].A),W=tot[yi]>=tot[ri]?'you':'rival';const rows=Object.keys(a).map(k=>[k,a[k],b[k]]);
+ const pct=v=>Math.round(v*100);const ab=document.createElement('button');ab.textContent='❓ Why did '+(W==='you'?'you':'they')+' win?';ab.style.cssText='position:absolute;left:12px;bottom:12px;z-index:99990;pointer-events:auto;border:0;border-radius:14px;padding:10px 14px;background:#ffd740;color:#222;font:900 14px Nunito;box-shadow:0 4px 0 #0006;cursor:pointer';
+ const pan=document.createElement('div');pan.style.cssText='position:absolute;left:12px;bottom:60px;z-index:99991;pointer-events:auto;display:none;width:min(430px,92vw);max-height:calc(100% - 80px);overflow:auto;touch-action:pan-y;background:#1b1f2e;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px #000c;font:700 13px/1.45 Nunito';
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const li=(arr,ic)=>arr.slice(0,4).map(x=>`<div>${ic} ${esc(x)}</div>`).join('')||'<div style="opacity:.6">—</div>';
+ pan.innerHTML=`<div style="font:900 16px Nunito;color:#ffd740;margin-bottom:6px">Score: You ${tot[yi]} · Rival ${tot[ri]}</div>
+ <table style="width:100%;border-collapse:collapse;font:800 12.5px Nunito">${'<tr style="opacity:.7"><td></td><td style="text-align:right">You</td><td style="text-align:right">Rival</td></tr>'+rows.map(([k,x,y])=>`<tr><td>${k}</td><td style="text-align:right;color:${x>y+.03?'#69f0ae':x<y-.03?'#ff8a80':'#fff'}">${pct(x)}</td><td style="text-align:right;color:${y>x+.03?'#69f0ae':y<x-.03?'#ff8a80':'#fff'}">${pct(y)}</td></tr>`).join('')}</table>
+ <div style="margin-top:8px;font:900 13px Nunito;color:#80d8ff">Your dish</div>${li(D[yi].A.likes||[],'👍')}${li(D[yi].A.dislikes||[],'👎')}${(D[yi].A.crimes||[]).filter(c=>FCK_CR[c.k]).slice(0,3).map(c=>`<div>🚨 ${FCK_CR[c.k]}</div>`).join('')}
+ <div style="margin-top:8px;font:900 13px Nunito;color:#ff8a80">Rival's dish</div>${li(D[ri].A.likes||[],'👍')}${li(D[ri].A.dislikes||[],'👎')}${(D[ri].A.crimes||[]).filter(c=>FCK_CR[c.k]).slice(0,3).map(c=>`<div>🚨 ${FCK_CR[c.k]}</div>`).join('')}`;
+ ab.onclick=()=>{pan.style.display=pan.style.display==='none'?'block':'none'};setTimeout(()=>{if(!document.body.contains(host))return;host.appendChild(pan);host.appendChild(ab)},60)}catch(e){console.warn('why',e)}};
 
 }
