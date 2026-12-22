@@ -15773,6 +15773,10 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   }
 
  const desk=document.createElement('button');desk.textContent='Strategy / Unstuck';desk.className='ccB';desk.style.cssText='background:#00695c;font-size:12px;width:100%;margin-top:4px';goals.prepend(desk);
+ try{if(!document.getElementById('ccMinCss')){const st=document.createElement('style');st.id='ccMinCss';st.textContent='.ccMin>*:not(.ccTog){display:none!important}.ccMin{width:auto!important;min-width:0!important;padding:4px!important}';document.head.appendChild(st)}
+  const tog=document.createElement('button');tog.className='ccB ccTog';tog.style.cssText='background:#37474f;font-size:13px;width:100%;margin:0 0 2px';const setT=()=>{const m=goals.classList.contains('ccMin');tog.textContent=m?'MENU \u25BC':'CLOSE MENU \u25B2'};
+  tog.onclick=e=>{e.stopPropagation();goals.classList.toggle('ccMin');setT()};goals.prepend(tog);goals.classList.add('ccMin');setT();
+  goals.addEventListener('click',e=>{if(e.target!==tog&&e.target.closest&&e.target.closest('button')&&!goals.classList.contains('ccMin')&&/Strategy|Camp/.test(e.target.textContent))setTimeout(()=>{goals.classList.add('ccMin');setT()},50)})}catch(e){}
  desk.onclick=async()=>{
   if(!roam||talkOpen)return;talkOpen=true;roam=false;
   try{
@@ -15816,9 +15820,14 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     }catch(err){postMessage({error:String(err)})}
    };
   }
-  function ccBrain(b,t){b._generic=0;const s=t.toLowerCase();if(/yesterday|last vote|betray/.test(s)&&b.memory&&b.memory.length)return 'I remember: '+b.memory.at(-1);const pk=a=>{let c=a.filter(x=>x!==b._lastR);if(!c.length)c=a;const r=c[(Math.random()*c.length)|0];b._lastR=r;return r},others=members(ME.tribe).filter(x=>x!==b&&!x.you&&alive().includes(x));
+  function ccBrain(b,t){b._generic=0;b._act=null;const s=t.toLowerCase();if(/yesterday|last vote|betray/.test(s)&&b.memory&&b.memory.length)return 'I remember: '+b.memory.at(-1);const pk=a=>{let c=a.filter(x=>x!==b._lastR);if(!c.length)c=a;const r=c[(Math.random()*c.length)|0];b._lastR=r;return r},others=members(ME.tribe).filter(x=>x!==b&&!x.you&&alive().includes(x));
    const nm=others.find(x=>s.includes(x.n.toLowerCase().split(' ')[0]));const per=b.per;const warm=b.ally||b.trust>=6;const mem=m=>{b.memory=b.memory||[];if(b.memory.at(-1)!==m)b.memory.push(m);if(b.memory.length>8)b.memory.shift()};
    if(nm&&/vote|out|gone|boot|sus|target|get rid|eliminat/.test(s))mem('you told me you want '+nm.n+' gone.');if(/ally|alliance|team up|together|final two|final 2/.test(s))mem('we talked about working together.');if(/promise|swear|i will|ill vote|i'll vote/.test(s)){mem('you promised me: "'+t.slice(0,60)+'".');b.trust=Math.min(10,(b.trust||5)+.5);return pk(['Okay. I am holding you to that.','Deal. Do not break it, I never forget.','Good. Promises mean a lot out here.'])}
+   if(nm&&/sabotage|mess (with|up)|ruin|prank|frame|spread (a )?rumou?r|trick|steal from|hide .{0,15}(wood|food|stuff)|get .{0,10}in trouble|turn (people|everyone|them) against/.test(s)){const ok=b.ally||b.trust>=5||per==='schemer';b._act={k:'sabotage',t:nm.n,no:!ok};return ok?pk(['Ooh, sneaky. Leave it to me. '+nm.n+' will not see it coming.','Consider it done. Give me a few minutes.','Heh. I have been waiting for an excuse to mess with '+nm.n+'.']):pk(['Whoa, I am not doing your dirty work.','Why would I risk my game for you?','No way. Earn my trust first.'])}
+   if(nm&&/protect|keep .{0,8}safe|dont vote|don't vote|leave .{0,8}alone/.test(s)){const ok=b.trust>=5;b._act={k:'protect',t:nm.n,no:!ok};return ok?'Fine, I will keep '+nm.n+' safe. For now.':'Why should I protect '+nm.n+'?'}
+   if(nm&&/\b(vote|boot|eliminate|get rid of|take out|blindside)\b/.test(s)&&!/who/.test(s)){const ok=b.ally||b.trust>=6||(b.dis===nm);b._act={k:'vote',t:nm.n,no:!ok};return ok?pk(['Okay. '+nm.n+' it is. I am in.','Deal. My vote goes to '+nm.n+'.','Fine by me. '+nm.n+' has been sketchy anyway.']):pk(['Vote '+nm.n+'? I am not sure about that yet.','Hmm, why should I trust you on this?','Maybe. Convince me.'])}
+   {const ord=/follow me|come with me|come on/.test(s)?'follow':/build|fort|shelter/.test(s)&&/\b(go|help|can you|could you|please|lets|let's)\b/.test(s)?'fort':/chop|wood/.test(s)&&/\b(go|help|can you|could you|please|lets|let's|get)\b/.test(s)?'wood':/\bfish/.test(s)&&/\b(go|can you|could you|please|lets|let's|get|catch)\b/.test(s)?'fish':/stay|wait here|guard camp/.test(s)?'camp':null;
+    if(ord){const ok=b.ally||b.trust>=6;b._act={k:ord,no:!ok};if(!ok)return pk(['Why would I take orders from you?','Ask me again once we are allies.','Nah, I have my own stuff to do.']);return {follow:'Right behind you, boss!',fort:'On it. Fort time!',wood:'Going to chop some wood!',fish:'Gone fishing!',camp:'Okay, I will hold down camp.'}[ord]}}
    if(/what did i (say|tell)|do you remember|remember what|what do you know about me/.test(s))return b.memory&&b.memory.length?pk(['I remember. '+b.memory.at(-1).replace(/^./,c=>c.toUpperCase()),'Oh, I remember: '+b.memory.at(-1)]):'Not much yet. We have barely talked.';
    if(b.dis&&nm===b.dis&&/(why|what).{0,25}((not|dont|don't|do not).{0,8}like|hate|wrong with|about)/.test(s))return pk([b.dis.n+' keeps sneaking off alone. Feels like they are hunting for the idol.',b.dis.n+' smiles at everyone but I do not buy it.']);
    if(/\b(hi|hey|hello|yo|sup|wassup|whats up|what's up)\b/.test(s))return pk(warm?['Hey! Good to see you.','Yo! Was hoping you would come by.','Hey hey. What is on your mind?']:['Oh. Hi.','Hey. What do you want?','Hello... can I help you?']);
@@ -15838,7 +15847,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     if(/(who|anyone).{0,20}(like|trust|best|favorite|favourite|close|friends with)/.test(s)){const f=fr();if(!f)return 'You, I guess!';return pk(['I get along with '+f.n+' pretty well.',f.n+' seems solid. Why, you thinking alliance?','Honestly, '+f.n+'. And maybe you.'])}
     if(/(do you|you).{0,8}(like|trust) me/.test(s))return warm?pk(['Yeah, I do. You have been good to me.','I trust you more than most people here.']):b.trust<=3?pk(['Not really, if I am honest.','You have not given me a reason to yet.']):pk(['Jury is still out.','Kind of? Keep showing up and we will see.']);
     if(/^((uh+|um+|huh|wh?at|wut|wat|wdym|hm+|eh|bruh)\W*\s*)+$/.test(s)||/^\?+$/.test(s)||/what do (you|u) mean|wdym|i dont get it|i don't get it|confus/.test(s))return pk(['Sorry, I am rambling. Ask me about the vote, the idol, or who you can trust.','Ha, I mean... who are you thinking about voting?','Never mind. What do you want to know?']);
-    if(/\b(stupid|dumb|idiot|loser|shut up|ugly|hate you|annoying|trash)\b/.test(s)){b.trust=Math.max(0,(b.trust||5)-1);try{sideUpd()}catch(e){}return pk(['Wow. Okay. I will remember that.','Rude! Watch it, or your name comes up at Tribal.','Real nice. Everyone is going to hear about this.'])}
+    if(/\b(stupid|dumb|idiot|loser|shut up|ugly|hate you|annoying|trash|suck|fat|weird|lame|clown|bozo|nobody likes you|get lost|go away|worthless|useless|f+u+c*k+|stfu|b\*tch|bitch|ass|damn|crap)\b/.test(s)){b._act={k:'insult'};return pk(['Wow. Okay. I will remember that.','Rude! Watch it, or your name comes up at Tribal.','Real nice. Everyone is going to hear about this.'])}
     if(/\b(nice|cool|awesome|great|love you|you rock|smart|funny|best)\b/.test(s)&&/\b(you|ur|your|you're|youre)\b/.test(s)){b.trust=Math.min(10,(b.trust||5)+.5);try{sideUpd()}catch(e){}return pk(['Aw, thanks! You are not so bad yourself.','Stop it, you are making me blush.','Flattery works on me. Just so you know.'])}
     if(/secret|tell me something|gossip|tea|rumor|rumour/.test(s)){const t=tgt();return warm&&t?pk(['Okay... I saw '+t.n+' digging near the trees last night.','Rumor is '+t.n+' is making deals with everyone.',t.n+' told me they want you gone. Just saying.']):pk(['I do not spill secrets to people I just met.','Get me some food and maybe I will talk.'])}
     if(/where|wher/.test(s))return pk(['Firewood is by the fallen log. The fort spot has the orange sign.','Coconuts are under the tall palms, fish off the rocks.','If you mean the idol... look where the shadows of the trees cross.']);
@@ -15860,6 +15869,22 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
      jock:['Ha, okay! Anyway, we HAVE to win the next challenge.','Cool cool. Want to go chop wood? I need a workout.','Sure. Just do not slow us down in the challenge, haha.']};
     return pk(P[per]||['Fair enough. What do you think about the vote, though?','Ha, okay. So who are you trusting right now?','I hear you. Have you helped with the fort yet?','Mm-hm. Got any gossip about '+on+'?','True. Hey, have you looked for the idol?'])}}
 
+  function ccAct(b){const a=b._act;b._act=null;if(!a||!a.k)return;const mates=()=>alive().filter(x=>!x.you&&x!==b&&(merged||x.tribe===b.tribe));const find=n=>n?alive().find(x=>!x.you&&x!==b&&x.n.toLowerCase()===String(n).toLowerCase()):null;
+   const later=(ms,f)=>setTimeout(()=>{try{if(!run||b.out||done)return;f()}catch(e){}},ms);
+   if(a.k==='insult'){b.trust=Math.max(0,(b.trust||5)-1.5);b.grudge=(b.grudge||0)+3;b.ally=false;try{sideUpd()}catch(e){}
+    later(1500,()=>{bubble(b,pick(['I cannot BELIEVE you said that.','Wow. You just made an enemy.','Everyone is hearing about this.']),3500)});
+    later(9000,()=>{const m=mates();m.forEach(x=>{x.trust=Math.max(0,(x.trust||5)-.5)});story(b.n+' told the tribe how you treated them');say(b.n+' is telling everyone what you said. Your trust dropped with the whole tribe, and '+b.n+' wants you gone.');try{sideUpd()}catch(e){}});return}
+   const X=find(a.t);
+   if(a.k==='sabotage'&&X){if(a.no){later(2500,()=>bubble(b,'I am not doing your dirty work.',3000));return}
+    later(rnd(9000,16000),()=>{if(X.out)return;const how=pick([['hid '+X.n+'\'s firewood','took the blame for the missing wood'],['spread a rumor that '+X.n+' is hoarding food','is now seen as greedy'],['told everyone '+X.n+' was hunting for the idol','looks like a big threat now'],['tipped over '+X.n+'\'s fish bucket','looks lazy now']]);
+     mates().forEach(x=>{if(x===X)return;x.rel[X.n]=Math.max(0,(x.rel[X.n]??5)-2.5)});X.rel[b.n]=Math.max(0,(X.rel[b.n]??5)-1);bubble(b,'*psst* did you hear about '+X.n+'?',3500);
+     story(b.n+' sabotaged '+X.n+' for you');say('SABOTAGE! '+b.n+' '+how[0]+'. '+X.n+' '+how[1]+', and the tribe is turning on them.');
+     if(Math.random()<.25)later(7000,()=>{if(!X.out){X.rel[b.n]=0;bubble(X,'I KNOW it was you, '+b.n+'!',3500);say(X.n+' figured out who did it. Drama!')}})});return}
+   if(a.k==='vote'&&X){if(a.no)return;b.riv=X;story(b.n+' agreed to vote '+X.n);later(1200,()=>bubble(b,'Okay. '+X.n+' it is.',2600));return}
+   if(a.k==='protect'&&X){if(a.no)return;b.rel[X.n]=Math.min(10,(b.rel[X.n]??5)+3);if(b.riv===X)b.riv=null;return}
+   if(['follow','fort','wood','fish','camp'].includes(a.k)){if(a.no||!(b.ally||b.trust>=6))return;b.cmd=a.k;later(800,()=>bubble(b,{follow:'Right behind you!',fort:'On it, building the fort!',wood:'Going to chop wood!',fish:'Going fishing!',camp:'I will hang at camp.'}[a.k],2600))}
+  }
+
   async function ccClaude(b,t,history){const cs=window.__ccCS;if(!cs)throw Error('no');
    const mates=alive().filter(x=>!x.you&&x!==b&&(merged||x.tribe===b.tribe)).map(x=>x.n);
    let st='';try{const tr=merged?0:ME.tribe;st='Day '+day+'. Tribe food '+(S.food?S.food[tr]:'?')+', firewood '+(S.wood?S.wood[tr]:'?')+', fort level '+(S.fort?S.fort[tr]:'?')+' of 4.'}catch(e){}
@@ -15870,11 +15895,12 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     'Things you remember about the player: '+((b.memory&&b.memory.length)?b.memory.join(' | '):'nothing yet')+'.\n'+
     'How to talk: answer EXACTLY what the player just said, whatever it is (game strategy, random questions, jokes, weird stuff, homework-style questions, nonsense). Be genuinely funny, witty and clever, like a fun reality-show character, with your own personality and opinions. If it is a real question, give a smart, correct answer in character. If it is silly, play along and be hilarious. Answer questions about other castaways by name. Never be bland, never dodge, never repeat yourself. 1 to 3 short sentences, under 45 words. If the player is rude your trust drops; if kind, helpful or making a fair deal it rises. If the player says something not okay for kids, playfully change the subject.\n'+
     (hist?'Conversation so far:\n'+hist+'\n':'')+'Player: '+t+'\n'+
-    'Reply ONLY with JSON: {"reply": string, "trust": -1|0|1, "remember": string or null (a short fact to remember about the player, written as "you ..."), "dislike": a castaway name or null}';
+    'If the player asks you to DO something (sabotage someone, vote someone out, protect someone, follow them, build the fort, chop wood, fish, stay at camp), decide in character whether you agree (agree if you trust them 5+ or it fits your personality) and say so. If the player insults you or is mean, react with hurt or anger.\n'+'Reply ONLY with JSON: {"reply": string, "trust": -1|0|1, "remember": string or null (a short fact to remember about the player, written as "you ..."), "dislike": a castaway name or null, "action": one of "none","sabotage","vote","protect","follow","fort","wood","fish","camp","insult" (use insult when the player was mean to you), "target": a castaway name or null, "agree": true or false}';
    const v=await cs.json(prompt,{cache:false,modelTier:'default'});
    if(!v||typeof v.reply!=='string'||!v.reply.trim())throw Error('bad');
    const d=+v.trust;if(d===1||d===-1){b.trust=Math.max(0,Math.min(10,(b.trust||5)+d*.5));try{sideUpd()}catch(e){}}
    if(typeof v.remember==='string'&&v.remember.trim()){b.memory=b.memory||[];b.memory.push(v.remember.trim().slice(0,90));if(b.memory.length>8)b.memory.shift()}
+   if(typeof v.action==='string'&&v.action!=='none')b._act={k:v.action,t:v.target,no:v.agree===false};
    if(typeof v.dislike==='string'){const o=alive().find(x=>!x.you&&x!==b&&x.n.toLowerCase()===v.dislike.toLowerCase());if(o)b.dis=o}
    return v.reply.trim().slice(0,260)}
   function chat(b){
@@ -15889,7 +15915,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     const draw=()=>{log.replaceChildren();for(const m of history){const row=document.createElement('div');row.style.cssText='padding:8px;margin:5px 0;border-radius:9px;background:'+(m.role==='user'?'#e1f2ec':'#f3e9d1');row.textContent=(m.role==='user'?'You':b.n)+' · '+m.content;log.appendChild(row)}log.scrollTop=log.scrollHeight};
     draw();let closed=false,busy=false,aiOn=!!(islandAI&&window.__ccAIok),timer;
     status.textContent=aiOn?'Smart AI on · '+b.trust+' trust':b.trust+' trust';
-    const add=(u,r)=>{speakLine(b,r,true);history.push({role:'user',content:u},{role:'assistant',content:r});if(history.length>10)history.splice(0,2);GL.talk=1;if(!b.talked){b.talked=1;b.trust++;sideUpd()}draw()};
+    const add=(u,r)=>{speakLine(b,r,true);history.push({role:'user',content:u},{role:'assistant',content:r});if(history.length>10)history.splice(0,2);GL.talk=1;if(!b.talked){b.talked=1;b.trust++;sideUpd()}draw();try{ccAct(b)}catch(e){}};
     const exit=()=>{if(closed)return;closed=true;clearInterval(check);clearTimeout(timer);if(islandAI)islandAI.onmessage=islandAI.onerror=null;if(panel===box)closeP();resolve()};
     const check=setInterval(()=>{if(!alive_()||!box.isConnected)exit()},500);
     leave.onclick=exit;input.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')exit()};
