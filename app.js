@@ -18911,6 +18911,47 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    const share=await ask('<div class="ccT">'+(good?'Perfect! +2 food':'Dinner is ready')+'</div><div class="ccS">'+name+' · '+S.food[home]+' food in storage</div>',[['Share a serving'],['Store everything']]);
    if(!share){const o=await choice('Eat with whom?',active());if(o){S.food[home]--;o.friend=bound(o.friend+(built[7]?2:1));o.trust=bound(o.trust+1);note(o,'You shared '+name);record('Shared '+name+' with '+o.n)}}
   }
+ /* v301: camp life — castaways talk to each other, argue, plot and bond */
+ let lifeT=14,lifeScene=null;
+ const LIFE={
+  argue:[['Who ate the last coconut?!','Not me! Check your own pockets!','Your pockets smell like coconut.','...okay, fine, it was me.'],
+   ['You snore like a walrus.','At least I sleep! You talk to crabs all night.','The crabs are better listeners!'],
+   ['You let the fire go out AGAIN.','I was busy!','Busy napping?','Busy... resting my eyes.'],
+   ['Stop hogging the shade!','The shade chose me.','The shade did NOT choose you.']],
+  plot:[['Psst. Tonight. {X}.','Are you sure?','{X} is playing everybody.','Okay. {X} it is.'],
+   ['We need to talk about {X}.','Not here. Everyone can hear us.','Later. By the water well.'],
+   ['If we lose, {X} goes. Deal?','Deal. Keep it quiet.']],
+  joke:[['Why did the coconut go to school?','Why?','To get a little more... MATURE! Like the palm tree!','That was terrible.','You laughed though!'],
+   ['Knock knock.','Who is there?','Tribal.','Tribal who?','Tribal-ieve you are going home! Just kidding!'],
+   ['I tried to catch fog this morning.','And?','I mist.']],
+  bond:[['Thanks for helping with the shelter.','Anytime. We are a team.','Final two?','...maybe! Ha!'],
+   ['I miss my dog so much.','Aw, what is their name?','Sir Barksalot.','That is the best name ever.'],
+   ['You okay? You look tired.','Just hungry. And sunburnt. And hungry.','Here, have some of my rice.']],
+  you:[['Do you trust {ME}?','Honestly? Not even a little.','Me neither. Keep an eye on them.'],
+   ['{ME} has been working hard.','Yeah, {ME} is alright. I like {ME}.','Good. We might need them.'],
+   ['Where is {ME} always going?','Probably looking for an idol.','Hmm. Watch them.']]
+ };
+ const campLife=dt=>{window.__ccLifeGo=()=>{lifeT=0};if(window.__ccLifeFast)dt*=8;window.__ccLife=(lifeScene?lifeScene.k+":"+lifeScene.a.n+">"+lifeScene.b.n+":"+lifeScene.i:"none:"+lifeT.toFixed(1));if(NET||!roam||talkOpen||window.__ccRealOn)return;
+  if(lifeScene){const s=lifeScene;s.t-=dt;if(s.t>0)return;
+   if(s.i>=s.lines.length){s.a.wt=0;s.b.wt=0;lifeScene=null;lifeT=22+Math.random()*20;return}
+   const sp=s.i%2?s.b:s.a,line=s.lines[s.i].split('{X}').join(s.X?s.X.n:'').split('{ME}').join(ME.n);
+   try{bubble(sp,line,2600)}catch(e){}
+   const d=Math.hypot(sp.P.g.position.x-PL.x,sp.P.g.position.z-PL.z);
+   if(s.i===0&&d<11){if(s.k==='plot'||s.k==='you')say('You overhear '+s.a.n+' and '+s.b.n+' whispering...');else if(s.k==='argue')say(s.a.n+' and '+s.b.n+' are arguing!');}
+   if(s.i===s.lines.length-1){if(s.k==='argue'){s.a.rel[s.b.n]=Math.max(0,(s.a.rel[s.b.n]??5)-1);s.b.rel[s.a.n]=Math.max(0,(s.b.rel[s.a.n]??5)-1);try{puffs(new V(s.a.P.g.position.x,.4,s.a.P.g.position.z),[0xe0c080],10)}catch(e){}}
+    else if(s.k==='bond'||s.k==='joke'){s.a.rel[s.b.n]=Math.min(10,(s.a.rel[s.b.n]??5)+1);s.b.rel[s.a.n]=Math.min(10,(s.b.rel[s.a.n]??5)+1)}
+    if((s.k==='plot'||s.k==='you')&&d<11){const info=s.k==='plot'?s.a.n+' and '+s.b.n+' are targeting '+s.X.n+'.':s.a.n+' and '+s.b.n+' were talking about you.';say('You heard it: '+info);try{story(info)}catch(e){}}}
+   s.i++;s.t=2.4;return}
+  lifeT-=dt;if(lifeT>0)return;lifeT=6;
+  const near=alive().filter(b=>!b.you&&!b.out&&!b.exiled&&b.P.g.visible&&(merged||b.tribe===ME.tribe)&&Math.hypot(b.P.g.position.x-PL.x,b.P.g.position.z-PL.z)<26);
+  if(near.length<2)return;const a=near[Math.floor(Math.random()*near.length)];const b=near.filter(x=>x!==a).sort((x,y)=>Math.hypot(x.P.g.position.x-a.P.g.position.x,x.P.g.position.z-a.P.g.position.z)-Math.hypot(y.P.g.position.x-a.P.g.position.x,y.P.g.position.z-a.P.g.position.z))[0];
+  const r=friends(a,b),meF=friends(a,ME);let k;
+  if(r<=3)k='argue';else if((a.per==='schemer'||a.per==='brain')&&r>=6&&near.length>=3)k='plot';else if(a.per==='joker'||b.per==='joker')k=Math.random()<.6?'joke':'bond';else if(Math.random()<.3)k='you';else k=Math.random()<.5?'bond':(Math.random()<.5?'joke':'argue');
+  let X=null;if(k==='plot'){const pool=near.concat([ME]).filter(x=>x!==a&&x!==b);X=pool.sort((x,y)=>friends(a,x)-friends(a,y))[0];if(!X)k='bond'}
+  let L=LIFE[k];let lines=L[Math.floor(Math.random()*L.length)];if(k==='you')lines=meF>=6?LIFE.you[1]:LIFE.you[Math.random()<.5?0:2];
+  const mx=(a.P.g.position.x+b.P.g.position.x)/2,mz=(a.P.g.position.z+b.P.g.position.z)/2;
+  a.tx=mx-.9;a.tz=mz;b.tx=mx+.9;b.tz=mz;a.wt=30;b.wt=30;
+  lifeScene={a,b,k,X,lines,i:0,t:1.6}};
   async function spitRoast(){
    const kinds=(bag.mk||[]).slice(0,3),fishN=Math.min(3,bag.fish||0);if(!kinds.length&&!fishN)return 0;
    let cv=null,RR=null,ui=null,raf=0,kd=null,ku=null;window.__ccRealOn=1;const prevDive=window.__ccDive;window.__ccDive=1;
@@ -20049,7 +20090,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
    if(Math.random()<dt*.05){const tr=merged?0:(Math.random()<.5?0:1);S.food[tr]+=Math.random()<.5?1:0;S.wood[tr]+=Math.random()<.4?1:0;sideUpd()}};
   if(day===1&&!scr){talkOpen=true;roam=false;await ask(helpHTML(),[["Let's go!",'#2e7d32']],90000);talkOpen=false;if(!alive_())return;roam=true}
   await new Promise(res=>{const f=(dt,t)=>{if(!alive_()){res();return 1}if(roam)left-=dt;topB.textContent=scr?`🔥 Scramble · Tribal in ${Math.max(0,Math.ceil(left))}s`:`Day ${day} · ${tribeName(ME.tribe)} camp · ${Math.max(0,Math.ceil(left))}s`;
-    if(roam){const tn=KB.l-KB.r,fw=KB.u-KB.d;if(tn)PL.yaw+=tn*2.7*dt;const L=Math.abs(fw);if(L){const sp=(fw>0?(GL.rest?8:6):3.5)*(ME.fast?1.35:1);PL.x+=Math.sin(PL.yaw)*fw*sp*dt;PL.z+=Math.cos(PL.yaw)*fw*sp*dt}anim(ME,dt,!!(L||tn));const r=Math.hypot(PL.x,PL.z);const limit=44*coast(Math.atan2(PL.z,PL.x));if(r>limit){PL.x*=limit/r;PL.z*=limit/r}FORT.forEach(F=>{if(F.n<1||!F.c.g.visible)return;const w=fortW(F),dx=PL.x-w.x,dz=PL.z-w.z,H=1.75;if(Math.abs(dx)<H&&Math.abs(dz)<H){if(H-Math.abs(dx)<H-Math.abs(dz))PL.x=w.x+Math.sign(dx||1)*H;else PL.z=w.z+Math.sign(dz||1)*H}});ME.P.g.position.x=PL.x;ME.P.g.position.z=PL.z;ME.P.g.rotation.y=PL.yaw;act(dt)}
+    if(roam){const tn=KB.l-KB.r,fw=KB.u-KB.d;if(tn)PL.yaw+=tn*2.7*dt;const L=Math.abs(fw);if(L){const sp=(fw>0?(GL.rest?8:6):3.5)*(ME.fast?1.35:1);PL.x+=Math.sin(PL.yaw)*fw*sp*dt;PL.z+=Math.cos(PL.yaw)*fw*sp*dt}anim(ME,dt,!!(L||tn));const r=Math.hypot(PL.x,PL.z);const limit=44*coast(Math.atan2(PL.z,PL.x));if(r>limit){PL.x*=limit/r;PL.z*=limit/r}FORT.forEach(F=>{if(F.n<1||!F.c.g.visible)return;const w=fortW(F),dx=PL.x-w.x,dz=PL.z-w.z,H=1.75;if(Math.abs(dx)<H&&Math.abs(dz)<H){if(H-Math.abs(dx)<H-Math.abs(dz))PL.x=w.x+Math.sign(dx||1)*H;else PL.z=w.z+Math.sign(dz||1)*H}});ME.P.g.position.x=PL.x;ME.P.g.position.z=PL.z;ME.P.g.rotation.y=PL.yaw;act(dt);try{campLife(dt)}catch(e){}}
     if(!roam)return;
    if(!WX){const u=cl(campT/110);sun.position.set(45*Math.cos(Math.PI*u),10+35*Math.sin(Math.PI*u),20);sun.color.setHex(0xffad72).lerp(new T.Color(0xffffff),Math.sin(Math.PI*u))}
    KB.eT=0;
@@ -20345,7 +20386,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
   if(!alive_())return true;let reward;
   if(u===0){ME.sick=0;S.food[ME.tribe]=(+S.food[ME.tribe]||0)+1;reward='You strung up the tarp, wrapped up in the blanket and ate the fruit. You come back rested, and you saved some fruit for your tribe.'}
   else{
-   await ask('<div class="ccT">The clue</div><div class="ccS" style="font-family:Georgia,serif;font-style:italic;background:#f3e2b8;color:#4e342e;padding:12px;border-radius:8px">"Three old caches wait on this island, each wrapped in a red band. Find them in order and the last one is yours. Look where the trees lean, where the rocks pile up, and where the sand runs out."</div>',[['Start searching','#bf360c']]);
+   await ask('<div class="ccT">The clue</div><div class="ccS" style="font-family:Georgia,serif;font-style:italic;background:#f3e2b8;color:#4e342e;padding:12px;border-radius:8px">"Three old caches wait on this island, each wrapped in a red band. Each one hides a riddle that leads to the next. Solve all three before the sun goes down, and the last one is yours." <br><br>Your first riddle is waiting at the cache. Read it at the top of the screen, look around, and walk to the place it describes. Get close and the trail gets warmer.</div>',[['Start searching','#bf360c']]);
    if(!alive_())return true;
    const runExile=await excursion('exile');if(!alive_())return true;
    reward='You ran out of daylight before finding it.';
@@ -20580,7 +20621,12 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
     const y=floor(x,z);put('pole',wood,x,y+.55,z,.1,1.25,.1);
     put('pole',cream,x,y+1.03,z,.18,.46,.18,0,0,1.57);
     put('pole',rouge,x,y+1.03,z,.19,.1,.19,0,0,1.57);
-    sites.push({x,z,name,clue})
+    const RID={falls:['I sing all day but have no voice, I fall but never get hurt. Dig where my cold feet splash the stone.','Follow the sound of rain that never stops. The cache sleeps where the water lands.'],
+     arch:['I am a door with no house and a bridge with no river. Walk under my stone belly.','A rock that bent over to touch its toes. Look below its back.'],
+     flag:['I wave hello all day but have no hand. Find my red cloth and look at my feet.','The wind tells me which way to point. Search beneath my red tongue.'],
+     palms:['Two sisters stand side by side, both wearing green hats. The secret sits between them.','Twins who never stop swaying. Stand in the middle and search.'],
+     wreck:['I sailed the sea until the sea won. Search where my broken arm points at the sky.','A ship that forgot how to float. Her tired mast leans over what you need.']}[name];
+    sites.push({x,z,name,clue:RID?RID[Math.floor(Math.random()*RID.length)]:clue,short:clue})
    }
    for(let i=0;i<250;i++){
     const x=roll()*38-19,z=roll()*42-21,y=floor(x,z);
@@ -20916,7 +20962,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
    let label='';
    if(race)label=jumping?'Jump when the next raft will line up':runner?'Steer through flags • jump red rails':'Steer between poles • hold E to brake';
    else if(land){
-    const s=route[progress];if(s)label=s.clue+'  ·  '+(near(s)<2.75?'Search here':dir(s.x,s.z)+' '+Math.ceil(near(s))+' m');
+    const s=route[progress];if(s)label=(near(s)<9?s.short:s.clue)+'  ·  '+(near(s)<2.75?'Search here':dir(s.x,s.z)+' '+Math.ceil(near(s))+' m');
    }else if(shoot)label=mode==='Slingshot'?'Lead the moving plates • drag to aim':mode==='Sandbag toss'?'Arc your throw above the rings':'Aim at the rings';
    else if(stage)label='Turn all eight arrows outward • center arrow up';
    else if(tying)label=(dive?'Unwind the knot   ':'Pull in order   ')+knots.map(k=>'◀▲▼▶'[seaKeys.indexOf(k)]).join('  ');
