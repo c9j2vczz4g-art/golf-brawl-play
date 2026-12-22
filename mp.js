@@ -51,7 +51,7 @@ function mkRoom(name){
    const keep=R.me;R.members.forEach((v,id)=>{if(id!==keep)R.members.delete(id)});fire();start()},Math.min(4000,300+Math.random()*900*Math.min(4,R.tries)))}
  if(typeof Peer!=='function'){console.warn('PeerJS missing');}else start();
  /* --- public API (claude room shape) --- */
- const sendPres=()=>{if(R.pq)return;R.pq=setTimeout(()=>{R.pq=0;if(R.isHost){if(R.me&&setMember(R.me,R.mine,R.myAt)){fire();hostBroadcast()}}else if(R.hostConn&&R.hostConn.open){try{R.hostConn.send({t:'p',p:R.mine})}catch(e){}}},40)};
+ const sendPres=()=>{if(R.pq)return;R.pq=setTimeout(()=>{R.pq=0;if(R.isHost){if(R.me){setMember(R.me,R.mine,R.myAt);fire();hostBroadcast()}}else if(R.hostConn&&R.hostConn.open){try{R.hostConn.send({t:'p',p:R.mine})}catch(e){}}},40)};
  const api={name,
   presence(patch){if(!patch||typeof patch!=='object')return Promise.reject({code:'invalid_argument',message:'patch'});const m=Object.assign({},R.mine);for(const k in patch){if(patch[k]===null)delete m[k];else m[k]=patch[k]}
    try{if(JSON.stringify(m).length>4096)return Promise.reject({code:'invalid_argument',message:'presence over 4 KiB'})}catch(e){return Promise.reject({code:'invalid_argument',message:'json'})}
@@ -69,7 +69,7 @@ function mkRoom(name){
 
 const LOB={lobby:null,rooms:{}};
 function roomNS(){if(LOB.lobby)return LOB.lobby;const base=mkRoom('lobby');
- base.join=name=>{if(typeof name!=='string'||!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(name))return Promise.reject({code:'invalid_argument',message:'room name'});
+ base.join=name=>{if(typeof name==='string')name=name.toLowerCase();if(typeof name!=='string'||!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(name))return Promise.reject({code:'invalid_argument',message:'room name'});
   if(LOB.rooms[name])return Promise.resolve(LOB.rooms[name]);const r=mkRoom(name);LOB.rooms[name]=r;
   return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res(r)}};r.onConnection(c=>{if(c)fin()});setTimeout(fin,2500)})};
  LOB.lobby=base;return base}

@@ -14989,7 +14989,7 @@ function fcpPeer(id){if(id&&id===FCN.me)return {peer:id,sameTab:true,presence:{f
 function fcpAll(){const a=FCN.peers.filter(p=>!p.sameTab);if(FCN.me)a.push({peer:FCN.me,sameTab:true,presence:{fc:FCN.MY}});return a}
 function fcpHostS(){if(FCN.host)return FCN.S;const h=FCN.peers.find(p=>!p.sameTab&&p.presence&&p.presence.fc&&p.presence.fc.S&&p.presence.fc.S.code===FCN.code);return h?h.presence.fc.S:null}
 async function fcpConnect(code,host,name){const R=await window.claude.use('room');if(!R)throw new Error('Multiplayer is not available here.');FCN.R=R;FCN.code=code;FCN.host=host;FCN.name=name;
- const J=await R.join('flavorclash-'+code);FCN.J=J;FCN.MY={name,rig:(()=>{try{return axMyRig().id}catch(e){return null}})(),v:1};
+ const J=await R.join('flavorclash-'+String(code).toLowerCase());FCN.J=J;FCN.MY={name,rig:(()=>{try{return axMyRig().id}catch(e){return null}})(),v:1};
  J.onPeers(ch=>{FCN.peers=(ch&&ch.peers)||[];const me=FCN.peers.find(p=>p.sameTab);if(me)FCN.me=me.peer;if(!FCN.qd){FCN.qd=1;setTimeout(()=>{FCN.qd=0;try{fcpStep()}catch(e){console.warn('fcp',e)}},60)}});try{const me=(J.peers()||[]).find(p=>p.sameTab);if(me)FCN.me=me.peer}catch(e){}
  if(host){FCN.S={code,ph:'lobby',size:2,seats:[],round:0,alive:[],matches:[],fin:{},champ:null,t:Date.now()};FCN.MY.S=FCN.S}
  fcpPub(true);clearInterval(FCN.iv);FCN.iv=setInterval(()=>{try{fcpStep()}catch(e){console.warn('fcp',e)}},600)}
@@ -15037,8 +15037,8 @@ window.FCPH={
  final:()=>{const P=window.FCP,S=FCN.S2;return P&&S&&S.fin?S.fin[P.m]:null}};
 /* waiting for the opponent's dish (judging hook) */
 function fcpWait(go){const P=window.FCP;if(!P||!P.human||P.oppItems)return false;const t0=performance.now();const hud=document.querySelector('#axO');const el=document.createElement('div');el.style.cssText='position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:50;background:rgba(10,10,20,.9);border:2px solid #00b0ff;border-radius:16px;padding:16px 22px;color:#fff;font:900 18px Nunito;text-align:center;pointer-events:none';el.innerHTML='⏳ Waiting for <span id="fcpWn"></span> to finish plating…<div style="font:700 12px Nunito;color:#aaa;margin-top:4px" id="fcpWt"></div>';el.querySelector('#fcpWn').textContent=P.opp.name;hud&&hud.appendChild(el);
- const iv=setInterval(()=>{if(!document.getElementById('axO')){clearInterval(iv);el.remove();return}const d=FCPH.oppDish(),s=(performance.now()-t0)/1000;const wt=el.querySelector('#fcpWt');if(wt)wt.textContent=FCPH.oppGone()?'Opponent disconnected — they forfeit in '+Math.max(0,Math.ceil(25-s))+'s':'('+Math.floor(s)+'s)';
-  if(d||s>110||(FCPH.oppGone()&&s>25)){clearInterval(iv);el.remove();P.oppItems=d||[];if(!d)P.forfeit=1;try{go()}catch(e){console.warn('fcp go',e)}}},400);return true}
+ let gT=0;const iv=setInterval(()=>{if(!document.getElementById('axO')){clearInterval(iv);el.remove();return}const d=FCPH.oppDish(),s=(performance.now()-t0)/1000;gT=FCPH.oppGone()?gT+.4:0;const wt=el.querySelector('#fcpWt');if(wt)wt.textContent=FCPH.oppGone()?'Opponent disconnected — they forfeit in '+Math.max(0,Math.ceil(25-gT))+'s':'They are still cooking… ('+Math.floor(s)+'s)';
+  if(d||s>720||gT>25){clearInterval(iv);el.remove();P.oppItems=d||[];if(!d)P.forfeit=1;try{go()}catch(e){console.warn('fcp go',e)}}},400);return true}
 /* reveal hook: report to host, show guest-judge bonus + host final, then incinerate the loser */
 function fcpReveal(o){const P=window.FCP;if(!P)return;const {box,tot,yi,ri}=o;FCPH.report(tot[yi],tot[ri]);
  const W=box.querySelector('#fc2W');const A=box.querySelector('#fc2A'),X=box.querySelector('#fc2X');if(A){A.textContent='Back to lobby';A.onclick=()=>{o.exit();window.FCP=null;if(FCN.ui)FCN.ui.style.display='flex';fcpRenderUI()}}if(X)X.onclick=()=>{o.exit();window.FCP=null;if(FCN.ui)FCN.ui.style.display='flex';fcpRenderUI()};
