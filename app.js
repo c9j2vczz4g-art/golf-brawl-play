@@ -18641,7 +18641,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
 
  const PER={schemer:{e:'😈',t:'Schemer'},sweet:{e:'💖',t:'Sweetheart'},brain:{e:'🧠',t:'Strategist'},wild:{e:'🌪️',t:'Wildcard'},joker:{e:'🤡',t:'Jokester'},loyal:{e:'🛡️',t:'Loyalist'}};
  {const ks=shuffle(Object.keys(PER));BOTS.forEach((b,i)=>{b.per=ks[i%ks.length]});const sb=shuffle(BOTS.slice());const A=sb[0],B=sb[1],C=sb[2],D=sb[3];A.sm=B;B.sm=A;A.rel[B.n]=B.rel[A.n]=9.5;C.riv=D;D.riv=C;C.rel[D.n]=D.rel[C.n]=.5;const sc=BOTS.find(b=>b.per==='schemer'&&!b.sm&&!b.riv);if(sc&&Math.random()<.6){sc.riv=ME;sc.trust=Math.max(2,sc.trust-1)}}
- const STORY=[];const story=t=>{STORY.push(t);};const ALL=()=>[ME,...BOTS];const alive=()=>ALL().filter(p=>!p.out);
+ const STORY=[];const story=t=>{STORY.push(t);};const ALL=()=>[ME,...BOTS];const alive=()=>ALL().filter(p=>!p.out&&!p.exiled);
  let merged=false;const setBuff=(p,c)=>{p.P.buff.material.color.setHex(c)};
  /* host */
  const HOST={P:person(fc9Rig(ROS,'KaiHost'),0x5d4037,'Host Kai')};HOST.P.g.position.set(0,0,-25.4);const hostName='Kai Rivers';
@@ -18679,7 +18679,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
  let stale=Date.now(),recoveries=resume?.retries||0;
  function loadSave(){try{const o=JSON.parse(localStorage.getItem(key));if(o?.v===2&&o.people?.length===10)return o}catch{}}
  function recover(){const cp=loadSave();if(!run||watch||!cp||recoveries>=1||cp.day!==day)return false;cp.retries=1;castawayClash(cp);return true}
- const watchdog=setInterval(()=>{if(document.hidden||panel?.querySelector('input,[data-i]'))stale=Date.now();else if(Date.now()-stale>210000){stale=Date.now();recover()}},3000);
+ const watchdog=setInterval(()=>{if(document.hidden||panel?.querySelector('input,[data-i],canvas'))stale=Date.now();else if(Date.now()-stale>210000){stale=Date.now();recover()}},3000);
  const beat=()=>{stale=Date.now()};
  UI.o.addEventListener('pointerdown',beat);
 
@@ -18688,7 +18688,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    fires.forEach((F,k)=>F.fl.forEach((c,i)=>{c.scale.y=F.on?(.8+.35*Math.sin(t*(9+i)+k)+Math.random()*.15):.01;c.visible=!!F.on;F.lt.intensity=F.on?1+.2*Math.sin(t*7+k):0}));TORCHES.forEach((tc,i)=>{tc.f.visible=tc.on>0.02;tc.f.scale.set(tc.on,tc.on*(.85+.3*Math.sin(t*9+i)),tc.on);tc.l.intensity=.5*tc.on});
    PALMS.forEach((p,i)=>{p.rotation.z=Math.sin(t*.8+i)*.02});idolM.rotation.y+=dt;
    for(let i=fx.length-1;i>=0;i--){let r;try{r=fx[i](dt,t)}catch(e){console.warn('cc fx',e);r=1}if(r)fx.splice(i,1)}
-   CAM.position.lerp(camP(),Math.min(1,dt*3));camL.lerp(camT.l,Math.min(1,dt*3));CAM.lookAt(camL)}catch(e){console.warn('cc loop',e)}R.render(SC,CAM)};loop();
+   CAM.position.lerp(camP(),Math.min(1,dt*3));camL.lerp(camT.l,Math.min(1,dt*3));CAM.lookAt(camL)}catch(e){console.warn('cc loop',e)}if(!UI.hud.querySelector('[data-beach]'))R.render(SC,CAM)};loop();
  const snap=()=>{CAM.position.copy(camP());camL.copy(camT.l);CAM.lookAt(camL)};const wait=ms=>new Promise(r=>setTimeout(r,ms));const alive_=()=>run&&UI.o.isConnected;
  const puffs=(p,cols,n,sp)=>{for(let i=0;i<(n||12);i++){const s=new T.Mesh(new T.SphereGeometry(.07,6,5),new T.MeshBasicMaterial({color:Array.isArray(cols)?cols[i%cols.length]:cols,transparent:true}));s.position.copy(p);SC.add(s);const v=new V(rnd(-1,1)*(sp||1),rnd(1,3),rnd(-1,1)*(sp||1));let a=0;fx.push(dt=>{a+=dt;s.position.addScaledVector(v,dt);v.y-=dt*4;s.material.opacity=1-a/1.4;if(a>1.4){SC.remove(s);return 1}})}};
  const place=(p,x,z,yaw)=>{p.P.g.position.set(x,0,z);p.P.g.rotation.y=yaw||0;p.x=x;p.z=z;p.tx=x;p.tz=z};
@@ -18771,7 +18771,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   if(d>.22){const s=Math.min(d,dt*2.65)/d;v.x+=dx*s;v.z+=dz*s;faceTo(b,x,z)}
   anim(b,dt,d>.22);return d<.6;
  }
- const campRound=async(scr)=>{sand.scale.set(1.32,1,1.32);ME.fast=0;if(!scr)pact=null;ALL().forEach(o=>o.P.g.visible=!o.out);if(pact?.target.imm){say('Your target won immunity. Make a new deal.');pact=null}const mineCamp=merged?CAMPS[0]:CAMPS[ME.tribe];const cx=mineCamp.g.position.x,cz=mineCamp.g.position.z;
+ const campRound=async(scr)=>{sand.scale.set(1.32,1,1.32);ME.fast=0;if(!scr)pact=null;ALL().forEach(o=>o.P.g.visible=!o.out&&!o.exiled);if(pact?.target.imm){say('Your target won immunity. Make a new deal.');pact=null}const mineCamp=merged?CAMPS[0]:CAMPS[ME.tribe];const cx=mineCamp.g.position.x,cz=mineCamp.g.position.z;
   alive().forEach((p,i)=>{if(p.you)return;const c=merged?CAMPS[0]:CAMPS[p.tribe];place(p,c.g.position.x+rnd(-3,3),c.g.position.z+rnd(1,4));if(!scr){p.talked=0;p.gift=0}p.apC=0;p.app=0;p.helpT=0});place(ME,cx,cz+4.5,Math.PI);PL={x:cx,z:cz+4.5,yaw:Math.PI};camT.p.set(cx,9,cz+15.5);camT.l.set(cx,1,cz+3.5);snap();if(alive_()&&!scr)await dramaIntro();if(!alive_())return;camT.p.set(cx,9,cz+15.5);camT.l.set(cx,1,cz+3.5);weatherOn();
   const spots=[{k:'coco',x:cx+(cx<0?-4:4),z:cz-3.5-region%4,lab:'Coconut palm'},{k:'wood',x:cx+(cx<0?3.5:-3.5),z:cz-2.5,lab:'Fallen log'},{k:'fish',x:cx*1.45,z:cz+9+region%6,lab:'Fishing rocks'},{k:'stash',x:cx+(cx<0?1.6:-1.6),z:cz+2.6,lab:'Campfire'}];
   const spotM=[];spots.forEach(s=>{const g=new T.Group;g.position.set(s.x,0,s.z);SC.add(g);if(s.k==='coco'){const pl=palm(0,0,1.1);SC.remove(pl);g.add(pl)}else if(s.k==='wood'){const lg=add(g,new T.CylinderGeometry(.35,.4,3,10),M(0x6d4c41),0,.35,0);lg.rotation.z=Math.PI/2;add(g,new T.BoxGeometry(.1,.5,.3),P_(0xb0bec5),.6,.9,0)}else{for(let i=0;i<4;i++)add(g,new T.DodecahedronGeometry(.6,0),M(0x8d8d8d),i*.7-1,.2,0);const rod=add(g,new T.CylinderGeometry(.03,.03,2.4,5),M(0x5d4037),0,1.2,.6);rod.rotation.x=.6}if(s.k==='stash')return;spotM.push(g)});
@@ -19856,16 +19856,6 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
  const botTarget=(b,pool)=>{let best=null,bs=-1e9;pool.forEach(p=>{if(p===b||p.imm)return;const tr=p.you?b.trust:(b.rel[p.n]??5);const sc=-tr+(p.you?b.grudge:0)+(p.wins||0)*b.iq-(b.plan.includes(p.n)?2:0)-(clan(b,p)?4:0)+threat(p)*(b.per==='brain'?1.4:.9)+(p.you&&b.ally&&b.trust>=5?-b.loyal:0)+rnd(-1.5,b.per==='wild'?4:1.5)+(b.riv===p?4:0)+(b.sm===p?-20:0);if(sc>bs){bs=sc;best=p}});return best};
  /* ===== CHALLENGES ===== */
  const lineup=(ps,z)=>ps.forEach((p,i)=>{place(p,(i-(ps.length-1)/2)*1.6,z,Math.PI)});
- const chPaddle=async(teams)=>{/* teams: array of arrays (rafts). returns winning index */const N=teams.length,rafts=[];
-  teams.forEach((tm,i)=>{const g=new T.Group;g.position.set((i-(N-1)/2)*(N>4?3.1:4.2),0,38);SC.add(g);const col=tm.col;for(let k=0;k<5;k++){const lg=add(g,new T.CylinderGeometry(.22,.22,2.6,8),M(0xa1887f),-.9+k*.45,0,0);lg.rotation.x=Math.PI/2}add(g,new T.BoxGeometry(.05,.9,.6),M(col),0,.9,-1);tm.ps.forEach((p,k)=>{p.P.g.position.set((k-(tm.ps.length-1)/2)*.6,.1,-.4+(k%2)*.6);p.P.g.rotation.y=Math.PI;g.add(p.P.g)});rafts.push({g,tm,z:38,v:0})});
-  const buoyZ=62;const by=add(SC,new T.SphereGeometry(.8,14,10),P_(0xff1744),0,.2,buoyZ);
-  topB.textContent='Raft Race — first to the red buoy!';CH.visible=false;const myI=teams.findIndex(tm=>tm.ps.includes(ME));let last=null,pow=0,taps=0,winner=-1;
-  const pn=P(`<div class="ccT">RAFT RACE</div><div class="ccS">Paddle by tapping <b>← and → one after the other</b>${touch?' (the ◀ ▶ buttons)':''}. Rhythm beats mashing!</div><div style="height:14px;background:#d7ccc8;border-radius:7px;margin-top:8px;overflow:hidden"><div id="ccPw" style="height:100%;width:0;background:#ef6c00"></div></div>`);
-  chal={key:k=>{if(k!=='l'&&k!=='r')return;if(k!==last){pow=Math.min(1,pow+.14);taps++;snd(300+pow*300,0,.05,'sine',.03)}else pow=Math.max(0,pow-.1);last=k}};pad.style.display='block';
-  await new Promise(res=>{let tt=0;fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;pow=Math.max(0,pow-dt*.5);const pw=pn.querySelector('#ccPw');if(pw)pw.style.width=pow*100+'%';
-   rafts.forEach((r,i)=>{const bots=r.tm.ps.filter(p=>!p.you),bstr=bots.reduce((a,p)=>a+p.str,0)/(r.tm.ps.length||1);const mine=i===myI?pow*(1/(r.tm.ps.length||1))*1.25:0;const sp=(1.6+bstr*2.6+mine*3.2+(r.tm.bonus||0))*(.9+Math.random()*.2);r.z+=sp*dt;r.g.position.z=r.z;r.g.position.y=Math.sin(tt*3+i)*.08;r.g.rotation.z=Math.sin(tt*2+i)*.04;if(r.z>=buoyZ&&winner<0)winner=i});
-   const lead=rafts.reduce((a,r)=>Math.max(a,r.z),0);camT.p.set(6,5.5,lead-7);camT.l.set(0,.5,lead+3);if(winner>=0||tt>40){if(winner<0)winner=rafts.reduce((bi,r,i,a)=>r.z>a[bi].z?i:bi,0);res();return 1}})});
-  chal=null;pad.style.display='none';closeP();CH.visible=true;SC.remove(by);rafts.forEach(r=>{r.tm.ps.forEach(p=>{SC.add(p.P.g)});SC.remove(r.g)});return winner};
  const chBalance=async(ps)=>{/* returns order of elimination; last standing = ps winner */const posts=ps.map((p,i)=>{const x=(i-(ps.length-1)/2)*2.2;const g=new T.Group;g.position.set(x,0,26);SC.add(g);add(g,new T.CylinderGeometry(.14,.18,3,8),M(0x8d6e63),0,1.2,0);add(g,new T.CylinderGeometry(.35,.35,.1,10),M(0xa1887f),0,2.75,0);p.P.g.position.set(x,2.8,26);p.P.g.rotation.y=Math.PI;return {p,g,x,in:1,bal:0,v:0,fall:0}});
   const pool_=new T.Mesh(new T.BoxGeometry(ps.length*2.2+3,.3,3.4),new T.MeshPhongMaterial({color:0x29b6f6,transparent:true,opacity:.85,shininess:120}));pool_.position.set(0,.02,26);SC.add(pool_);const rim=new T.Mesh(new T.BoxGeometry(ps.length*2.2+3.6,.28,4),M(0x8d6e63));rim.position.set(0,0,26);SC.add(rim);topB.textContent='Endurance — last one standing wins!';let pos=0,vel=0,tt=0,drift=0;const order=[];
   window.__ccStg=0;const pn=P(`<div class="ccT">BALANCE BEAM</div><div class="ccS">Keep the marker in the middle with <b>← →</b>. It gets windier…</div><div style="position:relative;height:26px;background:linear-gradient(90deg,#ef5350,#ffca28 25%,#66bb6a 40%,#66bb6a 60%,#ffca28 75%,#ef5350);border-radius:13px;margin-top:8px"><div id="ccBm" style="position:absolute;top:-3px;bottom:-3px;width:8px;border-radius:4px;background:#3e2723;left:50%"></div></div>`);pad.style.display='block';
@@ -19875,14 +19865,6 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     posts.forEach(q=>{if(!q.in&&!q.fall){q.fall=1;q.g.scale.y=.04;const g=q.p.P.g;let a=0,vy=2;fx.push(d2=>{a+=d2;vy-=12*d2;g.position.y=Math.max(-.9,g.position.y+vy*d2);g.rotation.x+=d2*4;if(g.position.y<=-.8){puffs(new V(g.position.x,0,g.position.z),[0xffffff,0x81d4fa],12);return 1}})}});
     camT.p.set(0,4.4+ps.length*.15,26-(3+ps.length*1.05));camT.l.set(0,2.8,26);snap();const left=posts.filter(q=>q.in);if(left.length<=1||tt>45){shuffle(left).forEach(q=>order.push(q.p));res();return 1}})});
   pad.style.display='none';closeP();await wait(1200);SC.remove(pool_);SC.remove(rim);posts.forEach(q=>{SC.remove(q.g);q.p.P.g.rotation.set(0,Math.PI,0);q.p.P.g.position.y=0});return order};
- const chToss=async(ps)=>{/* each person throws 5 coconuts at a target; returns scores map */const sc=new Map();ps.forEach(p=>sc.set(p,0));const tg=new T.Group;tg.position.set(0,0,28);SC.add(tg);add(tg,new T.BoxGeometry(.2,3,.2),M(0x6d4c41),-1.2,1.5,0);add(tg,new T.BoxGeometry(.2,3,.2),M(0x6d4c41),1.2,1.5,0);add(tg,new T.BoxGeometry(2.6,.2,.2),M(0x6d4c41),0,3,0);const gong=add(tg,new T.CylinderGeometry(.9,.9,.12,24),P_(0xffca28,{shininess:150}),0,1.9,0);gong.rotation.x=Math.PI/2;
-  topB.textContent='Coconut Toss — ring the gong!';place(ME,0,21,0);{let k=0;ps.forEach(p=>{if(p.you)return;const sd=k%2?1:-1,j=(k>>1);place(p,sd*(3.4+j*1.4),23.2+j*.5,0);k++})}ME.P.lb.visible=false;camT.p.set(0,3.2,17);camT.l.set(0,1.8,28);snap();
-  let u=0,dir=1,throws=0,hits=0,lock=false;const pn=P(`<div class="ccT">COCONUT TOSS</div><div class="ccS">Press <b>E</b> when the marker is in the gold zone. 5 throws!</div><div style="position:relative;height:30px;background:#efebe9;border-radius:15px;margin-top:8px;overflow:hidden"><div style="position:absolute;left:42%;width:16%;top:0;bottom:0;background:#ffca28"></div><div id="ccTm" style="position:absolute;top:2px;bottom:2px;width:10px;border-radius:5px;background:#bf360c"></div></div><div id="ccTh" class="ccS" style="margin-top:6px">Hits 0 / 0</div>`);pad.style.display='block';
-  const throwIt=()=>{if(lock||throws>=5)return;lock=true;throws++;const hit=Math.abs(u-.5)<.08,near_=Math.abs(u-.5)<.16;const c=add(SC,new T.SphereGeometry(.2,10,8),M(0x6d4c41),0,1.6,21.4);const tx=hit?0:(u-.5)*6,ty=hit?1.9:near_?1.9+rnd(-1.3,1.3):rnd(0,4);let a=0;
-   fx.push(dt=>{a+=dt/0.8;c.position.set(tx*a,1.6+(ty-1.6)*a+Math.sin(a*Math.PI)*1.6,21.4+(28-21.4)*a);if(a>=1){if(hit){hits++;snd(196,0,.8,'sine',.07);snd(392,0,.8,'sine',.04);gong.rotation.z=.3;big('GONG!',700,'#ffca28')}else snd(150,0,.1,'square',.03);setTimeout(()=>SC.remove(c),500);lock=false;const th=pn.querySelector('#ccTh');if(th)th.textContent=`Hits ${hits} / ${throws}`;return 1}})};
-  chal={key:k=>{if(k==='e')throwIt()}};
-  await new Promise(res=>{let tt=0;fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;u+=dir*dt*(.9+throws*.15);if(u>1){u=1;dir=-1}if(u<0){u=0;dir=1}const m=pn.querySelector('#ccTm');if(m)m.style.left=`calc(${u*100}% - 5px)`;gong.rotation.z*=.95;if((throws>=5&&!lock)||tt>40){res();return 1}})});
-  chal=null;pad.style.display='none';closeP();SC.remove(tg);ME.P.lb.visible=true;sc.set(ME,hits);ps.forEach(p=>{if(!p.you){let h=0;for(let i=0;i<5;i++)if(Math.random()<.25+p.str*.5)h++;sc.set(p,h)}});return sc};
  const chPuzzle=async(ps)=>{/* memory match: your time vs bots */const sy=['🐚','🌴','🥥','🐢','🦀','🌺'];const deck=shuffle(sy.concat(sy));let open=[],found=0,tt=0,lockP=false;
   topB.textContent='Puzzle — match the totem pairs!';camT.p.set(0,5,11);camT.l.set(0,1.5,21);snap();
   const pn=P(`<div class="ccT">TOTEM PUZZLE</div><div class="ccS">Find all 6 pairs. Fastest castaway wins!</div><div id="ccPg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">${deck.map((s,i)=>`<button data-c="${i}" style="height:min(14vw,62px);border:0;border-radius:12px;background:#8d6e63;font-size:min(7vw,30px);cursor:pointer;color:transparent">${s}</button>`).join('')}</div><div id="ccPt" class="ccS" style="margin-top:6px">0.0s</div>`);
@@ -19890,34 +19872,10 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   cards.forEach(b=>b.onclick=()=>{if(lockP||b.dataset.f||open.includes(b))return;show(b,1);open.push(b);snd(500);if(open.length===2){if(open[0].textContent===open[1].textContent){open.forEach(x=>{x.dataset.f=1;x.style.background='#c5e1a5'});found++;open=[];snd(880)}else{lockP=true;setTimeout(()=>{open.forEach(x=>show(x,0));open=[];lockP=false},650)}}});
   await new Promise(res=>{fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;const e=pn.querySelector('#ccPt');if(e)e.textContent=tt.toFixed(1)+'s';if(found>=6||tt>60){res();return 1}})});
   closeP();const times=new Map();ps.forEach(p=>times.set(p,p.you?(found>=6?tt:99):rnd(12,34)*(1.35-p.str*.6)));return times};
- const chDive=async(ps)=>{/* swim out, dive for 3 puzzle pieces, swim back, solve */const lanes=new Map(),buoys=[];
-  ps.forEach((p,i)=>{const x=(i-(ps.length-1)/2)*1.8;place(p,x,21,0);const T0=rnd(42,66)*(1.32-p.str*.5);lanes.set(p,{x,T0});const b=add(SC,new T.SphereGeometry(.32,12,10),M(0xff7043),x,.05,35);buoys.push(b)});
-  topB.textContent='Dive & Puzzle: swim out, dive for 3 pieces, swim back, solve!';camT.p.set(0,10,9);camT.l.set(0,0,30);snap();
-  let ph='out',z=21,pieces=0,ox=1,mk=0,md=1,zn=[.4,.58],tt=0,lock=0,order=shuffle([1,2,3,4,5,6]),next=1,fin=0;
-  const pn=P(`<div class="ccT">DIVE &amp; PUZZLE</div><div id="dvS" class="ccS">Tap SWIM fast to swim out to your buoy!</div><div id="dvBar" style="display:none;position:relative;height:22px;background:#455a64;border-radius:11px;margin-top:8px;overflow:hidden"><div id="dvZ" style="position:absolute;top:0;bottom:0;background:#66bb6a"></div><div id="dvM" style="position:absolute;top:0;bottom:0;width:8px;border-radius:4px;background:#fff"></div></div><div id="dvO" style="display:none;height:8px;background:#29b6f6;border-radius:4px;margin-top:6px"></div><div id="dvP" style="display:none;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:8px"><button id="dvB" class="ccB" style="flex:1;min-height:54px;font-size:20px;background:#0277bd">SWIM</button></div><div id="dvT" class="ccS" style="margin-top:4px">0.0s</div>`);
-  const $=id=>pn.querySelector('#'+id),btn=$('dvB'),st=$('dvS');
-  const setPh=n=>{ph=n;if(n==='dive'){st.textContent='DIVE! Tap GRAB when the white marker is in the green. Piece '+(pieces+1)+' of 3';btn.textContent='GRAB';btn.style.background='#00897b';$('dvBar').style.display='block';$('dvO').style.display='block';ox=1;newZ()}
-   else if(n==='back'){st.textContent='Got all 3 pieces! Tap SWIM to race back to the beach!';btn.textContent='SWIM';btn.style.background='#0277bd';$('dvBar').style.display='none';$('dvO').style.display='none';ME.P.g.position.y=0}
-   else if(n==='puzzle'){st.textContent='Build the totem! Tap the pieces in order 1 to 6.';btn.style.display='none';const g=$('dvP');g.style.display='grid';g.innerHTML=order.map(n=>`<button data-n="${n}" style="height:56px;border:0;border-radius:12px;background:hsl(${n*55},60%,55%);color:#fff;font:900 24px Nunito;cursor:pointer">${n}</button>`).join('');
-    g.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(fin)return;if(+b.dataset.n===next){b.style.visibility='hidden';next++;snd(500+next*60);if(next>6){fin=1;snd(784);snd(1047,.15);st.textContent='TOTEM COMPLETE!'}}else{snd(150,0,.15,'square',.04);st.textContent='Wrong piece! Find number '+next+'.';tt+=1}})}};
-  const newZ=()=>{const w=.2-pieces*.035,a=rnd(.05,.95-w);zn=[a,a+w];const e=$('dvZ');e.style.left=a*100+'%';e.style.width=w*100+'%'};
-  const tap=()=>{if(lock||fin)return;if(ph==='out'){z=Math.min(35,z+.75);snd(300+Math.random()*80,0,.04,'sine',.03);if(z>=35)setPh('dive')}
-   else if(ph==='back'){z=Math.max(21,z-.75);snd(300+Math.random()*80,0,.04,'sine',.03);if(z<=21)setPh('puzzle')}
-   else if(ph==='dive'){if(mk>=zn[0]&&mk<=zn[1]){pieces++;snd(880);big('PIECE '+pieces+'!',600,'#4fc3f7');if(pieces>=3)setPh('back');else{st.textContent='Nice! Piece '+(pieces+1)+' of 3';ox=Math.min(1,ox+.25);newZ()}}else{ox-=.22;snd(160,0,.1,'square',.03)}}};
-  btn.onclick=tap;chal={key:k=>{if(k==='e')tap()}};
-  await new Promise(res=>{fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;const e=$('dvT');if(e)e.textContent=tt.toFixed(1)+'s';
-   if(ph==='dive'){mk+=md*dt*(1.1+pieces*.35);if(mk>1){mk=1;md=-1}if(mk<0){mk=0;md=1}const m=$('dvM');if(m)m.style.left='calc('+mk*100+'% - 4px)';ox-=dt/7.5;const o=$('dvO');if(o)o.style.width=Math.max(0,ox)*100+'%';ME.P.g.position.y=-.9;
-    if(ox<=0&&!lock){lock=1;st.textContent='Out of air! Surfacing...';ME.P.g.position.y=0;setTimeout(()=>{lock=0;ox=1;if(ph==='dive')st.textContent='Dive again! Piece '+(pieces+1)+' of 3'},1600)}}
-   else ME.P.g.position.y=(ph==='out'||ph==='back')&&z>23?-.35+Math.sin(tt*9)*.08:0;
-   ME.P.g.position.z=z;ME.P.g.rotation.y=ph==='back'?Math.PI:0;
-   ps.forEach(p=>{if(p.you)return;const L=lanes.get(p),u=Math.min(1,tt/L.T0),g=p.P.g;let zz=21,yy=0;if(u<.35)zz=21+14*(u/.35);else if(u<.6){zz=35;yy=-.9*(Math.sin((u-.35)/.25*Math.PI*3)>0?1:.2)}else if(u<.85)zz=35-14*((u-.6)/.25);g.position.z=zz;g.position.y=(u<.35||(u>.6&&u<.85))&&zz>23?-.35+Math.sin(tt*9+L.x)*.08:yy;g.rotation.y=u>.6&&u<.85?Math.PI:0;anim(p,dt,u<1)});
-   anim(ME,dt,ph==='out'||ph==='back');
-   if(fin||tt>110||(tt>Math.max(...[...lanes.values()].map(l=>l.T0))+35)){res();return 1}})});
-  chal=null;closeP();buoys.forEach(b=>SC.remove(b));ps.forEach(p=>{p.P.g.position.y=0});const times=new Map();ps.forEach(p=>times.set(p,p.you?(fin?tt:999):lanes.get(p).T0));return times};
  const chFire=async(ps)=>{/* fire making: tap STRIKE to grow the flame until the rope burns */const g=new T.Group;g.position.set(0,0,25);SC.add(g);add(g,new T.BoxGeometry(.12,2.4,.12),M(0x6d4c41),-.9,1.2,0);add(g,new T.BoxGeometry(.12,2.4,.12),M(0x6d4c41),.9,1.2,0);const rope=add(g,new T.CylinderGeometry(.03,.03,1.8,6),M(0xd7ccc8),0,2.1,0);rope.rotation.z=Math.PI/2;for(let i=0;i<5;i++){const st=add(g,new T.CylinderGeometry(.05,.05,.9,5),M(0x8d6e63),Math.cos(i*1.25)*.2,.3,Math.sin(i*1.25)*.2);st.rotation.z=.5;st.rotation.y=i*1.25}const fl=add(g,new T.ConeGeometry(.35,1,10),new T.MeshBasicMaterial({color:0xff6d00,transparent:true,opacity:.85}),0,.4,0);fl.scale.set(.05,.05,.05);
   place(ME,0,22.6,0);ps.forEach((p,i)=>{if(!p.you){const k=i%2?1:-1;place(p,k*(2.2+(i>>1)*1.1),22.8+(i>>1)*.3,0)}});camT.p.set(0,3,20);camT.l.set(0,1.2,25);snap();topB.textContent='Fire Making — burn through the rope!';
   let m=0,tt=0,last=0,fin=0,tap=0;const pn=P(`<div class="ccT">FIRE MAKING</div><div class="ccS">Tap <b>STRIKE</b> (or E) in a steady rhythm. Too slow and the spark dies, too fast and you smother it!</div><div style="height:22px;background:#4e342e;border-radius:11px;margin-top:8px;overflow:hidden"><div id="frB" style="height:100%;width:0;background:linear-gradient(90deg,#ffca28,#ff3d00)"></div></div><div id="frT" class="ccS" style="margin-top:6px">0.0s</div><button class="ccB" id="frS" style="width:100%;margin-top:8px;background:#e65100;font-size:22px">STRIKE</button>`);
-  const strike=()=>{if(fin)return;const gap=tt-last;last=tt;tap++;const good=gap>.16&&gap<.6;m=Math.min(100,m+(good?6.5:1.5));snd(good?700:300);puffs&&good&&Math.random()<.3&&puffs(new V(0,.6,25),[0xffca28,0xff6d00])};pn.querySelector('#frS').onclick=strike;chal={key:k=>{if(k==='e')strike()}};
+  const strike=()=>{if(fin)return;const gap=tt-last;last=tt;tap++;const good=gap>.16&&gap<.6;m=Math.max(0,Math.min(100,m+(good?6.5:-2)));snd(good?700:300);puffs&&good&&Math.random()<.3&&puffs(new V(0,.6,25),[0xffca28,0xff6d00])};pn.querySelector('#frS').onclick=strike;chal={key:k=>{if(k==='e')strike()}};
   await new Promise(res=>{fx.push(dt=>{if(!alive_()){res();return 1}tt+=dt;if(!fin){m=Math.max(0,m-dt*7);const sc=.05+m/100*1.2;fl.scale.set(sc,sc*1.4,sc);fl.position.y=.25+sc*.6;fl.material.color.setHSL(.06+Math.sin(tt*20)*.02,1,.5);const b=pn.querySelector('#frB');if(b)b.style.width=m+'%';const e=pn.querySelector('#frT');if(e)e.textContent=tt.toFixed(1)+'s';if(m>=100){fin=1;rope.visible=false;big('ROPE BURNED!',1200,'#ff6d00');snd(880);setTimeout(res,900)}else if(tt>60){fin=1;res()}}})});
   chal=null;closeP();SC.remove(g);const times=new Map();ps.forEach(p=>times.set(p,p.you?(m>=100?tt:99):rnd(14,30)*(1.35-p.str*.6)));return times};
  const chMemory=async(ps)=>{/* simon: repeat the shell sequence, it grows each round */const C=['#ef5350','#42a5f5','#66bb6a','#ffca28'],N=['Red','Blue','Green','Gold'];let seq=[],inp=0,round=0,showing=1,over=0,tt=0;
@@ -20029,7 +19987,104 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   for(const {on} of votes)if(on&&!on.imm&&on!==protectedPlayer)scores.set(on,1+(scores.get(on)||0));
   return [...scores.keys()].filter(p=>scores.get(p)===Math.max(...scores.values()));
  }
+ async function fireDuel(players,live){
+  const duel=players.slice().sort((a,b)=>Number(b.you)-Number(a.you));
+  const times=duel.map(p=>rnd(17,26)-4*p.str);
+  if(live){
+   await hostSay(duel.map(p=>esc(p.n)).join(' vs ')+' · The last to burn their rope leaves the game.',duel[0].you?'Build a fire':'Watch the duel');
+   const hands=duel[0].you,heat=duel.map(()=>0);
+   const pn=P('<div class="ccT">Fire showdown</div>'+duel.map(p=>'<div>'+esc(p.n)+'</div><progress style="width:100%;accent-color:#db5522" max="100" value="0"></progress>').join('')+(hands?'<div>Strike when the spark is in the green. Misses cool the fire.</div><div style="background:#52392b;height:22px;position:relative;border-radius:9px"><div style="position:absolute;height:100%;background:#10935b"></div><div style="position:absolute;height:100%;width:6px;background:#ffe986"></div></div><button class="ccB" style="width:100%">Strike · E</button>':''));
+   const bars=pn.querySelectorAll('progress');let t=0,cool=0,goal=.44,spark=0;
+   const hit=()=>{if(cool>t||!hands)return;cool=t+.38;
+    if(Math.abs(spark-goal)<=.136){heat[0]+=13;goal=rnd(.19,.81);snd(645)}
+    else{heat[0]=Math.max(0,heat[0]-7);snd(176)}
+   };
+   if(hands){pn.lastChild.onclick=hit;chal={key:k=>{if(k==='e')hit()}}}
+   await new Promise(resolve=>fx.push(dt=>{
+    t+=dt*(hands?1:3);spark=.5+.485*Math.sin(t*(2.6+Math.min(.55,t*.019)));
+    if(hands){const lane=pn.lastChild.previousElementSibling;lane.firstChild.style.left=(goal-.136)*100+'%';lane.firstChild.style.width='27.2%';lane.lastChild.style.left=spark*100+'%'}
+    duel.forEach((p,i)=>{if(!hands||i)heat[i]=100*t/times[i];bars[i].value=heat[i]});
+    if(heat.filter(v=>v<100).length<=1||t>36||!alive_()){resolve();return 1}
+   }));
+   chal=null;closeP();releaseKeys();
+   if(hands)times[0]=heat[0]>=100?t:100;
+  }
+  const out=duel[times.indexOf(Math.max(...times))];
+  game.method='fire';game.count=0;
+  const summary=duel.map(p=>p.n).join(' vs ')+' · '+out.n+' lost at fire-making';
+  game.ballots.push('Day '+day+' · '+summary);record(summary);
+  if(live)await hostSay(summary,'Return to the torches');
+  return out
+ }
+ async function finalFour(pool,live){
+  const holder=pool.find(p=>p.imm),others=pool.filter(p=>p!==holder);
+  const saved=live&&holder.you?others[await ask('<div class="ccT">Final four</div>Choose one person to join you at the final council. The other two make fire.',others.map(o=>[o.n]))]:others.sort((a,b)=>friends(holder,b)-friends(holder,a))[0];
+  const summary=holder.n+' saved '+saved.n+' for the final three';
+  record(summary);game.ballots.push(summary);
+  if(live)await hostSay(summary+'. The remaining two compete for the last seat.','Continue');
+  return fireDuel(others.filter(p=>p!==saved),live)
+ }
+ async function deadlock(pool,tied,safe,live){
+  const draw=pool.filter(p=>!tied.includes(p)&&!p.imm&&p!==safe);
+  if(!draw.length||pool.length===4&&merged)return fireDuel(tied,live);
+  const order=shuffle(draw);
+  const losing=Math.floor(Math.random()*order.length);
+  if(live){
+   await hostSay('Still tied. '+tied.map(p=>esc(p.n)).join(' and ')+' are now safe. Immunity still holds. Drawing rocks tonight — '+draw.map(p=>esc(p.n)).join(', ')+'. The black rock goes home.','Open the bag');
+   if(draw.includes(ME)){
+    const k=await ask('<div class="ccT">Pick a covered rock</div>',order.map((_,i)=>['◉  '+(i+1),'#694a38']));
+    const j=order.indexOf(ME);[order[k],order[j]]=[order[j],order[k]]
+   }
+   for(const [k,p] of order.entries()){
+    focus(p);big(p.n+' · '+(k===losing?'BLACK ROCK':'WHITE ROCK'),1050,k===losing?'#ff8249':'#ffffff');snd(k===losing?90:470);await wait(1100)
+   }
+  }
+  game.method='rocks';
+  const line=order.map((p,k)=>p.n+(k===losing?' ● black':' ○ white')).join(' · ');
+  game.ballots.push('Day '+day+' · Rocks · '+line);record(order[losing].n+' drew the black rock');
+  if(live)await hostSay(line,'Continue');
+  return order[losing]
+ }
+ async function exile(){
+  if(NET||![2,5].includes(day)||alive().length<=4)return false;
+  const other=pick(active());if(!other)return false;
+  const go=await ask('<div class="ccT">Exile Island</div><div class="ccS">One castaway must spend the camp phase alone across the channel. You’ll miss strategy talks but can hunt for a hidden advantage. Return before immunity.</div>',[['Volunteer'],['Let '+other.n+' go']]);
+  if(go===1){
+   other.exiled=day;other.trust=bound(other.trust-1);note(other,'You sent me away from camp');
+   if(!other.idol&&Math.random()<.38){other.idol=1;note(other,'I found protection on Exile Island')}
+   record(other.n+' went to Exile Island');return false
+  }
+  pact=null;record('You volunteered for Exile Island');topB.textContent='Day '+day+' · Exile Island';
+  const scene=new T.Group();SC.add(scene);scene.position.set(0,0,132);
+  const last=ME.P.g.position.clone(),old=ME.P.g.visible;ME.P.g.visible=true;
+  const sandbar=add(scene,new T.CylinderGeometry(9,11,1.3,48),M(0xe7bf83),0,-.58,0);sandbar.scale.x=1.35;
+  const destinations=[['Split rock',-6,-2,'Two dark teeth bite the horizon.'],['Driftwood',5,-3,'A fallen giant points out to sea.'],['Shell ring',5,3,'A necklace lies on the sand.'],['Old mast',-5,3,'A torn flag still marks land.']];
+  for(let k of [-1,1])add(scene,new T.DodecahedronGeometry(1.4),M(0x535b60),-6+k*1.2,1,-2).scale.y=1.9;
+  add(scene,new T.CylinderGeometry(.25,.48,4,8),M(0x7d492d),5,.39,-3).rotation.z=1.5;
+  for(let i=0;i<12;i++)add(scene,new T.DodecahedronGeometry(.23),M(i%2?0xfff5de:0xf08a73),5+1.4*Math.cos(i*.524),.17,3+1.4*Math.sin(i*.524));
+  add(scene,new T.CylinderGeometry(.09,.17,5),M(0x713819),-5,2.5,3);
+  add(scene,new T.BoxGeometry(2,.9,.09),M(0xd64627),-4,4.3,3);
+  place(ME,0,132,0);camT.p.set(0,12,149);camT.l.set(0,0,132);snap();
+  const route=shuffle(destinations).slice(0,3);let hits=0;
+  try{
+   for(const clue of route){
+    const options=shuffle(destinations);
+    const k=await ask('<div class="ccT">The tide is rising · '+(hits+1)+'/3</div>'+clue[3],options.map(a=>[a[0]]));
+    const spot=options[k];place(ME,spot[1],133+spot[2],0);camT.p.set(spot[1]+3,4.2,139+spot[2]);camT.l.set(spot[1],1,132+spot[2]);snap();
+    if(spot!==clue)break;hits++;snd(660);await wait(550)
+   }
+   let reward='The tide covered the trail. You return empty-handed.';
+   if(hits===3&&!ME.idol){ME.idol=1;reward='You found a hidden immunity idol. Play it before the votes are read.'}
+   else if(hits>=2&&!ME.power){ME.power='Double vote';reward='A sealed scroll gives you a second vote at one council.'}
+   else if(hits){S.food[merged?0:ME.tribe]+=2;reward='You brought back two portions of food.'}
+   record('Exile Island · '+reward);await hostSay(reward+' Your tribe had the afternoon to plan without you.','Paddle back')
+  }finally{
+   place(ME,last.x,last.z,0);ME.P.g.visible=old;SC.remove(scene);scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+  }
+  return true
+ }
  async function settle(pool,first,safe,live){
+  game.method="vote";
   let tied=leaders(first,safe),round=first;
   if(tied.length!==1){
    const reset=!tied.length;
@@ -20042,19 +20097,21 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     if(on)round.push({by,on});
    }
    const next=leaders(round,safe);if(next.length)tied=next;
-   if(live)await hostSay('Revote: '+(round.map(v=>v.on.n).join(' · ')||'No eligible voters')+(tied.length>1?'. Deadlock. The tied players draw stones.':''));
+   game.ballots.push('Day '+day+' · '+(reset?'All votes blocked':'Tied vote'));
+   if(live)await hostSay('Revote: '+(round.map(v=>v.on.n).join(' · ')||'No eligible voters')+(tied.length>1?'. The tie stands.':''));
   }
-  const out=pick(tied);
+  const out=tied.length>1?await deadlock(pool,tied,safe,live):tied[0];
   if(!out)throw Error('Council needs an eligible contestant');
-  if(round!==first&&tied.length>1)record(out.n+' drew the losing stone');
 
-  for(const [i,r] of (round===first?[first]:[first,round]).entries()){
+
+  const orderStart=game.ballots.length;for(const [i,r] of (round===first?[first]:[first,round]).entries()){
    game.ballots.push('Day '+day+(i?' revote':'')+' · '+r.map(v=>v.by.n+' → '+v.on.n+(v.on===safe?' (blocked)':'')).join(', '));
    for(const {by,on} of r){
     note(on,by.n+' wrote my name');if(by.you){on.grudge+=on.per==='sweet'?3:2;on.trust=bound(on.trust-2);if(on.ally){for(const g of game.groups)if(g.people.includes(ME.n))g.people=g.people.filter(n=>n!==on.n);on.ally=0;on.loyal=0;record('You turned on '+on.n)}}
     else if(!on.you)on.rel[by.n]=bound(on.rel[by.n]-2);
    }
   }
+  if(game.method!=='vote'&&orderStart>0)game.ballots.push(...game.ballots.splice(orderStart-1,1));
   game.count=round.filter(v=>v.on===out&&out!==safe).length;
   return out;
  }
@@ -20090,7 +20147,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    const groups=merged?[ps]:[members(0),members(1)];groups.forEach(organize);
    const star=ps.map(p=>({p,score:p.str+rnd(-.6,.6)})).sort((a,b)=>b.score-a.score)[0].p;star.wins++;star.imm=1;focus(star);
    const pool=merged?ps:members(1-star.tribe);const narrator=pick(pool);await show(star.n+' won immunity. '+narrator.n+' wants '+narrator.plan.join(' and ')+' at the end.');
-   const votes=pool.map(by=>({by,on:decide(by,pool)}));const out=await settle(pool,votes,null,false);out.out=1;if(merged)jury.push(out);focus(out);record(out.n+' eliminated');await show(game.ballots.at(-1)+'<br>'+out.n+' goes home.');out.P.g.visible=false;day++;
+   const votes=pool.map(by=>({by,on:decide(by,pool)}));const out=merged&&pool.length===4?await finalFour(pool,false):await settle(pool,votes,null,false);out.out=1;if(merged)jury.push(out);focus(out);record(out.n+' eliminated');await show(game.ballots.at(-1)+'<br>'+out.n+' goes home.');out.P.g.visible=false;day++;
   }
   if(!alive_())return;controls.remove();const fin=alive(),votes=jury.map(by=>({by,on:fin.slice().sort((a,b)=>friends(by,b)+b.wins-friends(by,a)-a.wins)[0]}));
   fin.forEach(p=>p.imm=0);const tied=leaders(votes),third=fin.find(p=>!tied.includes(p));const winner=tied.length===2?tied.slice().sort((a,b)=>friends(third,b)-friends(third,a))[0]:tied[0];game.ballots.push('Jury · '+votes.map(v=>v.by.n+' → '+v.on.n).join(', '));focus(winner);await show(winner.n+' wins Castaway Clash!');await reunion();return endScreen(winner.n+' wins','Spectator season complete');
@@ -20098,84 +20155,6 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
  function decide(b,pool){
   const target=find(b.plot);
   return target&&target!==b&&pool.includes(target)&&!target.imm&&Math.random()<.5+b.iq*.45?target:botTarget(b,pool);
- }
- const trials=['Hurdle run','Jungle maze','Signal memory','Floating steps','Raft assembly','Sandbag toss','Rotating tower','Island relay'];
- async function trial(kind,ps){
-  lineup(ps,23);camT.p.set(0,8,12);camT.l.set(0,2,26);snap();
-  const stages=kind==='Final gauntlet'?['Hurdle run','Signal memory','Rotating tower']:[kind];let total=0;
-  for(const name of stages){
-   if(!alive_())break;
-   const crew=members(ME.tribe),relay=name==='Island relay',raft=name==='Raft assembly',memory=name==='Signal memory',maze=name==='Jungle maze',tower=name==='Rotating tower',toss=name==='Sandbag toss',pace=toss||relay||name==='Hurdle run'||name==='Floating steps';
-   const dirs=['←','↑','↓','→'],seq=Array.from({length:memory?6:raft?9:relay?crew.length:5},()=>Math.floor(rnd(0,4)));
-   const hint=maze?'Reach the gold flag. Use the arrows to move around the trees.':memory?'Memorize the signals. Repeat them after they vanish.':raft?'Match each knot with its arrow to assemble the raft.':tower?'Turn each ring with ← or → until its gold tile faces front.':pace?'Tap the action button when the marker reaches green. Misses cost time.':'';
-   await hostSay('<b>'+name+'</b><br>'+hint,'Start');
-   const pn=P('<div class="ccT">'+name+'</div><div class="ccS">'+hint+'</div><canvas width="500" height="180" style="width:100%;max-height:32vh"></canvas><div class="ccS" role="status"></div><div style="display:flex;gap:6px"></div>');
-   const ctx=pn.querySelector('canvas').getContext('2d'),status=pn.querySelector('[role=status]'),keys=pn.lastChild;
-   let x=0,y=0,i=0,t=0,penalty=0,marker=0,lock=0,ready=!memory,rotation=1;
-   const rows=['...#...','##.#.#.','...#.#.','.###.##','.....#.','####...'];
-      // The same stage and scoring state drive the scene and the touch controls.
-   const props=new T.Group;SC.add(props);const rings=[],pieces=[],bags=[];
-   const hurdle=name==='Hurdle run',floating=name==='Floating steps';
-   const lane=(x,z,w,h,d,color)=>add(props,new T.BoxGeometry(w,h,d),M(color),x,h/2,z);
-   if(hurdle||floating||relay){
-    const start=floating?50:2;
-    if(!floating)lane(0,start+13,6,.12,32,0xc39c6d);
-    for(let k=0;k<=seq.length;k++){
-     const z=start+5*k;
-     if(floating)pieces.push(lane(0,z,3,.48,3,k%2?0xf3ac39:0x179b9e));
-     else if(hurdle&&k)lane(0,z-2.5,5,1.25,.45,k%2?0xe65932:0x147a79);
-     if(relay&&crew[k])place(crew[k],0,z,0);
-    }
-    place(ME,0,start,0);if(relay)crew.forEach((p,k)=>place(p,0,start+5*k,0));
-   }
-   if(maze){rows.forEach((row,a)=>[...row].forEach((c,b)=>{if(c==='#')add(props,new T.ConeGeometry(1.5,4,8),M(0x185638),9-b*3,2,9+a*3)}));lane(-9,24,1,4,1,0xffc107)}
-   if(tower)for(let k=0;k<5;k++){
-    const ring=new T.Group;props.add(ring);ring.position.set(0,1.1+k*2.2,29);
-    add(ring,new T.CylinderGeometry(3,3,2,8),M(k%2?0x00897b:0x225469),0,0,0);
-    add(ring,new T.BoxGeometry(1.4,1.45,.42),M(0xffcf52),0,0,-3);rings.push(ring)
-   }
-   if(raft)seq.forEach((_,k)=>{const log=add(props,new T.CylinderGeometry(.31,.31,6,10),M(0xbb7940),k*.65-2.6,.5,28);log.rotation.x=Math.PI/2;pieces.push(log)});
-   if(toss){for(let k=3;k>0;k--)add(props,new T.CylinderGeometry(k,k,.1,32),M(k===2?0xfffcdd:0xd94730),0,.4-k*.09,29)}
-   let progress=0;
-   function paintStage(dt){
-    progress=Math.min(i,progress+dt*2.6);
-    if(floating||hurdle||relay){
-     const z=(floating?50:2)+progress*5;const player=relay?crew[Math.min(Math.floor(progress),crew.length-1)]:ME;
-     player.P.g.position.set(0,(floating?.5:.15)+(relay?0:2.3*Math.sin(Math.PI*(progress%1))),z);
-     pieces.forEach((m,k)=>m.position.y=.28+.18*Math.sin(t*2+k));
-     camT.p.set(6,5,z-7);camT.l.set(0,.5,z+3);anim(player,dt,progress<i);
-    }else if(maze){place(ME,9-x*3,9+y*3,0);camT.p.set(0,28,12);camT.l.set(0,0,17)}
-    else if(tower){rings.forEach((r,k)=>r.rotation.y=k<i?0:k===i?rotation*Math.PI/4:t*.6);camT.p.set(6,7,14);camT.l.set(0,5,29)}
-    else if(raft){pieces.forEach((m,k)=>m.visible=k<i);camT.p.set(6,7,20);camT.l.set(0,0,28)}
-    else if(toss){camT.p.set(5,6,19);camT.l.set(0,0,29)}
-   }
-   const input=k=>{
-    if(!ready||lock>0||i>=seq.length)return;lock=.13;
-    if(maze){const nx=x+[-1,0,0,1][k],ny=y+[0,-1,1,0][k];if(rows[ny]?.[nx]==='.'){x=nx;y=ny}if(x===6&&y===5)i=seq.length}
-    else if(tower){if(k!==0&&k!==3)return;rotation=(rotation+(k?1:7))%8;if(!rotation){i++;rotation=1+Math.floor(rnd(0,7))}}
-    else if(pace){if(toss){const bag=lane(0,22,.5,.34,.6,0xe3b878),end=(marker-.5)*9;let u=0;fx.push(dt=>{u=Math.min(1,u+dt*2);bag.position.set(end*u,.5+4*Math.sin(u*Math.PI),22+7*u);if(u===1)return 1})}if(Math.abs(marker-.5)<.115){i++;snd(650)}else{penalty+=1.5;snd(140)}}
-    else if(k===seq[i]){i++;snd(550)}else{penalty+=2;snd(120)}
-   };
-   (pace?[4]:tower?[0,3]:[0,1,2,3]).forEach(k=>{const b=document.createElement('button');b.className='ccB';b.style.flex=1;b.textContent=dirs[k]||(toss?'Throw':relay?'Pass baton':'Jump');b.onclick=()=>input(k);keys.append(b)});
-   chal={key:k=>{const n=['l','u','d','r','e'].indexOf(k);if(n>=0&&(pace?n===4:n<4))input(n)}};
-   await new Promise(done=>fx.push(dt=>{
-    t+=dt;lock-=dt;if(t>=4)ready=true;
-    paintStage(dt);if((i>=seq.length&&progress>=i)||t>=38){total+=t+penalty+(seq.length-i)*4;done();return 1}
-    ctx.fillStyle='#083d42';ctx.fillRect(0,0,500,180);ctx.fillStyle='#ffe082';ctx.font='bold 38px sans-serif';ctx.textAlign='center';
-    status.textContent=Math.ceil(38-t)+'s · '+(maze?'Find the exit':i+' / '+seq.length)+' · +'+penalty+'s '+(relay?crew[i].n:'');
-    if(maze)rows.forEach((r,a)=>[...r].forEach((v,b)=>{ctx.fillStyle=x===b&&y===a?'white':a===5&&b===6?'gold':v==='#'?'#052520':'#44977e';ctx.fillRect(104+b*42,3+a*29,39,26)}));
-    else if(tower){for(let a=0;a<8;a++){const angle=(a+rotation)*Math.PI/4;ctx.fillStyle=a?'#62c8be':'gold';ctx.fillRect(230+Math.sin(angle)*160,70+Math.cos(angle)*60,40,26)}ctx.fillStyle='white';ctx.fillText('▲',250,178)}
-    else if(pace){marker=.5+.48*Math.sin(t*(2+i*.48));ctx.fillStyle='#5b827a';ctx.fillRect(20,84,460,32);ctx.fillStyle='#99ed8a';ctx.fillRect(197,84,106,32);ctx.fillStyle='white';ctx.fillRect(16+460*marker,72,8,56);ctx.fillText(relay?crew[i].n:name,250,52)}
-    else if(memory)ctx.fillText(ready?'●'.repeat(i)+'○'.repeat(seq.length-i):seq.map(n=>dirs[n]).join(' '),250,100);
-    else{for(let a=0;a<i;a++){ctx.fillStyle='#cd9355';ctx.fillRect(30+a*28,30,24,120)}ctx.fillStyle='white';ctx.fillText(dirs[seq[i]],390,100)}
-   }));
-   chal=null;closeP();SC.remove(props);props.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});lineup(ps,23);
-  }
-  const tm=new Map(ps.map(p=>[p,p===ME?total:stages.length*(rnd(9,18)-p.str*5)]));
-  if(kind==='Island relay'||kind==='Raft assembly')for(const team of [members(0),members(1)]){
-   const score=team.reduce((n,p)=>n+tm.get(p),0)/team.length;team.forEach(p=>tm.set(p,score));
-  }
-  return tm;
  }
  function separate(b,dt){
   const v=b.P.g.position;
@@ -20209,116 +20188,449 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   let pulse=0,bar=0;fx.push(dt=>{if(WX?.k!=='night')return 1;pulse-=dt;if(pulse<=0){pulse=.54;snd([65,98,82,73][bar++%4],0,.32,'sine',.046);snd(130,.25,.08,'triangle',.022)}})}
 
   const extra=['Reef rescue','Torch grid','Cargo stacks','Tidal gates','Trail cipher','Crate slide','Water jars','Beacon trail'];
- const titles={paddle:'Raft Race',balance:'Balance Beam',toss:'Coconut Toss',puzzle:'Totem Puzzle',dive:'Dive & Puzzle',fire:'Fire Making',memory:'Shell Memory',sprint:'Hurdle Sprint'};
- const events=[...Object.keys(titles),...trials,...extra,'Final gauntlet'];
- async function reef(ps){
-  const mate=members(ME.tribe).find(p=>!p.you);
-  const team=ps.filter(p=>!p.you&&p!==mate);
-  lineup(team,27);place(mate,2,32,0);place(ME,0,19,0);
-  const props=new T.Group;SC.add(props);
-  const buoy=add(props,new T.SphereGeometry(.6,14,10),M(0xff6030),0,.2,48);
-  const sack=add(props,new T.DodecahedronGeometry(.6),M(0xffc237),0,-3,48);
-  const line=add(props,new T.CylinderGeometry(.04,.04,3,8),M(0xdeb461),0,-1.5,48);
-  const table=add(props,new T.BoxGeometry(4,.5,2),M(0x995533),2,.6,30);
-  const pn=P('<div class="ccT">Reef rescue</div><div class="ccS"></div><progress style="width:100%;accent-color:#098478"></progress><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>');
-  const info=pn.children[1],bar=pn.children[2],keys=pn.lastChild;
-  let t=0,z=19,stage=0,depth=0,velocity=0,last=-1,air=9,won=false;
-  const action=document.createElement('button');action.className='ccB';action.style.gridColumn='1/4';keys.append(action);
-  const tiles=shuffle([0,1,2,3,4,5,6,7,8]);if(tiles.every((n,i)=>i===n))tiles.reverse();let selected=-1;
-  function draw(){
-   keys.replaceChildren();tiles.forEach((n,i)=>{const b=document.createElement('button');b.className='ccB';b.textContent=n+1;b.style.background=selected===i?'#dd7416':n===i?'#008263':'#264153';
-    b.onclick=()=>{if(selected<0)selected=i;else{[tiles[selected],tiles[i]]=[tiles[i],tiles[selected]];selected=-1;snd(500)}won=tiles.every((v,j)=>v===j);draw()};keys.append(b)})
+ const circuit=[
+ // Save keys stay stable across seasons.
+ ['Reef rescue','Sunken cargo',46],['dive','Wreck divers',39],['paddle','River slalom',19],['toss','Coconut knockdown',17],
+ ['Hurdle run','Rolling barricades',19],['Jungle maze','Lost in the mangroves',25],['Signal memory','Vanishing trail',16],
+ ['Floating steps','Pontoon crossings',16],['Raft assembly','Raft lashings',22],['Sandbag toss','High arc',19],
+ ['Rotating tower','Spinning spires',17],['Island relay','Beach relay',47],['Tidal gates','Rising tide',19],
+ ['Trail cipher','Carved code',30],['Crate slide','Supply push',24],['Beacon trail','Beacon chain',21],
+ ['Ball chute','Two balls in play',22],['Tilt table','Table maze',20],['Block perch','Narrow perch',19],
+ ['Slingshot','Moving plates',21],['Pole hold','Last grip',22],['Final gauntlet','The last crossing',62]
+ ];
+ const titles=Object.fromEntries(circuit.map(([key,name])=>[key,name]));
+ Object.assign(titles,{balance:'Balance beam',fire:'Fire making',memory:'Shell sequence',sprint:'Hurdle sprint',puzzle:'Totem pairs'});
+ const events=[...circuit.slice(0,-1).map(c=>c[0]),'balance','fire','memory','sprint','puzzle','Torch grid','Cargo stacks','Water jars','Final gauntlet'];
+ async function beachRace(kind,ps){
+  const id=circuit.findIndex(c=>c[0]===kind),legs=id===21?[4,1,10]:id===11?[2,7,3]:[id];
+  const target=circuit[id][2],limit=Math.max(75,target*3);
+  const times=new Map(ps.filter(p=>!p.you).map(p=>[p,target*(rnd(1.04,1.52)-.18*(p.str||.5)-.09*(p.iq||.5))]));
+  const best=Math.min(...times.values());
+  const pn=P('<div style="display:flex;align-items:center;gap:8px"><strong style="flex:1"></strong><span></span><button class="ccB" style="background:#93422e">Withdraw</button></div><canvas width="720" height="400" style="display:block;width:min(100%,93dvh);margin:auto;touch-action:none;border-radius:13px"></canvas><output style="display:block!important;min-height:36px;padding:5px 0"></output><div style="display:flex;gap:5px"></div>');
+  pn.style.cssText+=';width:min(800px,98vw);bottom:50%;transform:translate(-50%,50%);max-height:98dvh;background:#082c36;color:white;border:2px solid #b58d54;padding:9px;font:bold 15px system-ui';
+  const [head,cv,hint,buttons]=pn.children,c=cv.getContext('2d');pn.dataset.beach='1';
+  const gold='#ffcb51',foam='#cefff1',red='#ff714c',ink='#072d38',jade='#20bd92',wood='#ac602d';
+  const rect=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+  const dot=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  const line=(x,y,X,Y,w,f)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()};
+  const txt=(s,x,y,size=24,f='white')=>{c.textAlign='center';c.textBaseline='middle';c.fillStyle=f;c.font='900 '+size+'px system-ui';c.fillText(s,x,y)};
+  const dist=(x,y,X,Y)=>Math.hypot(x-X,y-Y),clip=(n,a,b)=>Math.max(a,Math.min(b,n)),range=n=>Array.from({length:n},(_,i)=>i);
+  let leg=0,elapsed=0,penalty=0,playing=false,done=false,quit=false,clock=0,msg='',until=0,action='',frame,press,tap;
+  head.style.fontSize='clamp(12px,2vw,16px)';head.children[1].style.textAlign='right';
+  cv.style.maxWidth='max(240px,calc((100dvh - 209px) * 1.8))';
+  const held={},bad=(s='Miss',p=2)=>{penalty+=p;msg=s+'  +'+p+'s';until=elapsed+1.1;snd(145)};
+  const good=()=>snd(690,0,.12,'sine',.04);
+  const key=k=>held[k]||KB[k]?1:0,dx=()=>key('r')-key('l'),dy=()=>key('d')-key('u');
+  function reset(){releaseKeys();for(const k in held)held[k]=0}
+  function controls(label){
+   action=label;buttons.replaceChildren();
+   for(const [k,s] of [['l','◀'],['u','▲'],['d','▼'],['r','▶'],['e',label]]){
+    if(!s)continue;const b=document.createElement('button');b.className='ccB';b.textContent=s;
+    b.style.cssText='flex:'+(k==='e'?2:1)+';padding:4px;background:'+(k==='e'?'#cd6029':'#156379');
+    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held[k]=1;input(k)};
+    b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>held[k]=0;buttons.append(b)
+   }
   }
-  function tap(){
-   if(t-last<.11)return;last=t;
-   if(stage===2){depth+=.65;if(depth>=3){stage=3;snd(760)}}else if(stage<5)velocity=Math.min(7,velocity+1.8)
+  function input(k){if(playing&&!quit&&!done)press(k)}
+  cv.onpointerdown=e=>{const b=cv.getBoundingClientRect();if(playing)tap((e.clientX-b.left)*720/b.width,(e.clientY-b.top)*400/b.height)};
+  head.lastChild.onclick=()=>{quit=true};chal={key:input};
+  function ready(){
+   reset();playing=false;clock=0;buttons.replaceChildren();const b=document.createElement('button');b.className='ccB';b.style.cssText='width:100%;background:#008665';b.textContent=leg?'Start next leg':'Start race';buttons.append(b);
+   b.onclick=()=>{playing=true;controls(action);reset();b.blur()}
   }
-  action.onclick=tap;chal={key:k=>{if(k==='e')tap()}};
+  function finish(){good();if(++leg===legs.length)done=true;else setup()}
+  function player(x,y){
+   dot(x,y+6,18,ink);dot(x,y,16,red);dot(x,y-6,11,'#ecac73');rect(x-12,y-11,24,6,gold)
+  }
+  function setup(){
+   const n=legs[leg];
+   head.firstChild.textContent=(legs.length>1?(leg+1)+'/3 · ':'')+circuit[n][1];
+   let x=60,y=200,v=0,w=0,i=0,j=0,lock=0;
+   press=()=>{};tap=()=>{};action='';hint.textContent='';
+   function info(s){if(hint.textContent!==s)hint.textContent=s}
+   // Rotatable network. A spanning tree guarantees a solution.
+   function lash(size,win){
+    const N=size*size,links=range(N).map(()=>0),delta=[-size,1,size,-1];
+    for(let k=1;k<N;k++){
+     const d=k<size?3:k%size===0?0:pick([0,3]);
+     links[k]|=1<<d;links[k+delta[d]]|=1<<((d+2)%4)
+    }
+    const turn=k=>links[k]=((links[k]<<1)&15)|(links[k]>>3);
+    for(let k=0;k<N;k++)for(let z=pick([0,1,2,3]);z;z--)turn(k);
+    while(links[0]&6)turn(0);
+    const L=352/size,X=184,Y=24;let sel=0;
+    const rotate=k=>{turn(k);good()};
+    tap=(a,b)=>{if(a>=X&&b>=Y&&a<X+352&&b<Y+352)rotate(sel=Math.floor((a-X)/L)+size*Math.floor((b-Y)/L))};
+    press=k=>{if(k==='e')rotate(sel);else sel=(sel+N+({l:-1,r:1,u:-size,d:size}[k]||0))%N};
+    action='Rotate';if(playing)controls(action);
+    info('Rotate tiles to connect every rope to the gold corner. Tap a tile or use arrows and E.');
+    frame=()=>{
+     const lit=new Set([0]);
+     for(const k of lit)delta.forEach((off,d)=>{
+      if((d===1&&k%size===size-1)||(d===3&&k%size===0))return;
+      if((links[k]>>d&1)&&(links[k+off]>>((d+2)%4)&1))lit.add(k+off)
+     });
+     links.forEach((m,k)=>{
+      const a=X+L*(k%size+.5),b=Y+L*(Math.floor(k/size)+.5),f=lit.has(k)?gold:foam;
+      rect(a-L/2+2,b-L/2+2,L-4,L-4,k===sel?'#b05d36':'#154957');
+      for(let d=0;d<4;d++)if(m>>d&1)line(a,b,a+[0,1,0,-1][d]*L/2,b+[-1,0,1,0][d]*L/2,10,f);
+      dot(a,b,13,f);dot(a,b,6,ink)
+     });txt(lit.size+' / '+N,85,195,28,gold);if(lit.size===N)win()
+    }
+   }
+   function horizon(){
+    rect(0,0,720,236,'#77d1e6');dot(595,68,35,'#fff5b8');
+    for(let z=0;z<3;z++){
+     const a=110+184*z+clock*2;
+     for(let k=-2;k<=2;k++)dot(a+k*19,56+z*21,29-Math.abs(k)*6,'#ffffffae')
+    }
+    for(let k=0;k<8;k++){
+     const a=k*110,b=230;dot(a,b,53+28*Math.cos(k*5),'#41958d');
+     dot(a-22,b+23,66,'#1f6965')
+    }
+    rect(0,235,720,165,'#168499');for(let k=0;k<25;k++)line((k*147+clock*12)%720,241+k*5,(k*147+clock*12)%720+34,241+k*5,2,'#b3f5ec88');
+    rect(0,342,720,58,'#dbaa68');rect(0,342,720,7,'#ffe899')
+   }
+   if(n===8)lash(4,finish);
+   else if(n<=1){
+    const wreck=n===1,sites=shuffle([215,310,415,525,640]).map((a,k)=>[a,240+rnd(0,100),k<(wreck?2:1)]);
+    x=30;y=78;let air=100,bag=0,near=null,knots=[],cursor=0,known=new Set(),recover=0;
+    const target=wreck?2:1;
+    function pull(d){
+     if(!near)return;
+     if(knots[0]!==d){air-=8;bad('Rope tightened',1);return}
+     knots.shift();good();if(!knots.length){near[2]=false;bag++;near=null;reset()}
+    }
+    press=k=>{
+     if(near){if(k==='e'){near=null;reset()}else pull(['l','u','d','r'].indexOf(k));return}
+     if(k!=='e')return;
+     const site=sites.find(s=>dist(x,y,s[0],s[1])<49&&s[2]);
+     if(site){near=site;knots=range(wreck?4:6).map(()=>pick([0,1,2,3]));reset()}
+    };
+    action='Untie / leave';
+    frame=dt=>{
+     rect(0,0,720,73,'#83d5df');dot(580,36,24,'#fff2a1');
+     rect(0,65,105,335,'#dfb572');rect(105,68,615,6,foam);
+     for(let k=0;k<8;k++){
+      const a=132+k*86;line(a,76,a-58,360,24,'#aaffff0b');
+      for(let j=0;j<4;j++){const h=(clock*24+k*41+j*12)%260;dot(a+Math.sin(k+h*.1)*5,350-h,2+j*.43,'#b4fffa69')}
+      for(let j=-2;j<=2;j++)line(a,388,a+j*8,358+Math.cos(j+k)*13,6,k%2?'#218d79':'#d46755')
+     }
+     for(let k=0;k<5;k++){const a=129+(k*147+clock*26)%580,b=134+k*17+6*Math.sin(clock*3+k);
+      dot(a,b,6,'#ffb861');line(a-4,b,a-11,b-4,3,gold);line(a-4,b,a-11,b+4,3,gold);dot(a+2,b-1,1,ink)}
+     for(let z=0;z<25;z++)dot(113+z*25,389+Math.sin(z*57)*9,16+z%4*6,'#18404d');
+     if(!near&&recover<=0){
+      x=clip(x+dt*(dx()*146+(y>100?23*Math.sin(clock*1.8):0)),y>94?120:22,695);
+      y=clip(y+dt*dy()*112,78,x<118?78:365);
+      if(x<118&&y===78&&bag===target){if(wreck)finish();else lash(3,finish);return}
+     }
+     recover-=dt;air=clip(air+dt*(y<94?38:-7.4),0,100);
+     if(air===0){near=null;y=78;recover=2.5;bad('Out of air • resurfacing',4);reset()}
+     const glow=c.createRadialGradient(x,y,2,x,y,145);glow.addColorStop(0,'#5bfcd877');glow.addColorStop(1,'#58ffff00');rect(0,0,720,400,glow);
+     sites.forEach(s=>{
+      const [a,b,full]=s;if(dist(x,y,a,b)<104)known.add(s);
+      rect(a-28,b+12,56,25,wood);line(a-24,b+14,a+23,b+34,5,'#ebac62');
+      if(!known.has(s))txt('?',a,b-10);else if(full){dot(a,b,20,gold);rect(a-14,b-22,28,6,red);txt('◆',a,b,22,ink)}else txt('×',a,b-9,28,foam)
+     });
+     if(y>95){
+      const swim=Math.sin(clock*8)*6;
+      line(x-8,y,x-30,y+swim,7,ink);line(x-9,y+4,x-31,y+6-swim,6,ink);
+      line(x-14,y,x+8,y,16,red);dot(x+11,y-1,11,'#e9a469');rect(x+7,y-7,16,7,ink);rect(x+10,y-6,10,4,foam)
+     }else player(x,y);txt('BASE',51,135,24,ink);txt('AIR',158,36,22,ink);rect(186,26,232,20,ink);rect(190,30,air*2.24,12,air<30?red:jade);txt(bag+' / '+target,655,36,24,ink);
+     if(near){
+      rect(134,105,456,79,ink);knots.forEach((d,k)=>txt('←↑↓→'[d],177+k*68,143,44,k?foam:gold));
+      info('Pull arrows left to right. Mistakes cost air. Untie button lets go.')
+     }else info(recover>0?'Recovering at the surface…':bag===target?'Surface and swim left to BASE.':sites.some(s=>s[2]&&dist(x,y,s[0],s[1])<49)?'Gold bag found! Press Untie or E.':'Swim right and dive ↓ to search. Surface ↑ for air. Bring gold bags to BASE.')
+    }
+   }
+   else if([2,4,12].includes(n)){
+    const raft=n===2,runner=n===4;let travel=0,stun=0,lift=0;
+    const gates=range(10).map(k=>[420+k*276,runner?pick([90,200,310]):rnd(109,290),runner&&k%3===1]);
+    action=runner?'Jump':raft?'Brake':'Boost';
+    press=k=>{if(k==='e'&&runner&&lift<=0)lift=.72};
+    info(runner?'Steer up or down through open lanes. Jump striped logs with E.':'Steer ↑ ↓ through the gates. '+(raft?'Current pushes the raft. Hold E to brake.':'Hold E to sprint through the moving openings.'));
+    frame=dt=>{
+     lift-=dt;stun-=dt;travel+=dt*(stun>0?56:runner?185:raft?key('e')?95:181:135+key('e')*94);
+     v+=dt*(dy()*1150-v*5+(raft?Math.sin(clock*2)*450:0));y=clip(y+v*dt,34,366);
+     if(runner){rect(0,0,720,400,'#99623e');for(let a of [145,255])line(0,a,720,a,3,'#e6b878')}
+     gates.forEach(([start,center,log],k)=>{
+      const a=start-travel,b=center+(n===12?64*Math.sin(clock*2.4+k):0),gap=runner?55:68;
+      if(a<-30||a>750)return;
+      if(log){rect(a-12,0,24,400,wood);for(let j=0;j<400;j+=35)rect(a-12,j,24,12,gold)}
+      else{rect(a-9,0,18,b-gap,red);rect(a-9,b+gap,18,400-b-gap,red);dot(a,b-gap,14,gold);dot(a,b+gap,14,gold)}
+      if(i===k&&a<=116){i++;if(log?lift<.12||lift>.62:Math.abs(y-b)>gap-12){stun=.8;i--;travel-=205;bad('Retry this gate',2)}else good()}
+     });
+     if(raft)rect(73,y-24,83,48,wood);if(lift>0)dot(116,y,20,ink);player(116,y-(lift>0?45*Math.sin(lift*4.36):0));
+     txt(i+' / 10',630,40);if(i===10)finish()
+    }
+   }
+   else if([3,9,19].includes(n)){
+    let a=510,b=210,ball=null,cool=0,wind=rnd(-60,60);
+    x=310;y=n===9?360:200;
+    const arc=n===9;
+    function fire(){
+     if(ball||cool>0)return;
+     ball=arc?{x:62,y:342,vx:x,vy:-y}:{x:360,y:390,vx:(x-360)*3,vy:(y-390)*3};
+    }
+    press=k=>{if(k==='e')fire()};
+    tap=(u,h)=>{if(arc){x=clip(u*.65,115,430);y=clip(460-h,130,415)}else{x=u;y=h}fire()};
+    action='Shoot';
+    info(arc?'Aim the dotted arc with arrows. E throws. Tap to set power and throw. Land 4 bags in baskets.':n===19?'Lead the moving plate by a third of a second. Aim with arrows and E or tap to shoot. Hit 5.':'Hit 5 coconuts. Wind bends shots. Aim with arrows and E or tap to shoot.');
+    frame=dt=>{
+     cool-=dt;horizon();rect(0,0,720,59,'#073544bb');
+     if(arc){
+      line(62,342,62+x*.11,342-y*.11,10,wood);dot(62,342,15,ink);
+      line(a,b, a,354,9,wood);
+      x=clip(x+dx()*165*dt,115,430);y=clip(y-dy()*165*dt,130,415);
+      rect(a-43,b,86,41,wood);rect(a-48,b,96,10,gold);
+      for(let h=0;h<1.9;h+=.08)dot(62+x*h,342-y*h+210*h*h,3,foam)
+     }else{
+      if(n===19){a=360+236*Math.sin(clock*1.65);b=170+85*Math.cos(clock*2.5)}
+      x=clip(x+dx()*310*dt,10,710);y=clip(y+dy()*310*dt,10,375);
+      if(n===3)line(a,b,a,348,10,wood);dot(a,b,42,ink);dot(a,b,39,n===19?red:wood);dot(a,b,27,gold);dot(a,b,12,ink);
+      line(x-25,y,x+25,y,3,foam);line(x,y-25,x,y+25,3,foam);
+      if(n===3)txt('Wind '+(wind>0?'→':'←')+' '+Math.abs(Math.round(wind)),360,36)
+     }
+     if(ball){
+      const o=ball;o.age=(o.age||0)+dt;o.x+=(o.vx+(n===3?wind*3:0))*dt;o.y+=o.vy*dt;
+      if(arc)o.vy+=420*dt;dot(o.x,o.y,11,gold);
+      const test=arc?o.vy>0&&o.y>=b:o.age>=1/3;
+      if(test||o.x>730||o.y>410){
+       const hit=test&&(arc?Math.abs(o.x-a)<47:dist(o.x-(o.age-1/3)*(o.vx+(n===3?wind*3:0)),o.y-(o.age-1/3)*o.vy,a,b)<40);
+       if(hit){good();i++;a=rnd(332,598);b=arc?rnd(244,318):rnd(78,288);wind=rnd(-62,62)}else bad('Wide',1);
+       ball=null;cool=.25
+      }
+     }
+     txt(i+' / '+(arc?4:5),63,32);if(i===(arc?4:5))finish()
+    }
+   }
+   else if([5,6,14,17].includes(n)){
+    const push=n===14,tilt=n===17,mem=n===6;
+    const rows=push?['#########','#.......#','#..B..X.#','#.......#','#..B..X.#','#.......#','#########']:['#########','#...#...#','###.#.#.#','#...#.#.#','#.###.#.#','#.....#.#','#########'];
+    const maze=rows.map(r=>r.split('')),boxes=[21,39],goals=[24,42],dirs={l:-1,r:1,u:-9,d:9};
+    let pos=10,trail=[10],show=5,stars=new Set([12,46,15]),prev=[];
+    if(mem){
+     for(let r=1;r<6;r++)for(let a=1;a<8;a++)maze[r][a]='.';
+     for(let z=0;z<10;z++){const options=Object.values(dirs).map(d=>trail.at(-1)+d).filter(p=>maze[p/9|0][p%9]!=='#'&&!trail.includes(p));if(!options.length)break;trail.push(pick(options))}
+    }
+    if(n===5&&Math.random()<.5){
+     maze[1][4]='.';maze[3][3]='#';maze[3][2]='.';maze[2][1]='.';maze[4][5]='.';maze[3][6]='.'
+    }
+    const wall=p=>maze[p/9|0]?.[p%9]==='#',cx=p=>160+p%9*50,cy=p=>50+(p/9|0)*50;
+    action=push?'Undo':mem?'Peek':'';
+    info(push?'Push both crates onto gold pads. Arrows move one square. E undoes a move.':mem?'Memorize the glowing route from your pawn. Follow every step after it fades. E shows it again for 4s.':tilt?'Hold arrows to tilt the board. Brake before corners. Reach the flag without touching red traps.':'Collect the three keys, then reach the flag. Move with arrows or tap a neighboring square.');
+    x=cx(pos);y=cy(pos);
+    press=k=>{
+     if(tilt)return;
+     if(k==='e'){
+      if(mem&&clock>=show){show=clock+2;bad('Peek',4)}
+      if(push&&prev.length){const state=prev.pop();pos=state[0];boxes.splice(0,2,...state.slice(1))}return
+     }
+     const d=dirs[k],p=pos+d;if(!d||wall(p)||mem&&clock<show)return;
+     if(mem){if(p!==trail[i+1]){bad('Lost path');i=0;pos=10;show=clock+1.7;return}i++}
+     if(push){const q=boxes.indexOf(p);if(q>=0&&(wall(p+d)||boxes.includes(p+d)))return;prev.push([pos,...boxes]);if(q>=0)boxes[q]=p+d}
+     pos=p;if(stars.delete(p))good();
+     if(push?goals.every(a=>boxes.includes(a)):mem?i===trail.length-1:!stars.size&&pos===52)finish()
+    };
+    tap=(a,b)=>{const p=Math.round((a-160)/50)+9*Math.round((b-50)/50);const k=Object.keys(dirs).find(k=>pos+dirs[k]===p);if(k)press(k)};
+    frame=dt=>{
+     for(let k=0;k<63;k++){
+      rect(cx(k)-24,cy(k)-24,48,48,wall(k)?'#13383d':mem&&clock<show&&trail.includes(k)?gold:tilt?'#967146':mem?'#32786c':'#b79861');
+      if(wall(k)&&n===5){dot(cx(k),cy(k),22,'#194d39');dot(cx(k)-5,cy(k)-7,15,'#367647');dot(cx(k)+7,cy(k)-7,9,'#64984d')}
+     }
+     if(mem){if(clock<show)trail.slice(1).forEach((p,k)=>line(cx(trail[k]),cy(trail[k]),cx(p),cy(p),8,wood));txt(i+' / '+(trail.length-1),74,200)}
+     else if(push){goals.forEach(p=>dot(cx(p),cy(p),21,gold));boxes.forEach(p=>{rect(cx(p)-19,cy(p)-19,38,38,goals.includes(p)?jade:wood);txt('×',cx(p),cy(p))})}
+     else{line(cx(52)-9,cy(52)-16,cx(52)-9,cy(52)+15,4,foam);rect(cx(52)-8,cy(52)-16,23,15,gold);if(!tilt)stars.forEach(p=>txt('◆',cx(p),cy(p),28,gold))}
+     if(tilt){
+      v+=(dx()*570-v*3.7)*dt;w+=(dy()*570-w*3.7)*dt;
+      const solid=(a,b)=>[-11,11].some(u=>[-11,11].some(h=>wall(Math.round((a+u-160)/50)+Math.round((b+h-50)/50)*9)));
+      if(!solid(x+v*dt,y))x+=v*dt;else v=0;
+      if(!solid(x,y+w*dt))y+=w*dt;else w=0;
+      for(const k of [29,48,32,16]){const a=cx(k)+10*Math.sin(clock*2+k),b=cy(k);dot(a,b,7,red);if(dist(x,y,a,b)<15&&clock>lock){bad('Trap');lock=clock+1}}
+      dot(x,y,12,gold);if(dist(x,y,cx(52),cy(52))<18)finish()
+     }else player(cx(pos),cy(pos))
+    }
+   }
+   else if(n===7){
+    const pos=k=>200+Math.sin(clock*(1.3+k*.065)+k*1.8)*113;
+    action='Leap';info('Leap when your raft lines up with the next one. Allow for drift during the jump. E or tap to leap.');
+    press=k=>{if(k==='e'&&!lock){lock=.32;y=pos(i)}};tap=()=>press('e');
+    frame=dt=>{
+     for(let k=0;k<8;k++){const a=65+k*84,b=pos(k);rect(a-29,b-45,58,90,k<=i?jade:wood);for(let h=-36;h<=36;h+=18)line(a-25,b+h,a+25,b+h,4,gold)}
+     if(lock){lock=Math.max(0,lock-dt);player(65+84*(i+1-lock/.32),y-24*Math.sin(lock*9.82));
+      if(!lock){if(Math.abs(y-pos(i+1))<44){good();if(++i===7)finish()}else bad('Splash')}}
+     else player(65+i*84,pos(i))
+    }
+   }
+   else if(n===10){
+    const rings=range(4).map(()=>rnd(.9,5.4));action='Pin';
+    info('Turn the highlighted ring with ◀ ▶. Pin its gold notch at the top with E. Inner rings spin faster.');
+    press=k=>{if(k==='e'){if(Math.cos(rings[i])>.965){rings[i]=0;good();if(++i===4)finish()}else bad('Off center')}};
+    frame=dt=>{
+     rings[i]+=dt*((i%2?-1:1)*(.72+.36*i)+dx()*3.3);
+     rings.forEach((a,k)=>{let r=172-k*39;dot(360,200,r+14,k<i?jade:k===i?wood:'#276579');dot(360,200,r-14,ink);dot(360+r*Math.sin(a),200-r*Math.cos(a),13,gold)});
+     txt('▼',360,12,24);txt(i+'/4',360,200)
+    }
+   }
+   else if(n===13){
+    const code=shuffle([0,1,2,3,4]).slice(0,3),symbols='◆▲●★X',history=[];let guess=[];
+    info('Find three distinct carvings. Gold = correct slot. White = right carving elsewhere. Tap symbols or use ◀ ▶ and E.');
+    action='Carve';
+    press=k=>{
+     if(k==='l'||k==='r')i=(i+5+(k==='l'?-1:1))%5;
+     if(k!=='e'||guess.includes(i))return;
+     guess.push(i);if(guess.length===3){
+      const exact=guess.filter((a,k)=>a===code[k]).length,other=guess.filter(a=>code.includes(a)).length-exact;
+      if(exact===3){finish();return}history.push([guess,exact,other]);guess=[];bad('Try again',1)
+     }
+    };
+    tap=(a,b)=>{if(b>305&&a>=110&&a<610){i=Math.floor((a-110)/100);press('e')}};
+    frame=()=>{
+     history.slice(-5).forEach(([g,h,f],k)=>{txt(g.map(a=>symbols[a]).join('   '),266,32+k*44,32);for(let z=0;z<h+f;z++)dot(425+34*z,32+k*44,11,z<h?gold:'white')});
+     txt(range(3).map(k=>symbols[guess[k]]||'＿').join('   '),360,268,36,gold);
+     range(5).forEach(k=>{dot(160+k*100,349,39,k===i?wood:ink);txt(symbols[k],160+k*100,349,38,guess.includes(k)?jade:foam)})
+    }
+   }
+   else if(n===15){
+    const points=range(6).map(k=>[360+Math.cos(k*Math.PI/3)*174,200+Math.sin(k*Math.PI/3)*152]);
+    const edges=shuffle(range(6)).map(k=>[k,(k+1)%6]);edges.push([0,3],[1,4],[2,5],[0,2],[2,4],[4,0],[1,3],[3,5]);
+    // Remove opposite chords so exactly two vertices have odd degree.
+    edges.splice(6,3);let route=[];
+    action='Select';info('Trace every rope exactly once, starting at the gold post. Tap posts or use ◀ ▶ and E. Tap current post to undo.');
+    press=k=>{
+     if(k!=='e'){i=(i+(k==='l'?5:1))%6;return}
+     if(!route.length){if(i===1)route.push(i);return}
+     if(route.at(-1)===i){const old=route.pop();const e=edges.find(e=>e.includes(old)&&e.includes(route.at(-1)));if(e)e.used=false;return}
+     const e=edges.find(e=>e.includes(route.at(-1))&&e.includes(i));
+     if(!e||e.used)return;e.used=true;route.push(i);good();if(route.length===edges.length+1)finish()
+    };
+    tap=(a,b)=>{const p=points.findIndex(([x,y])=>dist(a,b,x,y)<49);if(p>=0){i=p;press('e')}};
+    frame=()=>{
+     edges.forEach(e=>{e.used=route.some((p,k)=>k&&e.includes(p)&&e.includes(route[k-1]));line(...points[e[0]],...points[e[1]],7,e.used?jade:'#c6aa75')});
+     points.forEach(([a,b],k)=>{dot(a,b,34,k===i?foam:ink);dot(a,b,27,k===route.at(-1)?red:!route.length&&k===1?gold:wood)});
+     txt(Math.max(0,route.length-1)+'/'+edges.length,83,200)
+    }
+   }
+   else if(n===16){
+    const balls=[{p:0,l:0},{p:-.72,l:2}];i=1;
+    info('Catch each falling ball before it leaves the chute. Change lanes with ◀ ▶ or tap a lane. Catch 12.');action='';
+    press=k=>i=clip(i+(k==='l'?-1:k==='r'?1:0),0,2);tap=a=>i=Math.floor(clip(a/240,0,2));
+    frame=dt=>{
+     range(3).forEach(k=>rect(k*240+60,0,120,390,'#164b57'));
+     for(const o of balls){
+      o.p+=dt*(.44+.022*j);
+      if(o.p>=1){if(i===o.l){j++;good()}else bad('Dropped');o.p=0;o.l=pick([0,1,2])}
+      if(o.p>=0)dot(120+240*o.l,20+330*o.p,21,gold)
+     }
+     rect(45+i*240,368,150,18,red);txt(j+'/12',50,32);if(j>=12)finish()
+    }
+   }
+   else if(n===18){
+    const stack=[[235,250]];let a=0;
+    action='Drop';info('Stack ten beams. Press E or tap to drop. Overhang breaks off, leaving less room for the next beam.');
+    press=k=>{
+     if(k!=='e'||clock<lock)return;lock=clock+.28;
+     const [b,l]=stack.at(-1),start=Math.max(b,a),len=Math.min(b+l,a+l)-start;
+     if(len<12){bad('Too narrow');if(stack.length>1)stack.pop();return}
+     stack.push([start,len]);good();if(stack.length===11)finish()
+    };
+    tap=()=>press('e');
+    frame=()=>{
+     const h=stack.length,l=stack.at(-1)[1];a=(720-l)*(.5+.47*Math.sin(clock*(1.25+h*.11)));
+     stack.forEach(([s,w],k)=>rect(s,360-k*31,w,28,k%2?wood:jade));rect(a,360-h*31,l,28,gold);txt((h-1)+'/10',80,41)
+    }
+   }
+   else if(n===20){
+    let grip=[80,80],streak=0;
+    info('Hold ◀ and ▶ for left and right grip. Release each hand to rest it. Keep at least one gripping and both above zero for 18 seconds.');
+    frame=dt=>{
+     const hands=[key('l'),key('r')];if(clock<2)txt('Get ready',360,53);
+     else{
+      grip=grip.map((g,k)=>Math.min(100,g+dt*(hands[k]?-22:19)));
+      if(Math.min(...grip)<=0||!hands.some(Boolean)&&clock>lock+.38){bad('Slipped');streak=Math.max(0,streak-3);grip=[82,82];lock=clock+1}
+      else if(hands.some(Boolean)){lock=clock;streak+=dt}
+     }
+     rect(334,0,52,400,wood);player(360,216);
+     hands.forEach((on,k)=>{const a=150+k*420;rect(a-40,69,80,240,ink);rect(a-35,304-grip[k]*2.3,70,grip[k]*2.3,grip[k]<24?red:jade);txt(on?'GRIP':'REST',a,340);line(360,200,on?340+k*40:285+k*150,on?138:225,15,gold)});
+     txt(streak.toFixed(1)+' / 18',360,366);if(streak>=18)finish()
+    }
+   }
+   ready()
+  }
+  setup();
   await new Promise(resolve=>fx.push(dt=>{
-   t+=dt;velocity=Math.max(0,velocity-dt*3.5);
-   if(stage<=1){z+=velocity*dt;if(z>=36)stage=1;if(z>=48){z=48;stage=2;velocity=0}}
-   else if(stage===2){air-=dt;depth=Math.max(0,depth-dt*.36);if(air<=0){air=9;depth=0}}
-   else if(stage===3){depth=Math.max(0,depth-2.7*dt);if(!depth)stage=4}
-   else if(stage===4){z-=velocity*dt;if(z<=32){stage=5;snd(820);draw();faceTo(mate,2,30)}}
-   ocean.visible=shallow.visible=stage!==2&&stage!==3;
-   const v=ME.P.g.position;v.set(0,(z>=36?-.95:0)-depth,z);ME.P.g.rotation.y=stage>=3?Math.PI:0;anim(ME,dt,stage<5);
-   if(stage>=3)sack.position.set(stage===5?2:.5,stage===5?1.2:v.y+1,z);
-   if(stage===5){camT.p.set(5,3,26);camT.l.set(2,1.3,32);anim(mate,dt,true)}
-   else{camT.p.set(4,v.y+3,z-6);camT.l.set(0,v.y+1,z+1)}
-   action.textContent=['Run','Swim out','Dive for bag','Surfacing','Swim back'][stage]||'';
-   info.textContent=Math.ceil(75-t)+'s · '+(stage===5?mate.n+' has the bag. Help them swap two tiles at a time into order 1–9.':stage===2?'Tap to descend · '+Math.ceil(air)+'s of air':'Tap repeatedly or press E');
-   bar.value=stage===5?tiles.filter((n,i)=>i===n).length/9:stage===2?depth/3:stage<2?(z-19)/29:(48-z)/16;
-   if(won||t>75){resolve();return 1}
+   if(quit||!alive_()||panel!==pn){quit=true;resolve();return 1}
+   try{
+    dt=playing&&!document.hidden?dt:0;clock+=dt;elapsed+=dt;
+    const bg=c.createLinearGradient(0,0,0,400);bg.addColorStop(0,'#139aa4');bg.addColorStop(1,'#042638');rect(0,0,720,400,bg);
+    for(let k=0;k<56;k++){const a=(k*149+clock*16)%760-40,b=k*37%400;line(a,b,a+18,b,2,'#ffffff21')}
+    frame(dt);
+    if(until>elapsed){rect(180,346,360,48,ink);txt(msg,360,370,22,gold)}
+    head.children[1].textContent=(elapsed+penalty).toFixed(1)+'s / '+Math.round(limit)+'s · Rival '+best.toFixed(1)+'s';
+    if(done||elapsed+penalty>=limit){resolve();return 1}
+   }catch(err){console.error('Beach race',kind,err);quit=true;resolve();return 1}
   }));
-  ocean.visible=shallow.visible=true;chal=null;closeP();SC.remove(props);props.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});lineup(ps,21);
-  const opponent=rnd(20,33);return new Map(ps.map(p=>[p,p.tribe===ME.tribe?(won?t:99):opponent]));
+  reset();chal=null;if(panel===pn)closeP();
+  times.set(ME,done&&!quit?elapsed+penalty:999);
+  return times
  }
  async function puzzleRace(kind,ps){
   const id=extra.indexOf(kind);
   const hints=['','Light every torch. A tap flips that torch and its four neighbors.','Move all four rings to C. Tap source then destination. Small rings go above larger ones.','Cross six channels. Choose the open gate as the white marker passes through the middle.','Read the trail backwards. Tap the symbols in reverse order.','Slide a neighboring crate into the empty space. Arrange 1–8 with the blank last.','Measure exactly 4 liters in the large jar. Fill, pour or empty either jar.','Connect beacons 1–12 in order. The unlit ones move after each tap.'];
   const pn=P('<div class="ccT">'+kind+'</div><div class="ccS">'+hints[id]+'</div><p></p><div style="display:grid;gap:6px;grid-template-columns:repeat(3,1fr)"></div>');
   const status=pn.children[2],grid=pn.lastChild;
-  let t=0,done=false,selected=-1,step=0,errors=0,gate=0,board=[1,2,3,4,5,6,7,8,0],stacks=[[4,3,2,1],[],[]],water=[0,0],beacons=shuffle(Array.from({length:12},(_,i)=>i+1));
-  const path=Array.from({length:7},()=>pick(['◆','●','▲','★'])),cells=Array(9).fill(true);
+  let t=0,done=false,selected=-1,stacks=[[4,3,2,1],[],[]],water=[0,0];
+  const cells=Array(9).fill(true);
   const adj=(i,j)=>Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))===1;
-  const flip=i=>cells.forEach((_,j)=>{if(i===j||adj(i,j))cells[j]=!cells[j]});
-  shuffle([0,1,2,3,4,5,6,7,8]).slice(0,4).forEach(flip);
-  function slide(i){const j=board.indexOf(0);if(adj(i,j))[board[i],board[j]]=[board[j],board[i]]}
-  for(let i=0;i<26;i++)slide(pick(board.map((_,j)=>j).filter(k=>adj(k,board.indexOf(0)))));
-  const solved=()=>board.join('')==='123456780';if(solved())slide(7);
-  const wave=()=>.5+.5*Math.sin(t*(2+step*.35));
+  const flip=i=>cells.forEach((_,j)=>{if(i===j||adj(i,j))cells[j]=!cells[j]});shuffle([0,1,2,3,4,5,6,7,8]).slice(0,4).forEach(flip);if(cells.every(Boolean))flip(4);
   function render(){
    grid.replaceChildren();
    function button(str,fn,active=false){const b=document.createElement('button');b.className='ccB';b.style.background=active?'#b55110':'#075952';b.textContent=str;b.onclick=()=>{if(done)return;fn();snd(done?850:395);render()};grid.append(b)}
    function banner(msg){const el=document.createElement('strong');el.style.gridColumn='1/-1';el.textContent=msg;grid.append(el)}
    if(id===1)cells.forEach((v,i)=>button(v?'🔥':'○',()=>{flip(i);done=cells.every(Boolean)},v));
    if(id===2)stacks.forEach((s,i)=>button('ABC'[i]+' · '+(s.join(' ')||'–'),()=>{if(selected<0){if(s.length)selected=i;return}const a=stacks[selected];if(!s.length||s.at(-1)>a.at(-1))s.push(a.pop());selected=-1;done=stacks[2].length===4},selected===i));
-   if(id===3){banner('');grid.firstChild.style.cssText='grid-column:1/-1;height:22px;background:linear-gradient(90deg,#213c49 36%,#4fb973 36% 64%,#213c49 64%);border-radius:10px';const m=document.createElement('div');m.style.cssText='background:white;width:6px;height:100%';grid.firstChild.append(m);for(let k=0;k<3;k++)button(k===gate?'OPEN':'Closed',()=>{if(k===gate&&Math.abs(wave()-.5)<.14){step++;gate=(gate+pick([1,2]))%3;done=step===6}else errors++},k===gate)}
-   if(id===4){banner(path.map((v,i)=>i>=7-step?'✓':v).join('  '));for(const v of ['◆','●','▲','★'])button(v,()=>{if(v===path[6-step])step++;else errors++;done=step===7})}
-   if(id===5)board.forEach((v,i)=>button(v||' ',()=>{slide(i);done=solved()},v===i+1));
    if(id===6){banner(water[0]+' / 5 L    •    '+water[1]+' / 3 L');[5,3].forEach((cap,i)=>['Fill','Pour','Empty'].forEach((label,j)=>button(label+' '+cap+'L',()=>{if(j===1){const n=Math.min(water[i],8-cap-water[1-i]);water[i]-=n;water[1-i]+=n}else water[i]=j?0:cap;done=water[0]===4})))}
-   if(id===7){grid.style.gridTemplateColumns='repeat(4,1fr)';beacons.forEach(n=>button(n<=step?'✓':n,()=>{if(n===step+1){step++;const left=shuffle(beacons.filter(v=>v>step));beacons=beacons.map(v=>v<=step?v:left.pop())}else errors++;done=step===12},n<=step))}
   }
-  render();await new Promise(resolve=>fx.push(dt=>{t+=dt;status.textContent=Math.ceil(90-t)+'s left · '+errors*2+'s penalty'+(id===3?' · '+step+'/6':'');if(id===3)grid.firstChild.firstChild.style.marginLeft=wave()*97+'%';if(done||t>=90){resolve();return 1}}));closeP();
-  const target=[0,14,32,13,8,22,20,10][id];return new Map(ps.map(o=>[o,o.you?(done?t+errors*2:120):target*rnd(.8,1.55)]));
+  render();await new Promise(resolve=>fx.push(dt=>{t+=dt;status.textContent=Math.ceil(90-t)+'s left';if(done||t>=90){resolve();return 1}}));closeP();
+  const target=[0,14,32,13,8,22,20,10][id];return new Map(ps.map(o=>[o,o.you?(done?t:120):target*rnd(.8,1.55)]));
  }
  async function practice(){
   while(alive_()){
-   const k=await ask('<div class="ccT">Challenge beach · 25 events</div><div class="ccS">Practice without changing your saved season.</div>',events.map(n=>[titles[n]||n,'#00695c']).concat([['Back']]));
+   const k=await ask('<div class="ccT">Challenge beach · 30 events</div><div class="ccS">Practice without changing your saved season.</div>',events.map(n=>[titles[n]||n,'#00695c']).concat([['Back']]));
    if(!alive_())return;if(k===events.length)return castawayClash();
    const kind=events[k],ps=alive();lineup(ps,21);camT.p.set(0,6,11);camT.l.set(0,1,22);snap();topB.textContent=titles[kind]||kind;
    let result;
-   if(kind==='paddle'){const w=await chPaddle([0,1].map(tr=>({ps:members(tr),col:CC_TRIBES[tr].c,bonus:0})));result=CC_TRIBES[w].n+' wins'}
-   else if(kind==='balance'){const order=await chBalance(ps);result=order.at(-1).n+' wins'}
-   else if(kind==='toss'){const sc=await chToss(ps);result='Hits: '+sc.get(ME)+' / 5'}
-   else{const tm=await timedEvent(kind,ps);result=tm.get(ME)>=90?'Time expired':'Your score: '+tm.get(ME).toFixed(1)+' · Best: '+Math.min(...tm.values()).toFixed(1)}
+   if(kind==='balance'){const order=await chBalance(ps);result=order.at(-1).n+' wins'}
+   else{const tm=await timedEvent(kind,ps);result=tm.get(ME)>=999?'Race unfinished':!circuit.some(c=>c[0]===kind)&&tm.get(ME)>=90?'Time expired':'Your score: '+tm.get(ME).toFixed(1)+' · Best: '+Math.min(...tm.values()).toFixed(1)}
    if(alive_())await hostSay(result,'More events')
   }
  }
  function timedEvent(kind,ps){
-  const fn={fire:chFire,memory:chMemory,sprint:chSprint,dive:chDive,puzzle:chPuzzle,'Reef rescue':reef}[kind];
-  return fn?fn(ps):extra.includes(kind)?puzzleRace(kind,ps):trial(kind,ps);
+  const fn={fire:chFire,memory:chMemory,sprint:chSprint,puzzle:chPuzzle}[kind];
+  return fn?fn(ps):circuit.some(c=>c[0]===kind)?beachRace(kind,ps):puzzleRace(kind,ps);
  }
- const CH_ORDER=['Reef rescue',...(NET?a=>NET.sh(a,5):shuffle)(['Raft assembly','Island relay','dive']).slice(0,2),...(NET?a=>NET.sh(a,5):shuffle)(events.filter(n=>!['Reef rescue','Raft assembly','Island relay','Final gauntlet','dive'].includes(n))).slice(0,3),'Final gauntlet'];
+ const deal=a=>NET?NET.sh(a,5):shuffle(a);const CH_ORDER=['Reef rescue',...deal(events.filter(k=>!['Reef rescue','Final gauntlet'].includes(k))).slice(0,5),'Final gauntlet'];
 
- const challenge=async()=>{weatherOff();sand.scale.setScalar(1);const kind=CH_ORDER[(day-1)%CH_ORDER.length];const ps=alive();ps.forEach(p=>p.imm=0);
+ function teamTime(tr,tm){
+  const team=members(tr),avg=team.reduce((s,p)=>s+tm.get(p),0)/team.length;
+  return team.includes(ME)?avg*.45+tm.get(ME)*.55:avg
+ }
+ const challenge=async()=>{weatherOff();sand.scale.setScalar(1);const kind=alive().length===4?'Final gauntlet':CH_ORDER[(day-1)%CH_ORDER.length];const ps=alive();ps.forEach(p=>p.imm=0);
   place(HOST,0,18,0);lineup(ps,21);ps.forEach(p=>faceTo(p,0,18));camT.p.set(0,5,10.5);camT.l.set(0,1.8,21);snap();topB.textContent=`Day ${day} · Immunity Challenge`;
-  const nm={paddle:'Raft Race',balance:'Balance Beam',toss:'Coconut Toss',puzzle:'Totem Puzzle',dive:'Dive & Puzzle',fire:'Fire Making',memory:'Shell Memory',sprint:'Hurdle Sprint'}[kind]||kind;
+  const nm=titles[kind]||kind;
   await hostSay(merged?`Come on in! Today: <b>${nm}</b>. It's every castaway for themselves now — the winner gets the immunity necklace and <b>cannot be voted out</b> tonight.`:`Come on in, guys! Today's challenge: <b>${nm}</b>. The winning tribe is safe. The losing tribe goes to <b>Tribal Council</b>, where somebody will be voted out.`,'Survivors ready? GO!');
   if(!alive_())return null;place(HOST,-13,22,Math.PI/2);let loserTribe=null,winnerP=null;
   if(!merged){const bonus=tr=>Math.min(.6,(S.food[tr]+S.wood[tr])*.06+S.fort[tr]*.05);
-   if(window.__ccFastCh){loserTribe=Math.random()<.5?0:1}else if(kind==='paddle'){const w=await chPaddle([0,1].map(tr=>({ps:members(tr),col:CC_TRIBES[tr].c,bonus:bonus(tr)})));loserTribe=1-w}
+   if(window.__ccFastCh){loserTribe=Math.random()<.5?0:1}
    else if(kind==='balance'){const order=await chBalance(ps);const lastT=order[order.length-1].tribe;loserTribe=1-lastT}
-   else if(kind==='toss'){const sc=await chToss(ps);const sum=[0,1].map(tr=>members(tr).reduce((a,p)=>a+sc.get(p),0)/members(tr).length+bonus(tr));loserTribe=sum[0]>=sum[1]?1:0;say(`Tiki ${sum[0].toFixed(1)} vs Reef ${sum[1].toFixed(1)} average hits`)}
-   else{const tm=await (timedEvent(kind,ps));const best=[0,1].map(tr=>Math.min(...members(tr).map(p=>tm.get(p)))-bonus(tr)*6);loserTribe=best[0]<=best[1]?1:0}
+   else{const tm=await (timedEvent(kind,ps));const best=[0,1].map(tr=>teamTime(tr,tm)-bonus(tr)*6);loserTribe=best[0]<=best[1]?1:0}
    if(NET&&alive_())loserTribe=await NET.chal('t',loserTribe);const wT=1-loserTribe;if(!alive_())return null;lineup(alive(),21);place(HOST,0,18,0);camT.p.set(0,5,10.5);camT.l.set(0,1.8,21);snap();big(CC_TRIBES[wT].n.toUpperCase()+' WINS IMMUNITY!',2200,CC_TRIBES[wT].css);snd(523);snd(659,.15);snd(784,.3);if(wT===ME.tribe){ME.wins+=.3}
    await hostSay(wT===ME.tribe?`${CC_TRIBES[wT].n}, immunity is yours! Nobody from your tribe goes home tonight. ${CC_TRIBES[loserTribe].n}… I'll see you at Tribal Council.`:`${CC_TRIBES[wT].n} wins immunity! ${CC_TRIBES[loserTribe].n} — that means you. Tribal Council tonight. Somebody will be voted out.`,'Continue');
    if(loserTribe!==ME.tribe){/* watch from afar: other tribe votes someone out */const pool=members(loserTribe);const out=NET?await NET.afar(pool,decide,settle):await settle(pool,pool.map(by=>({by,on:decide(by,pool)})),null,false);if(!alive_())return null;out.out=1;out.P.g.visible=false;const ti=TORCHES.findIndex(t=>t.on>0);
-    story('Day '+day+': '+CC_TRIBES[1-loserTribe].n+' won immunity, and '+out.n+' was voted out over at '+CC_TRIBES[loserTribe].n);await hostSay(`That night, over at the ${CC_TRIBES[loserTribe].n} camp… <b>${esc(out.n)}</b> was voted out. Your tribe lives to fight another day!`,'Back to camp');return 'skip'}
+    story('Day '+day+': '+CC_TRIBES[1-loserTribe].n+' won immunity, and '+out.n+(game.method==='vote'?' was voted out over at ':' left after '+game.method+' at ')+CC_TRIBES[loserTribe].n);await hostSay(`That night, over at the ${CC_TRIBES[loserTribe].n} camp… <b>${esc(out.n)}</b> was voted out. Your tribe lives to fight another day!`,'Back to camp');return 'skip'}
    return 'tribal'}
-  /* individual */let winner=null;if(window.__ccFastCh){winner=pick(ps)}else if(kind==='paddle'){const w=await chPaddle(ps.map(p=>({ps:[p],col:p.you?0xffca28:0xbdbdbd,bonus:0})));winner=ps[w]}
+  /* individual */let winner=null;if(window.__ccFastCh){winner=pick(ps)}
   else if(kind==='balance'){const order=await chBalance(ps);winner=order[order.length-1]}
-  else if(kind==='toss'){const sc=await chToss(ps);let b=-1;ps.forEach(p=>{const v=sc.get(p)+(p.you?.01:Math.random()*.02);if(v>b){b=v;winner=p}})}
   else{const tm=await (timedEvent(kind,ps));let b=1e9;ps.forEach(p=>{if(tm.get(p)<b){b=tm.get(p);winner=p}})}
   if(NET&&alive_()&&winner)winner=await NET.chal('p',winner);if(!alive_())return null;winner.imm=1;winner.wins++;record(winner.n+' won immunity in '+nm);lineup(alive(),21);place(HOST,0,18,0);camT.p.set(0,5,10.5);camT.l.set(0,1.8,21);snap();
   const nk=necklace.clone();nk.position.set(0,1.55,.1);winner.P.g.add(nk);winner.nk=nk;big(winner.you?'YOU WIN IMMUNITY!':winner.n.toUpperCase()+' WINS IMMUNITY!',2200,'#4fc3f7');snd(523);snd(784,.2);
@@ -20382,6 +20694,10 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   }
   if(!alive_())return;
   if(!alive_())return;await tcQA(pool);if(!alive_())return;
+  let out=null,idolOn=null;const votes=[];
+  if(!NET&&merged&&pool.length===4&&pool.some(p=>p.imm)){
+   out=await finalFour(pool,true);
+  }else{
   await floorTalk(pool);if(!alive_())return;
   if(ME.fake&&await ask('<div class="ccT">Show your fake idol?</div><div class="ccS">Nervous voters may change targets. Strategists may spot the fake.</div>',[['Bluff'],['Keep']])===0){
    ME.fake=0;pool.filter(b=>!b.you).forEach(b=>{if(b.iq>.75){b.grudge++;note(b,'I saw through the bluff')}else b.plot=botTarget(b,pool.filter(o=>!o.you))?.n});record('You flashed a fake idol')
@@ -20395,7 +20711,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    if(myVote===witness&&stance===0){note(witness,'You voted against your public promise');witness.trust=bound(witness.trust-3)}
   }
   place(ME,seat.x,seat.z,Math.PI);camT.p.set(3,2,-21);camT.l.set(0,1.3,-25);snap();
-  /* bots vote */const votes=[];if(myVote)votes.push({by:ME,on:myVote});
+  /* bots vote */if(myVote)votes.push({by:ME,on:myVote});
   pool.forEach(b=>{if(b.you)return;let on=null;if(pact&&pact.b===b&&pact.target!==b)on=pact.target;else if(b.ally&&!game.groups.some(g=>g.fake===b.n)&&myVote&&myVote!==b&&b.trust>=6)on=myVote;else on=decide(b,pool);if(on)votes.push({by:b,on})});
   if(ME.power&&myVote&&await ask('<div class="ccT">Use '+ME.power+'?</div>',[['Use now'],['Save']])===0){
     const victim=ME.power==='Vote steal'?await choice('Steal whose vote?',pool.filter(o=>!o.you)):null;
@@ -20407,11 +20723,11 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   const opts=gifted?[gifted]:pool.filter(p=>!p.imm&&(p.you||p.ally));
 
   if(pact){const kept=myVote===pact.target;pact.b.trust=Math.max(0,pact.b.trust+(kept?1:-3));note(pact.b,kept?'You kept your word':'You broke our promise');pact.b.loyal=bound(pact.b.loyal+(kept?1:-4));if(!kept){pact.b.ally=0;pact.b.grudge+=3}say(pact.b.n+(kept?' · Promise kept, +1 trust':' · Broke the deal! −3 trust'));if(kept)try{gbTrophy.bump('ccPacts')}catch(e){}story(kept?'You kept your vote deal with '+pact.b.n:'You BROKE your vote deal with '+pact.b.n+'!');pact=null}
-  let idolOn=null;if(ME.idol&&opts.length){const k=gifted?0:await ask('<div class="ccT">Hidden Immunity Idol</div>',opts.map(p=>['Protect '+p.n,'#00695c']).concat([['Keep it']]));
+  if(ME.idol&&opts.length){const k=gifted?0:await ask('<div class="ccT">Hidden Immunity Idol</div>',opts.map(p=>['Protect '+p.n,'#00695c']).concat([['Keep it']]));
    if(k<opts.length){idolOn=opts[k];ME.idol=0;DIG.forEach(d=>{d.dug=0;d.m.visible=false});idolAt=(Math.random()*DIG.length)|0;ME.clue=0;idolMarkReset();sideUpd();big('IDOL PLAYED!',1800,'#ffca28');snd(392);snd(523,.15);snd(659,.3);const im=idolM.clone();im.position.set(0,1.1,-24);SC.add(im);setTimeout(()=>SC.remove(im),3500);await hostSay(`This IS a hidden immunity idol! Any votes cast for <b>${idolOn.you?'you':esc(idolOn.n)}</b> will not count.`,'Read the votes')}}
   if(NET&&NET.isAuth())idolOn=await NET.hIdol(pool,idolOn);if(!idolOn&&!(NET&&!NET.isAuth())){const tl=new Map();votes.forEach(v=>tl.set(v.on,(tl.get(v.on)||0)+1));const bh=pool.filter(p=>!p.you&&p.idol).sort((a,b)=>(tl.get(b)||0)-(tl.get(a)||0))[0];if(bh&&(tl.get(bh)||0)>=2){bh.idol=0;idolOn=bh;if(idolAt<0){idolAt=(Math.random()*DIG.length)|0;DIG.forEach(d=>{d.dug=0})}big(bh.n.toUpperCase()+' PLAYS AN IDOL!',2000,'#ffca28');snd(392);snd(523,.15);story(bh.n+' played a hidden idol at Tribal!');await hostSay(`${esc(bh.n)} stands up with a <b>Hidden Immunity Idol</b>! Any votes cast for ${esc(bh.n)} will not count. Ohhh, blindside!`,'Read the votes')}else if(bh){const b2=bh;if(b2.idolG&&!idolOn){}}}
   if(!alive_())return;
-  if(NET){const i0=idolOn;idolOn=await NET.fIdol(pool,idolOn);if(!alive_())return;if(idolOn&&idolOn!==i0){big((idolOn.you?'YOU ARE':esc(idolOn.n).toUpperCase()+' IS')+' SAFE: IDOL PLAYED!',2200,'#ffca28');snd(392);snd(523,.15);await wait(1400)}}/* read votes */camT.p.set(1.5,2.6,-20.6);camT.l.set(0,1.1,-24.5);const shuffled=shuffle(votes);const tally=new Map();let out=null;
+  if(NET){const i0=idolOn;idolOn=await NET.fIdol(pool,idolOn);if(!alive_())return;if(idolOn&&idolOn!==i0){big((idolOn.you?'YOU ARE':esc(idolOn.n).toUpperCase()+' IS')+' SAFE: IDOL PLAYED!',2200,'#ffca28');snd(392);snd(523,.15);await wait(1400)}}/* read votes */camT.p.set(1.5,2.6,-20.6);camT.l.set(0,1.1,-24.5);const shuffled=shuffle(votes);const tally=new Map();
   const vc=document.createElement('div');vc.style.cssText='position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-2deg);background:#fffde7;border:2px solid #d7ccc8;border-radius:8px;padding:18px 34px;font:italic 900 min(44px,8vw) "Comic Sans MS","Marker Felt",cursive;color:#3e2723;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;pointer-events:none';UI.hud.appendChild(vc);
   const tl=document.createElement('div');tl.style.cssText='position:absolute;left:12px;top:58px;background:rgba(62,39,35,.85);color:#fff;border-radius:12px;padding:8px 12px;font:900 13px Nunito;pointer-events:none';UI.hud.appendChild(tl);
   const need=Math.floor(votes.length/2)+1;for(let i=0;i<shuffled.length;i++){if(!alive_())break;const v=shuffled[i];{const dec=v.on!==idolOn&&((tally.get(v.on)||0)+1>=need)&&i>0;if(dec){vc.style.display='block';vc.textContent='…';snd(70,0,.25,'sine',.08);await wait(700);snd(70,0,.25,'sine',.08);await wait(800);if(!alive_())break}
@@ -20422,6 +20738,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    const totals=[...tally.values()].sort((a,b)=>b-a);
    if(totals[0]>(totals[1]||0)+shuffled.length-i-1)break}
   vc.remove();tl.remove();if(!alive_())return;out=await settle(pool,votes,idolOn,true);if(NET){out=await NET.cOut(out);if(!alive_())return}
+  }
   if(!out)throw Error('No eligible elimination');
   const narrator=votes.find(v=>v.on===out&&v.by!==ME)?.by;
   if(narrator){focus(narrator);await hostSay(narrator.n+' · Voting booth<br>'+narrator.voice+', I wrote '+out.n+'. '+(narrator.plot===out.n?'That was the plan.':out.wins?'Too dangerous at challenges.':'I trust the others more.'))}
@@ -20430,14 +20747,14 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
 
 
 
-  tl.remove();if(!alive_())return;
+  if(!alive_())return;
   /* snuff */big((out.you?'YOU':out.n.toUpperCase())+' — THE TRIBE HAS SPOKEN',2600,'#ffab00');const ti=pool.indexOf(out);const tc=TORCHES[Math.max(0,ti)]||TORCHES[0];camT.p.set(tc.g.position.x+1.2,2.8,-24.6);camT.l.set(tc.g.position.x,2.4,-27.2);
   await new Promise(r=>{let a=0;fx.push(dt=>{a+=dt;tc.on=Math.max(0,1-a/1.2);if(a>1.6){r();return 1}})});snd(120,0,.6,'sine',.06);await wait(700);
   const start=out.P.g.position.clone();camT.p.set(7,3,-21);camT.l.set(1,1,-26);
   await new Promise(resolve=>{let elapsed=0;fx.push(dt=>{elapsed+=dt;const f=cl(elapsed/2);out.P.g.position.lerpVectors(start,new V(4.8,0,-31),f);out.P.g.rotation.y=2.8;anim(out,dt,true);if(f===1){resolve();return 1}})});
   weatherOff();
   if(out.nk){out.P.g.remove(out.nk);out.nk=null}pool.forEach(p=>{if(p.nk){p.P.g.remove(p.nk);p.nk=null}});
-  {const nv=game.count,mv=idolOn===ME?0:votes.filter(x=>x.on===ME).length;story('Day '+day+': '+(out.you?'You were':out.n+' was')+' voted out ('+nv+' vote'+(nv===1?'':'s')+')'+(out.ally?' — blindsiding your ally!':'')+(mv&&!out.you?' · '+mv+' vote'+(mv===1?'':'s')+' had YOUR name':''))}out.out=1;out.P.g.visible=false;if(merged){out.jury=1;jury.push(out)}else out.P.g.visible=false;if(out.you)return 'lost';
+  if(game.method==="vote"){const nv=game.count,mv=idolOn===ME?0:votes.filter(x=>x.on===ME).length;story('Day '+day+': '+(out.you?'You were':out.n+' was')+' voted out ('+nv+' vote'+(nv===1?'':'s')+')'+(out.ally?' — blindsiding your ally!':'')+(mv&&!out.you?' · '+mv+' vote'+(mv===1?'':'s')+' had YOUR name':''))}out.out=1;out.P.g.visible=false;if(merged){out.jury=1;jury.push(out)}else out.P.g.visible=false;if(out.you)return 'lost';
   BOTS.forEach(b=>{if(!b.out&&pool.includes(b)&&votes.some(v=>v.by===b&&v.on===ME))b.trust=Math.max(0,b.trust-1)});
   await hostSay(`${esc(out.n)}, the tribe has spoken. ${merged?'You\'ll join the <b>jury</b> and help decide who wins.':'Time for you to go.'} The rest of you — head back to camp.`,'Back to camp')};
  window.__ccTC=()=>tribal();
@@ -20459,7 +20776,14 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   const myScore=j=>j.trust*.6+j.friend*.2+j.loyal*.1+j.answer-j.grudge*.5+ME.wins*(pitch===1?1.4:.9)+(j.ally?3:0)+(pitch===0&&j.ally?1.5:0)+(pitch===2?1:0)+rnd(-1.5,1.5);
   const votes=jury.map(j=>{let best=null,bs=-1e9;fin.forEach(p=>{const s=p.you?myScore(j):(j.rel[p.n]??5)*.9+p.soc*2+rnd(-1.5,1.5);if(s>bs){bs=s;best=p}});return {j,on:best}});if(NET){const nv=await NET.jury(votes);if(nv!==votes){votes.length=0;nv.forEach(x=>votes.push(x))}if(!alive_())return}
   camT.p.set(1.5,2.6,-20.6);camT.l.set(0,1.1,-24.5);const tally=new Map();const vc=document.createElement('div');vc.style.cssText='position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(2deg);background:#fffde7;border:2px solid #d7ccc8;border-radius:8px;padding:18px 34px;font:italic 900 min(44px,8vw) "Comic Sans MS","Marker Felt",cursive;color:#3e2723;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none';UI.hud.appendChild(vc);
-  let win=null;for(const v of shuffle(votes)){if(!alive_())break;vc.textContent=v.on.you?'You':v.on.n;tally.set(v.on,(tally.get(v.on)||0)+1);snd(300,0,.2,'sine',.05);await wait(1700)}vc.remove();let mx=-1;tally.forEach((n,p)=>{if(n>mx){mx=n;win=p}});game.ballots.push('Jury · '+votes.map(v=>v.j.n+' → '+v.on.n).join(', '));const tied=fin.filter(o=>tally.get(o)===mx);if(tied.length===2){const third=fin.find(o=>!tied.includes(o));win=third.you?tied[await ask('<div class="ccT">Break the jury tie</div>',tied.map(o=>[o.n]))]:tied.slice().sort((a,b)=>friends(third,b)-friends(third,a))[0];game.ballots.push(third.n+' broke the tie for '+win.n)}if(!win)win=pick(fin);if(NET){win=await NET.cOut(win,'w');if(!alive_())return}
+  let win=null;for(const v of shuffle(votes)){if(!alive_())break;vc.textContent=v.on.you?'You':v.on.n;tally.set(v.on,(tally.get(v.on)||0)+1);snd(300,0,.2,'sine',.05);await wait(1700)}vc.remove();let mx=-1;tally.forEach((n,p)=>{if(n>mx){mx=n;win=p}});game.ballots.push('Jury · '+votes.map(v=>v.j.n+' → '+v.on.n).join(', '));const tied=fin.filter(o=>tally.get(o)===mx);if(tied.length===2){const third=fin.find(o=>!tied.includes(o));await hostSay('The jury is tied. '+esc(third.n)+' will cast the deciding vote.','One last ballot');win=third.you?tied[await ask('<div class="ccT">Break the jury tie</div>',tied.map(o=>[o.n]))]:tied.slice().sort((a,b)=>friends(third,b)-friends(third,a))[0];game.ballots.push(third.n+' broke the tie for '+win.n)}if(tied.length===3){
+   await hostSay('All three are tied. The jury will vote again.','Reconsider');
+   const runoff=jury.map(j=>({on:fin.slice().sort((a,b)=>friends(j,b)-friends(j,a))[0]}));
+   const top=fin.filter(p=>runoff.filter(v=>v.on===p).length===Math.max(...fin.map(a=>runoff.filter(v=>v.on===a).length)));
+   win=top.length===1?top[0]:top.slice().sort((a,b)=>b.wins-a.wins)[0];
+   game.ballots.push('Jury runoff · '+win.n+(top.length>1?' on challenge record':''))
+  }
+  if(!win)win=pick(fin);if(NET){win=await NET.cOut(win,'w');if(!alive_())return}
   if(!alive_())return;camT.p.set(win.P.g.position.x+.8,1.9,-23.4);camT.l.set(win.P.g.position.x,1.3,-19.5);big((win.you?'YOU ARE':win.n.toUpperCase()+' IS')+' THE SOLE CASTAWAY!',3400,'#ffca28');for(let k=0;k<5;k++)setTimeout(()=>puffs(win.P.g.position.clone().add(new V(0,2.5,0)),[0xffca28,0xff7043,0x26c6da,0xffffff],30,1.6),k*350);[523,659,784,1047].forEach((f,i)=>snd(f,i*.18,.4));
   try{gbTrophy.bump('ccSeasons');if(win.you)gbTrophy.bump('ccWins')}catch(e){}try{if(win.you){const s=JSON.parse(localStorage.getItem('ccWins')||'0')+1;localStorage.setItem('ccWins',JSON.stringify(s))}}catch(e){}
   await wait(1800);return win};
@@ -20469,7 +20793,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
 
  const season=async()=>{camT.p.set(-35,18,57);camT.l.set(0,5,0);snap();topB.textContent='Castaway Clash';
   if(!resume&&!watch&&!NET){
-   const cp=loadSave(),items=[['New season','#00695c'],['Play with friends (room code)','#1565c0'],['Challenge beach · 25 events','#216780'],['Watch a season','#704329']];if(cp)items.unshift(['Resume day '+cp.day,'#00695c']);
+   const cp=loadSave(),items=[['New season','#00695c'],['Play with friends (room code)','#1565c0'],['Challenge beach · 30 events','#216780'],['Watch a season','#704329']];if(cp)items.unshift(['Resume day '+cp.day,'#00695c']);
    const mode=await ask('<div class="ccT">Castaway Clash · '+country+'</div><div style="letter-spacing:3px">'+landmark+'</div><div class="ccS">Ten castaways · twelve destinations · one winner. Your episode saves on this device. Starting over replaces it.</div>',items);
    ctx();if(items[mode]&&/^Play with friends/.test(items[mode][0])){bye();const x=document.getElementById('axO');x&&x.remove();return window.ccFriends()}if(mode===items.length-2)return practice();if(cp&&mode===0)return castawayClash(cp);if(mode===items.length-1)return castawayClash(null,true);
   }
@@ -20489,7 +20813,9 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    beat();if(NET){await NET.bar('to start day '+day);if(!alive_())return}if(day===3&&game.twist==='Swap'&&!game.swapped){game.swapped=true;(NET?NET.sh(alive().slice().sort((a,b)=>NET.g(a)<NET.g(b)?-1:1),day*13):shuffle(alive())).forEach((p,i)=>{p.tribe=i%2;setBuff(p,CC_TRIBES[p.tribe].c)});record('Surprise tribe swap');await hostSay('Swap! Your new tribe: '+active().map(b=>b.n).join(', '))}
    alive().forEach(p=>{p.imm=0;p.plot=null});if(!merged&&alive().length<=7)await doMerge();if(!alive_())return;if(alive().length<=3){const w=await finale();if(!alive_())return;await reunion();try{localStorage.removeItem(key)}catch{}await endScreen(w.you?'You are the Sole Castaway!':esc(w.n)+' wins Castaway Clash',w.you?'You outwitted, outplayed and out-snacked everyone. Legend.':'So close! The jury went another way. Make more friends next time…');return}
    if(!NET&&!checkpoint())say('Autosave unavailable on this device');(merged?[alive()]:[members(0),members(1)]).forEach(organize);
-   await campRound();if(!alive_())return;if(NET){await NET.bar('to finish camp');if(!alive_())return}if(!NET&&await wildlife()){day++;continue}if(!alive_())return;const r=await challenge();BOTS.forEach(b=>{if(b.beforeInjury!=null){b.str=b.beforeInjury;delete b.beforeInjury}});if(!alive_()||!r)return;if(r==='tribal'){await campRound(true);if(!alive_())return;const res=await tribal();if(!alive_())return;if(res==='lost'){await reunion();try{localStorage.removeItem(key)}catch{}const place_=alive().length+1;await endScreen('Your torch has been snuffed',`You finished in <b>${place_}${place_===2?'nd':place_===3?'rd':'th'} place</b> after ${day} days. ${merged?'You made the jury!':'Better luck next season.'}`);return}}
+   if(!await exile())await campRound();if(!alive_())return;
+   for(const b of BOTS)if(b.exiled){delete b.exiled;b.P.g.visible=true;record(b.n+' returned from Exile Island')}
+   if(NET){await NET.bar('to finish camp');if(!alive_())return}if(!NET&&await wildlife()){day++;continue}if(!alive_())return;const r=await challenge();BOTS.forEach(b=>{if(b.beforeInjury!=null){b.str=b.beforeInjury;delete b.beforeInjury}});if(!alive_()||!r)return;if(r==='tribal'){await campRound(true);if(!alive_())return;const res=await tribal();if(!alive_())return;if(res==='lost'){await reunion();try{localStorage.removeItem(key)}catch{}const place_=alive().length+1;await endScreen('Your torch has been snuffed',`You finished in <b>${place_}${place_===2?'nd':place_===3?'rd':'th'} place</b> after ${day} days. ${merged?'You made the jury!':'Better luck next season.'}`);return}}
    day++;recoveries=0}};
  /* ===== island polish: sky, clouds, gulls, organic grass, shore foam, paths, jungle, bushes, flowers ===== */
  try{(()=>{const busy=(x,z,m)=>{m=m||0;return Math.hypot(x+15,z-6)<6.5+m||Math.hypot(x-15,z-6)<6.5+m||Math.hypot(x,z+22)<9+m||(Math.abs(x)<7+m&&z>15&&z<34)||(Math.abs(Math.abs(x)-20.2)<2.6+m&&Math.abs(z-6.2)<2.6+m)||DIG.some(d=>Math.hypot(x-d.x,z-d.z)<1.2)};
