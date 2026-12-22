@@ -13947,6 +13947,15 @@ function rbDesigner(host,onDone){const W=640,H=320,X=x=>(x+1.2)/2.6*W,Y=y=>(1-(y
  const fin=where=>{D.name=(q('#rdNm').value||'').trim()||'Mystery Fish';const small=document.createElement('canvas');small.width=128;small.height=64;small.getContext('2d').drawImage(tex,0,0,128,64);D.texURL=small.toDataURL('image/jpeg',.8);D.tex=tex;if(D.wp){const st=document.createElement('canvas');st.width=96;st.height=48;st.getContext('2d').drawImage(texTop,0,0,96,48);D.texTopURL=st.toDataURL('image/jpeg',.75);D.texTop=texTop}D.where=where;close();onDone(D)};q('#rdGo').onclick=()=>fin('ocean');q('#rdTk').onclick=()=>fin('tank');
  q('#rdNm').onkeydown=e=>e.stopPropagation();draw();return {close}}
 
+/* Room events ride on presence so friends who only VIEW the page can still ram, give and start derbies (event topics are owner-only) */
+function rbWrapRoom(R){if(!R)return R;let st={},seq=0;const H={},seen={};let started=false;const evs=[];
+ const scan=ch=>{try{(ch&&ch.peers||[]).forEach(p=>{if(p.sameTab||!p.presence)return;const L=Array.isArray(p.presence.rbev)?p.presence.rbev:[];const mx=L.reduce((a,e)=>Math.max(a,+e.i||0),0);if(seen[p.peer]==null){seen[p.peer]=mx;return}
+   L.filter(e=>(+e.i||0)>seen[p.peer]).sort((a,b)=>a.i-b.i).forEach(e=>{(H[e.t]||[]).forEach(fn=>{try{fn({sameTab:false,peer:p.peer,data:e.d})}catch(x){console.warn(x)}})});seen[p.peer]=Math.max(seen[p.peer],mx)})}catch(e){}};
+ const pf=[];const hook=()=>{if(started)return;started=true;R.onPeers(ch=>{scan(ch);pf.forEach(f=>{try{f(ch)}catch(e){console.warn(e)}})})};
+ return {presence:patch=>{st=Object.assign({},st,patch);return R.presence(st)},onPeers:fn=>{pf.push(fn);hook()},peers:()=>R.peers(),
+  on:(t,fn)=>{(H[t]=H[t]||[]).push(fn);hook()},
+  emit:(t,d)=>{evs.push({i:++seq,t,d});while(evs.length>8)evs.shift();st=Object.assign({},st,{rbev:evs.slice()});try{return Promise.resolve(R.presence(st))}catch(e){return Promise.resolve()}},
+  join:(...a)=>R.join(...a),raw:R}}
 /* ---------- v180: REEL BRAWL — open-ocean fishing (sail, sonar, cast, reel, release cutscene, derby, shared ocean) ---------- */
 function rbEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function rbWaveH(x,z,t){return Math.sin(x*.045+t*.9)*.55+Math.sin(z*.06-t*1.1)*.42+Math.sin((x+z)*.03+t*.6)*.75+Math.sin((x*.7-z)*.13+t*1.8)*.14}
@@ -14036,7 +14045,7 @@ function reelBrawl(){let run=true,R=null,K=null,offK=null;const UI=axOverlay('Re
   /* ---- networking: shared ocean (db) + live boats (room) ---- */
   const PEER={};const NET={designs:[],tags:[]};
   const peerBoat=(id,st)=>{let P=PEER[id];const key=st.ty+st.h+st.s+st.n;if(!P||P.key!==key){if(P)SC.remove(P.g);const g=rbBoat({type:st.ty,hull:st.h,stripe:st.s,name:st.n});const lb=fcSprite(fcLabel(String(st.cap||'Captain').slice(0,20),'#1565c0','#fff',220),1);lb.scale.set(5,1.4,1);lb.position.y=5;g.add(lb);SC.add(g);P=PEER[id]={g,key,x:st.x,z:st.z,yaw:st.y}}P.st=st;return P};
-  (async()=>{try{if(!window.claude||!window.claude.use)return;ROOM=await window.claude.use('room');if(ROOM){ROOM.onPeers(ch=>{const live=new Set();ch.peers.forEach(p=>{if(p.sameTab||!p.presence||!p.presence.rb)return;live.add(p.peer);peerBoat(p.peer,p.presence.rb)});Object.keys(PEER).forEach(k=>{if(!live.has(k)){SC.remove(PEER[k].g);delete PEER[k]}})});
+  (async()=>{try{if(!window.claude||!window.claude.use)return;ROOM=rbWrapRoom(await window.claude.use('room'));if(ROOM){ROOM.onPeers(ch=>{const live=new Set();ch.peers.forEach(p=>{if(p.sameTab||!p.presence||!p.presence.rb)return;live.add(p.peer);peerBoat(p.peer,p.presence.rb)});Object.keys(PEER).forEach(k=>{if(!live.has(k)){SC.remove(PEER[k].g);delete PEER[k]}})});
     ROOM.on('rbderby',m=>{if(m.sameTab||!m.data||G.derby)return;startDerby(Math.min(240,Math.max(30,(+m.data.left)||180)),true)});
     ROOM.on('rbram',m=>{if(m.sameTab||!m.data)return;const me=ROOM.peers().find(p=>p.sameTab);if(!me||m.data.to!==me.peer||!G.derby||!G.derby.mine.length)return;G.derby.mine.sort((a,b)=>b.w-a.w);const f=G.derby.mine.shift();msg('🏴‍☠️ You got RAMMED! Lost your '+f.w+' lb '+RB_SP[f.sp].n,2600);ROOM.emit('rbgive',{to:m.peer,sp:f.sp,w:f.w}).catch(()=>{})});
     ROOM.on('rbgive',m=>{if(m.sameTab||!m.data||!G.derby)return;const me=ROOM.peers().find(p=>p.sameTab);if(!me||m.data.to!==me.peer)return;const sp=RB_SP[m.data.sp]?m.data.sp:'mackerel',w=Math.min(800,Math.max(0,+m.data.w||0));G.derby.mine.push({sp,w});msg('🏴‍☠️ Stolen: '+w+' lb '+RB_SP[sp].n+'!',2400)})}}catch(e){}})();
