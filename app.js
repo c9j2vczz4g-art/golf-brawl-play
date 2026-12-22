@@ -8808,8 +8808,14 @@ const ROSTER=[
  {id:'m_sponge',n:"SpongeBro",t:'Fry Cook',sp:'person',b:'#fdd835',d:'#795548',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mvsponge',fs:'#ffffff',leg:'#795548',sho:'#111111'},
  {id:'m_chewy',n:"Chewy",t:'Space Wookie',sp:'person',b:'#6d4c41',d:'#5d4037',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mvchewy',fs:'#5d4037',leg:'#5d4037',sho:'#4e342e',hd:'#6d4c41'},
  {id:'rudy',n:"Cap'n Rudy",t:'Pirate',sp:'person',b:'#e0a878',d:'#2a1a0e',k:'#f4c898',v:'pirate'}];
+ const tourGolfers=[
+  ['Kit Vale','Power hitter','#b65324','#efc498','#763a21','short',1.06],
+  ['June Park','Precision','#137b77','#d79a68','#322632','long',.95],
+  ['Max Reed','All-rounder','#5945ac','#86482e','#281818','curly',1]
+ ].map(([n,style,shirt,b,d,hs,drive])=>({n,style,drive,rig:{id:n,n,sp:'person',v:'human',shirt,b,d,k:b,hs,capc:shirt}}));
+ROSTER.unshift(...tourGolfers.map(({rig,style})=>({...rig,id:rig.n.toLowerCase().replace(' ','-'),t:style})));
 window.GB_ROSTER=ROSTER;
-S.gb=S.gb||{};if(!ROSTER.some(r=>r.id===S.gb.char))S.gb.char=ROSTER[0].id;if(!GB_BALLS.some(b=>b[1]===S.gb.ball))S.gb.ball='#ffffff';
+S.gb=S.gb||{};if(!ROSTER.some(r=>r.id===S.gb.char))S.gb.char='timmy';if(!GB_BALLS.some(b=>b[1]===S.gb.ball))S.gb.ball='#ffffff';
 rigMine=function(){const e=ROSTER.find(r=>r.id===S.gb.char)||ROSTER[0];return{sp:e.sp,b:e.b,d:e.d,k:e.k,nc:e.nc||null,v:e.v,hs:e.hs,ds:e.ds,nocap:e.nocap,gl:e.gl,fr:e.fr,mu:e.mu,bs:e.bs,fx:e.fx,hd:e.hd,sho:e.sho,fs:e.fs,leg:e.leg}};
 const mixC=(h,o,t)=>{const a=parseInt(h.slice(1),16),b=parseInt(o.slice(1),16),f=(x,y,s)=>Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t);return'#'+((1<<24)+(f(a,b,16)<<16)+(f(a,b,8)<<8)+f(a,b,0)).toString(16).slice(1)};
 window.gbBallCols=()=>{const c=S.gb.ball||'#ffffff';return c==='#ffffff'?['#ffffff','#cfd4dc']:[mixC(c,'#ffffff',.55),mixC(c,'#000000',.15)]};
@@ -8843,7 +8849,10 @@ function gbPickGolfer(){const shirts=['#d93b45','#2a6fdb','#1e9e5a','#f2b631','#
  modal(`<h3>🧢 Pick your golfer</h3><div id="gbRos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:52vh;overflow:auto">${ROSTER.map(r=>`<button data-r="${r.id}" style="border:3px solid ${S.gb.char===r.id?'#2fbf71':'#d6dbe6'};border-radius:14px;background:#f4f8ff;padding:4px 2px;cursor:pointer"><canvas width="110" height="110" data-c="${r.id}" style="width:100%;height:auto;display:block"></canvas><b style="font-size:13px">${r.n}</b><br><span class="small mute">${r.t}</span></button>`).join('')}</div>
  <p class="small" style="margin:10px 0 4px">Shirt colour</p><div style="display:flex;gap:6px;flex-wrap:wrap">${shirts.map(sc=>`<button data-sc="${sc}" aria-label="shirt ${sc}" style="width:30px;height:30px;border-radius:50%;padding:0;background:${sc};border:${(S.golfShirt||'#d93b45')===sc?'4px solid #2fbf71':'2px solid #999'}"></button>`).join('')}</div><div class="row2"><button class="btn-go" id="gbOk">Done</button></div>`);
  const paint=()=>document.querySelectorAll('#gbRos canvas').forEach(cv=>{const r=ROSTER.find(x=>x.id===cv.dataset.c);gbDraw(cv,r)});paint();
- document.querySelectorAll('#gbRos [data-r]').forEach(b=>b.onclick=()=>{S.gb.char=b.dataset.r;save();gbPickGolfer()});
+ document.querySelectorAll('#gbRos [data-r]').forEach(b=>b.onclick=()=>{S.gb.char=b.dataset.r;
+ const golfer=ROSTER.find(r=>r.id===S.gb.char);
+ if(golfer.shirt)S.golfShirt=golfer.shirt;
+ save();gbPickGolfer()});
  document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{S.golfShirt=b.dataset.sc;save();gbPickGolfer()});$('gbOk').onclick=()=>{closeModal();golfHub()}}
 function gbPickBall(){const taken=new Set((MPo.room?MPo.peers:[]).map(p=>p.col));
  modal(`<h3>⚪ Pick your ball colour</h3><p class="small mute" style="margin:0 0 8px">${MPo.room?'Greyed-out colours are already taken in your lobby: every player gets a unique colour.':'In a lobby, every player must have a different colour.'}</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${GB_BALLS.map(([n,h])=>{const t=taken.has(h);return`<button data-b="${h}" ${t?'disabled':''} style="border:3px solid ${S.gb.ball===h?'#2fbf71':'#d6dbe6'};border-radius:12px;background:#fff;padding:6px 2px;opacity:${t?.28:1};cursor:${t?'not-allowed':'pointer'}">${gbBallDot(h,34)}<div style="font-size:11px;font-weight:800">${n}</div></button>`}).join('')}</div><div class="row2"><button class="btn-go" id="gbOk">Done</button></div>`);
@@ -9258,7 +9267,7 @@ window.brBodyAcc=function(c,R,D,bx,by,brx,bry,sh,hip,ftB,ftF,E,shade,shirt){cons
 };
 /* ---------- mode picker (replaces the single toggle) ---------- */
 const gh132=golfHub;golfHub=function(){gh132.apply(this,arguments);try{const d=document.getElementById('gbSpd');if(!d||d.dataset.v2)return;d.dataset.v2=1;S.gb=S.gb||{};
- const paint=()=>{const sp=S.gb.speed!==0;d.innerHTML=`<div style="flex:1;min-width:230px"><b>Game mode</b><div class="small mute">${sp?'⚡ Speed Golf: 9-hole time race with carts, brawling and time bonuses. Strokes shown, not scored.':'🏌️ Standard Golf: 9-hole stroke play, putting caddy, full scorecard. No timer, no carts.'}</div></div><div class="row2"><button class="${sp?'':'btn-go'}" id="gbM1">🏌️ Standard</button><button class="${sp?'btn-go':''}" id="gbM2">⚡ Speed Golf</button></div>`;try{const ct=d.querySelector('#gbCt');if(ct)ct.onclick=()=>{S.gb.carts=S.gb.carts?0:1;save();paint()}}catch(e){};d.querySelector('#gbM1').onclick=()=>{S.gb.speed=0;save();paint()};d.querySelector('#gbM2').onclick=()=>{S.gb.speed=1;save();paint()}};paint()}catch(e){}};
+ const paint=()=>{const sp=S.gb.speed!==0;d.innerHTML=`<div style="flex:1;min-width:230px"><b>Game mode</b><div class="small mute">${sp?'⚡ Speed Golf: 9-hole time race with carts, brawling and time bonuses. Strokes shown, not scored.':'🏌️ Standard Golf: 9-hole stroke play, putting caddy, full scorecard. No timer, no carts.'}</div></div><div class="row2"><button class="${sp?'':'btn-go'}" id="gbM1">🏌️ Standard</button><button class="${sp?'btn-go':''}" id="gbM2">⚡ Speed Golf</button></div>`;try{const ct=d.querySelector('#gbCt');if(ct)ct.onclick=()=>{S.gb.carts=S.gb.carts?0:1;save();paint()}}catch(e){};d.querySelector('#gbM1').onclick=()=>{S.gb.speed=0;save();paint();chHub()};d.querySelector('#gbM2').onclick=()=>{S.gb.speed=1;save();paint();chHub()}};paint()}catch(e){}};
 /* ---------- brawl: punch / carry / throw ---------- */
 const brOpps=()=>{const B=GF.br,o=[];if(B.botsOn)B.bots.forEach(b=>o.push(b));Object.values(B.rem).forEach(e=>{if(e.vis)o.push(e)});return o};
 function brNearOpp(p,r){let best=null,bd=r;brOpps().forEach(e=>{if(e.ko>0||e.cart||e.carried||e.fly||e.sh>0||Math.hypot(e.x,e.y)<7.5)return;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e}});return best}
@@ -9462,8 +9471,32 @@ const g47f=window.G47O;window.G47O=function(objs,c,P,h,C,T,F){g47f&&g47f.apply(t
 
 /* ---------- v138: open courses, hole count, CHAOS FIELDS ---------- */
 GCOURSES.chaos=Object.assign({},GCOURSES.azalea,{n:'Chaos Fields',e:'🌪️',sub:'Meteors, monsters, villains, water blasters… and geese.'});
+// Yardage, pin offset, landing offset, hazard distance, hazard side (0 = full carry).
+function nineHoles(layout,coast){
+ return layout.map(([y,x,bend,water,side],i)=>{
+  const par=y<220?3:y<480?4:5, turn=Math.min(225,Math.round(y*.56));
+  const line=[[0,0],[bend,turn],[x,y-12]];
+  const width=coast?34:42;
+  return {par,y,gr:[x,y,14,12],fws:par===3?[]:[{cl:line,w:width}],
+   wa:[RECT(side===1?bend+9:-80,water,side===-1?bend-9:80,water+(side?52:16))],
+   bk:[[x-16,y-7,6,5],[x+15,y+4,5,7],...(par===3?[]:[[bend+(i%2?1:-1)*width*.47,turn,7,10]])],
+   tr:[...TL(Math.min(0,x,bend)-32,40,y+10,coast?48:24),...TL(Math.max(0,x,bend)+32,40,y+10,coast?52:28)],
+   sl:[(i%3-1)*.012,coast?.009:-.008],
+   tip:side?'Favor the '+(side===1?'left':'right')+' side near '+water+' yards.':'Carry the creek past '+(water+16)+' yards or lay up short.'};
+ });
+}
+GCOURSES.willow={n:'Willow Run',e:'🌿',scen:'park',sub:'Creek crossings and wide, bending fairways.',sky:['#68b8ec','#fff3ca'],wind:[1,7],holes:nineHoles([
+ [344,22,-6,191,1],[148,-6,0,94,0],[498,-32,16,365,0],
+ [390,38,4,214,-1],[174,9,0,115,0],[358,-17,-29,204,1],
+ [520,21,-23,218,-1],[132,-9,0,82,0],[414,-36,14,292,0]
+],false)};
+GCOURSES.tide={n:'Tideglass Sound',e:'🌊',scen:'park',sub:'Narrow approaches, tidal pools and strong crosswinds.',sky:['#548ac5','#ffdac2'],wind:[5,15],holes:nineHoles([
+ [372,-26,10,222,1],[193,14,0,129,0],[431,46,-9,226,-1],
+ [542,-24,31,386,0],[157,-12,0,108,0],[396,18,-34,211,1],
+ [183,4,0,119,0],[455,-41,8,265,-1],[508,37,-18,342,0]
+],true)};
 const CH_SUB={muni:'🟢 EASY · Open meadows, wide and friendly',standrews:'Wide open links · fast and flat',chaos:'🔴 HARD · One brutal chaos event every hole!'};
-function chHub(){try{const sp=S.gb&&S.gb.speed!==0;document.querySelectorAll('#xBody .vcard').forEach(card=>{const b=card.querySelector('[data-gc]'),k=b&&b.dataset.gc;if(!k)return;const open=k==='muni'||k==='chaos';card.style.display=(sp?open:k!=='chaos')?'':'none';const sm=card.querySelector('.small');if(sp&&CH_SUB[k]&&sm)sm.textContent=CH_SUB[k]});
+function chHub(){try{const sp=S.gb&&S.gb.speed!==0;document.querySelectorAll('#xBody .vcard').forEach(card=>{const b=card.querySelector('[data-gc]'),k=b&&b.dataset.gc;if(!k)return;const open=k==='muni'||k==='chaos'||k==='willow'||k==='tide';card.style.display=(sp?open:k!=='chaos')?'':'none';const sm=card.querySelector('.small');if(sp&&CH_SUB[k]&&sm)sm.textContent=CH_SUB[k]});
  let r=document.getElementById('gbHoles');const spd=document.getElementById('gbSpd');if(!spd)return;if(!r){r=document.createElement('div');r.id='gbHoles';r.className='card';r.style.cssText='margin:6px 0;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center';spd.after(r)}
  r.style.display=sp?'flex':'none';const n=Math.max(1,Math.min(9,S.gb.holes||9));r.innerHTML='<b>Holes</b>'+[1,2,3,4,5,6,7,8,9].map(i=>`<button data-hn="${i}" class="${i===n?'btn-go':''}" style="min-width:34px">${i}</button>`).join('');r.querySelectorAll('[data-hn]').forEach(b=>b.onclick=()=>{S.gb.holes=+b.dataset.hn;save();chHub()})}catch(e){}}
 const gh138=golfHub;golfHub=function(){gh138.apply(this,arguments);chHub()};
@@ -15832,11 +15865,7 @@ axHub=(o=>function(){const r=o.apply(this,arguments);try{const a=document.getEle
 
 // Local standard stroke play. Each golfer owns their ball, camera and physics state.
 (()=>{
- const roster=[
-  ['Kit Vale','Power hitter','#b65324','#efc498','#763a21','short',1.06],
-  ['June Park','Precision','#137b77','#d79a68','#322632','long',.95],
-  ['Max Reed','All-rounder','#5945ac','#86482e','#281818','curly',1]
- ].map(([n,style,shirt,b,d,hs,drive])=>({n,style,drive,rig:{id:n,n,sp:'person',v:'human',shirt,b,d,k:b,hs,capc:shirt}}));
+ const roster=tourGolfers;
  let choice='';
  const hub=golfHub;
  golfHub=function(){
@@ -15856,7 +15885,7 @@ axHub=(o=>function(){const r=o.apply(this,arguments);try{const a=document.getEle
  };
  const partner=golfPartner;
  golfPartner=function(k){
-  if(choice!==''&&S.gb.speed===0&&k!=='chaos')return golfStart(k,null);
+  if((choice!==''||k==='willow'||k==='tide')&&S.gb.speed===0&&k!=='chaos')return golfStart(k,null);
   return partner.apply(this,arguments);
  };
  const start=golfStart;
