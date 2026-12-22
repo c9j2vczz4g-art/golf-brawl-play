@@ -15849,7 +15849,14 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     if(/bored|boring|tired/.test(s))return pk(['Same. Want to go chop wood together?','Let us go fishing. Beats sitting here.']);
    }
    b._generic=1;if(/\?$/.test(s))return pk(['Good question. I will think about it.','I do not know... what do you think?','Ask me again tonight.']);
-   return pk(per==='sweet'?['Aww, I like talking to you.','You are so easy to talk to.']:per==='brain'?['Interesting. I am noting that.','Hm. That changes things.']:per==='schemer'?['Totally. One hundred percent. Absolutely.','Sure... sure.']:['Fair enough. What do you think about the vote, though?','Ha, okay. So who are you trusting right now?','I hear you. Have you helped with the fort yet?','Mm-hm. Got any gossip?','True. Hey, have you looked for the idol?'])}
+   {const t2=t.replace(/[?.!]+$/,'').trim();const short=t2.length>40?t2.slice(0,40)+'...':t2;const o1=others[(Math.random()*others.length)|0];const on=o1?o1.n:'someone';
+    if(/^(i am|im|i'm|i feel|i think|i want|i like|i love|i need)\b/.test(s))return pk(['Oh yeah? "'+short+'". Tell me more.','Huh, I did not know that about you. Does '+on+' know?','Same, honestly. This island makes you think about stuff.','Okay, noted. So are we voting together or what?']);
+    if(/^(what|how|who|when|which|can|could|would|should|is|are|do|does|will)\b/.test(s))return pk(['Hmm, "'+short+'"? Honestly not sure. What do you think?','Good question. Ask '+on+', they act like they know everything.','I have no clue. I am just trying not to get voted out.','Maybe. Why do you want to know? Are you planning something?']);
+    const P={sweet:['Aww, I like talking to you. Want to team up?','You are so easy to talk to. Way nicer than '+on+'.','Ha, I love that. Stay close to me at Tribal, okay?'],
+     brain:['Interesting. Here is my read: '+on+' is the biggest threat right now.','Hm. Logically, we need numbers. Want to work together?','I am keeping track of everything. Right now '+on+' worries me most.','Noted. But the real question is who has the idol.'],
+     schemer:['Totally. One hundred percent. Absolutely. Now, about '+on+'...','Sure, sure. Hey, keep this between us: '+on+' is next.','Ha. You and me should run this game.'],
+     jock:['Ha, okay! Anyway, we HAVE to win the next challenge.','Cool cool. Want to go chop wood? I need a workout.','Sure. Just do not slow us down in the challenge, haha.']};
+    return pk(P[per]||['Fair enough. What do you think about the vote, though?','Ha, okay. So who are you trusting right now?','I hear you. Have you helped with the fort yet?','Mm-hm. Got any gossip about '+on+'?','True. Hey, have you looked for the idol?'])}}
   try{window.__ccBrain=ccBrain}catch(e){}
   function chat(b){
    return new Promise(resolve=>{
