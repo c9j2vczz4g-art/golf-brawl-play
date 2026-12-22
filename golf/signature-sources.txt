@@ -1,0 +1,53 @@
+Penny Quest | Sawgrass Signature Nine
+Selected PLAYERS tees 1, 4, 7, 11, 12, 13, 16, 17, 18. Par 36, 3,522 yards.
+https://tpc.com/sawgrass/wp-content/uploads/sites/51/2025/01/TPC_Sawgrass-Scorecard.pdf
+
+Course geometry © OpenStreetMap contributors, available under the Open Database License 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+The derived spatial database is included inline in index.html under ODbL 1.0. Local axes are yards right and forward from each tee. Tees shift along mapped opening lines to match card lengths measured through the route to green centroids. Fairways, sand, water and greens use simplified polygons. Off-hole objects are clipped. Tree placements, grandstands, mowing patterns, and clubhouse illustration are artistic estimates. Residential buildings are not reconstructed.
+
+USGS 3D Elevation Program, 1 m bare earth DEM, FL Peninsular FDEM 2018 D19 DRRA, UTM 17 tiles x46y334 and x46y335. Sampled at two-yard spacing, stored as hundredths of yards relative to tee. Elevations between samples are interpolated. Not current survey data or exact putting breaks.
+https://www.usgs.gov/3d-elevation-program
+
+Augusta National | holes 2, 4, 7, 10, 11, 12, 13, 15, 16. Par 36, 3,710 yards.
+Same OSM attribution and ODbL terms above for the derived Augusta geometry
+(inline augNine). USGS 3DEP elevation data for Georgia. Scenery, bridges,
+flower beds, tree positions, pin placements and greens are approximations.
+This independent game is not affiliated with either club.
+
+Pebble Beach and St Andrews Old Course
+The reports link individual course references and mapped routes. OpenStreetMap
+contributors, ODbL as above. Aerial reference via Esri World Imagery.
+
+Coastal birds are illustrative. The species and flight timing are artistic
+choices, not observations at the specific tees. Brown pelican formations
+appear at Pebble Beach. Gulls appear at St Andrews 1, 7, 8, 11 and 18.
+
+Coastal green and bunker outlines derived from © OpenStreetMap contributors, ODbL https://www.openstreetmap.org/copyright
+Pebble Beach 7 uses the Penny Quest pilot's Overture outlines and USGS CA_FEMA_Z4_B1_2018 elevation data sampled at roughly two yards.
+
+Coastal revisions and Pinehurst No. 2 and No. 4
+OpenStreetMap contributors, ODbL. Derived data inline under const survey.
+Each entry includes its route way ID (ref). Pinehurst No. 2 uses the US Open
+par and yardage references and No. 4 uses orange tee references. Course
+lengths reflect route geometry. Terrain profiles interpolate USGS point
+samples at route vertices, not continuous lidar. Greens are simulated.
+https://epqs.nationalmap.gov/
+https://www.pinehurst.com/wp-content/uploads/2025/10/Scorecard_No2_yardage26-1.pdf
+https://www.pinehurst.com/wp-content/uploads/2025/10/NO4_scorecard_web-1.pdf
+https://www.pinehurst.com/golf/courses/no-2/
+https://www.pinehurst.com/golf/courses/no-4/
+
+SIGNATURE NINE  /  COURSE ART HANDOFF
+Open Thirteen.html for the solo reference. Open Compare45.html alongside it.
+Transfer only course geometry, surface art, atmospheric layers, vegetation, buildings and course cameras into Golf Brawl. Preserve the destination game's menus, roster, controls, network and gameplay. The reference includes its own solo gameplay for testing. Do not replace the destination app with this HTML.
+
+The original and expanded courses share the canvas engine in Thirteen.html. Search for const survey=, const expansion=, GCOURSES, golfDraw3D, golfBackdrop, g49Terrain, g49E, g50DrawFairways, gSurf, g48palmetto, G47O, pacific and rockies. Preserve script order and follow renderer dependencies, including later function overrides. Preserve the terrain data and sprite generators. Check the game camera and surface queries together.
+The five additions use route coordinates relative to the tee in yards, with positive y toward the target. The CSV holds the original coordinates. holes.json contains local polygons, estimated corridors and raw nearby mapped features. The HTML is authoritative for final styles and setup. Art.js and Objects.js are renderer excerpts, not standalone scripts.
+Only the new 45 have paired overhead plans. Scenery.pdf covers the earlier 72 with two game views per hole. Five.pdf provides research notes and photo credits. Do not infer survey accuracy. The game bases play on rounded mapped route lengths, not event scorecards. Fairways, cliff and sea boundaries, tree placement, seating, wind and grades include approximations. Point Hardy has sparse mapped bunkers. Scenery outside the course boundary is illustrative.
+
+Map data © OpenStreetMap contributors under ODbL 1.0 https://www.openstreetmap.org/copyright
+Derived course map databases shared under ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/
+Elevation samples from Mapzen Terrarium tiles https://registry.opendata.aws/terrain-tiles/
+Checks for new holes use a test-only shot planner at fixed wind with time advanced. See play2.log for simulated shots. Each pair of screenshots was captured with the game camera staged at tee and approach. No real phone or multiplayer test for this edition.
