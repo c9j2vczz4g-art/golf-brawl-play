@@ -8638,7 +8638,132 @@ const LBANNER={
 const lw127=labWrap;labWrap=function(r,body){let bn='';try{const f=LBANNER[r&&r.k]||LBANNER.cold;bn=`<div class="lbbn"><svg viewBox="0 0 900 220" role="img" aria-label="${(r&&r.t)||'Lab room'}">${f()}</svg></div>`}catch(e){}return lw127.call(this,r,bn+body)};
 
 
-/* v129g: key-listener guard — keydown/keyup listeners added while a game overlay (#axO) is open are tied to THAT overlay
+// Optional commentary only. Never pass game state, player names or chat to the worker.
+const kitchenAI=(()=>{
+ let worker=null,ready=false,timeout,active=null,pending=null;
+ const controls=new Set();
+ const previews=new WeakMap();
+ const off='Classic judges · Optional AI downloads about 420 MB on this device. Use Wi-Fi.';
+ let status=off;
+ function update(message){
+  status=message;
+  for(const el of controls){
+   if(!el.isConnected){controls.delete(el);continue}
+   const button=el.querySelector('button');
+   button.setAttribute('aria-pressed',String(!!worker));
+   button.textContent=worker?'AI commentary · On':'AI commentary · Off';
+   button.style.background=worker?'#08705a':'#39425c';
+   el.querySelector('span').textContent=status;
+  }
+ }
+ function stop(error=false){
+  clearTimeout(timeout);
+  if(worker)worker.terminate();
+  worker=active=pending=null;ready=false;
+  update(error?'AI unavailable · Classic judges active. Retry on Wi-Fi (about 420 MB).':off);
+ }
+ function localJudge(){
+  let model;
+  self.onmessage=async({data})=>{
+   try{
+    if(!model){
+     const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js');
+     env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1;
+     model=await pipeline('text-generation','HuggingFaceTB/SmolLM2-360M-Instruct',{
+      device:'wasm',dtype:'q4',progress_callback:p=>{
+       if(p.status==='progress'&&p.file.endsWith('.onnx'))postMessage({mb:Math.floor(p.loaded/1e6)});
+      }});
+     postMessage({ready:true});return;
+    }
+    const [out]=await model(data.prompt,{return_full_text:false,max_new_tokens:20,do_sample:false,repetition_penalty:1.15});
+    postMessage({text:data.lead+out.generated_text});
+   }catch(e){postMessage({error:true})}
+  };
+ }
+ function processNext(){
+  if(!ready||active||!pending)return;
+  const job=pending;pending=null;
+  if(job.node&&(!job.node.isConnected||!job.node.getClientRects().length))return;
+  active=job;timeout=setTimeout(()=>stop(true),90000);
+  worker.postMessage({prompt:job.prompt,lead:job.lead});
+ }
+ function receive({data}){
+  if(data.error)return stop(true);
+  if(data.mb!=null){update('Loading model · '+data.mb+' / 388 MB');return}
+  clearTimeout(timeout);
+  if(data.ready){ready=true;update('On device · Scores unchanged')}
+  else if(active){
+   const job=active,{node,keywords}=job;active=null;
+   const line=String(data.text||'').split(/[”"]/)[0].replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s/)[0];
+   // Leave classic dialogue intact if the model goes off topic.
+   if(line.length>job.lead.length+3&&line.length<190&&/[.!?]$/.test(line)&&keywords.some(w=>line.toLowerCase().includes(w))&&
+      !/\d|°|temperature|minutes?|seconds?|degrees?|preheat|thermometer|weigh|score|points?|https?:|<|>/i.test(line)){
+    job.text='AI · '+line;
+    if(node?.isConnected)node.textContent=job.text;
+   }
+  }
+  processNext();
+ }
+ function toggle(){
+  if(worker)return stop();
+  try{
+   const url=URL.createObjectURL(new Blob(['('+localJudge.toString()+')()'],{type:'text/javascript'}));
+   try{worker=new Worker(url,{type:'module'})}finally{URL.revokeObjectURL(url)}
+   const current=worker;
+   worker.onmessage=e=>{if(worker===current)receive(e)};
+   worker.onerror=()=>{if(worker===current)stop(true)};
+   timeout=setTimeout(()=>stop(true),300000);
+   update('Loading locally · Classic judges stay active');
+   worker.postMessage(null);
+  }catch(e){stop(true)}
+ }
+ function menu(root){
+  const bar=document.createElement('div');
+  bar.style.cssText='display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px auto;color:white;font:700 13px system-ui';
+  bar.innerHTML='<button type="button" data-kitchen-ai style="font:800 14px system-ui;border:1px solid #ffffff77;border-radius:12px;color:white;padding:11px;cursor:pointer"></button><span role="status"></span>';
+  root.querySelector('#fm_x').parentElement.before(bar);
+  controls.add(bar);bar.querySelector('button').onclick=toggle;update(status);
+ }
+ function comment(A,J,i,s,preview=false){
+  if(!worker)return;
+  const parent=document.getElementById('fc2N')?.parentElement;
+  if(!preview&&!parent)return;
+  const node=document.createElement('div');
+  node.style.cssText='font:700 15px/1.35 system-ui;color:#ffe2a9;overflow-wrap:anywhere';
+  if(!preview){
+   parent.before(node);
+   const early=previews.get(s);
+   if(early&&early.worker===worker){
+    early.node=node;node.textContent=early.text||'';
+    return;
+   }
+  }
+  const mode=window.FCB?'baking':'cooking';
+  const station=FC2_EQ[A.eq]?.n,twist=FC_ING[A.curve]?.n;
+  const facts=[
+   A.empty?'Empty plate':A.pMissing?'Missing '+A.pName:A.pName+' doneness: '+A.pDone,
+   'Required station: '+station+(A.eqOk?' used':' missed'),
+   'Theme: '+A.style+', matching items: '+(A.sig||[]).join(', '),
+   'Challenge ingredient: '+twist+(A.curveUsed?' included':' missing'),
+   'Garnish: '+(A.garnish||'none')+', burnt items: '+(A.burnt||[]).join(', '),
+   'Taste '+s.t+'/50, challenge '+s.r+'/30, presentation '+s.p+'/20'
+  ];
+  const focus=A.empty?'empty plate':['doneness and flavor','theme and garnish','required equipment and challenge ingredient'][i];
+  // Start the completion with an observed fact so even a tiny model stays on the dish.
+  const lead=A.empty?'The plate is empty, so ':A.pMissing?'I missed the '+A.pName+' because ':
+   i===0?'The '+A.pName+' is '+({raw:'raw',under:'underdone',perfect:'perfectly cooked',over:'overdone',burnt:'burnt'}[A.pDone]||'on the plate')+', which ':
+   i===1&&A.garnish?'The '+A.garnish+' garnish makes ':
+   i===1?'The '+A.style+' theme calls for ':
+   A.eqOk?'Using the '+station+' was right because ':'I wanted the '+station+' because ';
+  const prompt='A '+mode+' competition. '+J.n+' judges '+focus+'. Only describe these facts: '+facts.join('. ')+'.\nJudge’s short review: “'+lead;
+  const keywords=[A.empty?'empty':A.pName,station,A.style,twist,A.garnish,...(A.sig||[])].filter(Boolean).join(' ').toLowerCase().split(/\s+/).filter(w=>w.length>2);
+  pending={prompt,lead,node:preview?null:node,keywords,worker};
+  if(preview)previews.set(s,pending);
+  processNext();
+ }
+ return {menu,comment};
+})();
+ /* v129g: key-listener guard — keydown/keyup listeners added while a game overlay (#axO) is open are tied to THAT overlay
    and auto-removed once it is gone, so a stale game can never swallow another game's movement keys. */
 (function(){if(window.__axKeyGuard)return;window.__axKeyGuard=1;const add=window.addEventListener.bind(window),rem=window.removeEventListener.bind(window),MAP=new Map();
  const cap=o=>typeof o==='boolean'?o:!!(o&&o.capture);
@@ -13385,8 +13510,8 @@ else if(kind==='water'){j.fork.visible=false;if(!A.gw){A.gw=add(j.hR,new T.Group
  const rep=document.createElement('div');rep.style.cssText='position:absolute;right:12px;top:60px;width:290px;background:rgba(8,14,22,.9);border:2px solid #40c4ff;border-radius:14px;padding:10px 12px;color:#fff;display:none;font:700 12px Nunito,system-ui;pointer-events:none';o.hud.appendChild(rep);
  steps.push(()=>{G.talk=-1;o.crowd.cheer=4;G.camT.p.set(1,4.2,19.5);G.camT.l.set(11,2.6,25.5);bigText('🎉 THE CROWD GOES WILD!',1500,'#ff6d00');showDlg('Chef Blaze Montana','HANDS ARE UP! Give it up for our chefs, everybody! Now… let\'s see what the judges think.','Wait… where\'s our third judge?',nx)});
  steps.push(()=>entrance());
- D.forEach((d,di)=>{const rx=chooseRx(d,di);steps.push(()=>{clean();A=null;judges.forEach(x=>x.rest());plates.forEach(p=>p.parent&&p.parent.remove(p));G.talk=-1;dishCard(d,()=>{try{servePlates(d)}catch(e){console.warn('serve',e)}const jw=judges[1].g.localToWorld(new V(0,1.5,1.05));G.camT.p.set(jw.x,jw.y+1.1,jw.z-1.6);G.camT.l.copy(jw);o.CAM.position.copy(G.camT.p);o.camL.copy(jw);setTimeout(()=>{if(!A){G.camT.p.set(0,4.4,17.6);G.camT.l.set(0,2,25)}},1300);bigText('🍽️ '+d.lbl+' IS SERVED',1300,'#ffb300');setTimeout(()=>{if(G.ph==='judge')nx()},2400)})});
-  FC_JUDGES.forEach((J,ji)=>steps.push(()=>{if(window.FCB&&/^(rage|guillotine|sandwich|throw|smash|fire|puke|choke|slam|spit|faint)$/.test(rx[ji]))rx[ji]=['think','wobble','slowclap'][ji%3];try{startRx(judges[ji],ji,d,rx[ji])}catch(e){console.warn('rx',e)}const q=fcQ((scores[di][ji].t+scores[di][ji].r+scores[di][ji].p)/100),extra=rx[ji]==='rage'?'<div style="margin-top:6px;color:#ff80ab;font-weight:800">'+pick(FC4_PEP)+'</div>':'';setTimeout(()=>{if(G.ph!=='judge')return;try{fc7React(q,d.who,o,ji)}catch(e){console.warn('react',e&&e.message)}let said=0;const sh=(vx)=>{if(said||G.ph!=='judge')return;said=1;let rs='';try{rs=fc4Roast(d.A,q,ji)}catch(e){rs='…'}showDlg(J.n+' · '+d.lbl,`<div style="color:#ffcc80;font-weight:900;font-size:13px;margin-bottom:6px">${FC3_RX[rx[ji]]}</div><div style="font:900 21px Nunito;line-height:1.3">“${rs}”</div>${extra}${vx||''}`,'Next',nx)};const PUN_=ji!==2&&q<.45&&!(d.A&&d.A.empty)&&!/^(devour|ovation|tears|clap|kiss|nod|mom)$/.test(rx[ji])&&(window.__fcPun||Math.random()<.6);if((ji===2||PUN_)&&typeof fc8Viktor==='function'){try{const POS=/^(devour|ovation|tears|clap|kiss|nod|mom)$/,NEG=/^(rage|guillotine|sandwich|throw|smash|fire|puke|choke|slam|spit|faint)$/,k_=rx[ji];const qv=d.A&&d.A.empty?0:POS.test(k_)?Math.max(q,.8):NEG.test(k_)?Math.min(q,.3):Math.min(Math.max(q,.45),.67);fc8Viktor(qv,d.who,Object.assign({judges,ji,jn:J.n.replace(/^Chef /,'')},o),sh)}catch(e){console.warn('vk',e);sh('')}setTimeout(()=>sh(''),7200)}else sh('')},rx[ji]==='rage'?7400:2400)}))});
+ D.forEach((d,di)=>{const rx=chooseRx(d,di);steps.push(()=>{clean();A=null;judges.forEach(x=>x.rest());plates.forEach(p=>p.parent&&p.parent.remove(p));G.talk=-1;kitchenAI.comment(d.A,FC_JUDGES[0],0,scores[di][0],true);dishCard(d,()=>{try{servePlates(d)}catch(e){console.warn('serve',e)}const jw=judges[1].g.localToWorld(new V(0,1.5,1.05));G.camT.p.set(jw.x,jw.y+1.1,jw.z-1.6);G.camT.l.copy(jw);o.CAM.position.copy(G.camT.p);o.camL.copy(jw);setTimeout(()=>{if(!A){G.camT.p.set(0,4.4,17.6);G.camT.l.set(0,2,25)}},1300);bigText('🍽️ '+d.lbl+' IS SERVED',1300,'#ffb300');setTimeout(()=>{if(G.ph==='judge')nx()},2400)})});
+  FC_JUDGES.forEach((J,ji)=>steps.push(()=>{if(window.FCB&&/^(rage|guillotine|sandwich|throw|smash|fire|puke|choke|slam|spit|faint)$/.test(rx[ji]))rx[ji]=['think','wobble','slowclap'][ji%3];try{startRx(judges[ji],ji,d,rx[ji])}catch(e){console.warn('rx',e)}const q=fcQ((scores[di][ji].t+scores[di][ji].r+scores[di][ji].p)/100),extra=rx[ji]==='rage'?'<div style="margin-top:6px;color:#ff80ab;font-weight:800">'+pick(FC4_PEP)+'</div>':'';setTimeout(()=>{if(G.ph!=='judge')return;try{fc7React(q,d.who,o,ji)}catch(e){console.warn('react',e&&e.message)}let said=0;const sh=(vx)=>{if(said||G.ph!=='judge')return;said=1;let rs='';try{rs=fc4Roast(d.A,q,ji)}catch(e){rs='…'}showDlg(J.n+' · '+d.lbl,`<div style="color:#ffcc80;font-weight:900;font-size:13px;margin-bottom:6px">${FC3_RX[rx[ji]]}</div><div style="font:900 21px Nunito;line-height:1.3">“${rs}”</div>${extra}${vx||''}`,'Next',nx);kitchenAI.comment(d.A,J,ji,scores[di][ji])};const PUN_=ji!==2&&q<.45&&!(d.A&&d.A.empty)&&!/^(devour|ovation|tears|clap|kiss|nod|mom)$/.test(rx[ji])&&(window.__fcPun||Math.random()<.6);if((ji===2||PUN_)&&typeof fc8Viktor==='function'){try{const POS=/^(devour|ovation|tears|clap|kiss|nod|mom)$/,NEG=/^(rage|guillotine|sandwich|throw|smash|fire|puke|choke|slam|spit|faint)$/,k_=rx[ji];const qv=d.A&&d.A.empty?0:POS.test(k_)?Math.max(q,.8):NEG.test(k_)?Math.min(q,.3):Math.min(Math.max(q,.45),.67);fc8Viktor(qv,d.who,Object.assign({judges,ji,jn:J.n.replace(/^Chef /,'')},o),sh)}catch(e){console.warn('vk',e);sh('')}setTimeout(()=>sh(''),7200)}else sh('')},rx[ji]==='rage'?7400:2400)}))});
  const tot=D.map((d,i)=>Math.round(scores[i].reduce((a,s)=>a+s.t+s.r+s.p,0)/3)),yi=D.findIndex(d=>d.who==='you'),wi=tot[yi]>=tot[1-yi]?yi:1-yi;
  const sp=[o.me,o.rv].map(c=>{const L=new T.SpotLight(0xfff3c4,0,30,.35,.5,1);L.position.set(c.g.position.x,12,c.g.position.z-2);L.target=c.g;SC.add(L);return L});
  steps.push(()=>{clean();A=null;rep.style.display='none';judges.forEach(x=>x.rest());G.camT.p.set(0,4,15.5);G.camT.l.set(0,1.8,23);W2={t:0};showDlg('Chef Blaze Montana','The winner of tonight\'s Flavor Clash… is…','🥁 …',nx)});
@@ -14907,6 +15032,7 @@ function fc9Menu(go){const st=fc9Streak();const L=Math.min(2,st.lvl||0);
   ${typeof bakeOff==='function'?card('fm_b','🧁','The Cozy Bake','Same arena — baking edition! Cakes, cookies and pastries for Gaston, Poppy and Margot. No fire, just frosting.','#ec407a'):''}
   </div><div style="display:flex;justify-content:center;margin-top:14px">${fc9Btn('fm_x','Back','#333',0)}</div></div>`);
  o.style.zIndex=320;o.style.position='fixed';
+ kitchenAI.menu(o);
  o.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{FCQ.lvl=+e.dataset.d;o.querySelectorAll('[data-d]').forEach(x=>{const on=+x.dataset.d===FCQ.lvl;x.style.background=on?'#fff':'rgba(255,255,255,.12)';x.style.color=on?'#d84315':'#fff'})});
  o.querySelector('#fm_q').onclick=()=>{o.remove();FCT=null;window.FCP=null;go()};
  o.querySelector('#fm_t').onclick=()=>{o.remove();window.FCP=null;fc9NewTournament();fc9BracketScreen(go)};
@@ -15217,8 +15343,8 @@ document.addEventListener('click',e=>{try{if(window.FCB&&e.target&&e.target.clos
    tribal council votes, hidden idols, merge, jury and a final vote. Kid-friendly: nobody gets hurt, you just get voted off the island. */
 const CC_NAMES=['Jade','Marco','Tessa','Rio','Bodhi','Luna','Kenji','Sasha','Theo','Nia','Felix','Ivy','Omar','Pia','Dex','Wren'];
 const CC_TRIBES=[{n:'Tiki',c:0xff7043,css:'#ff7043'},{n:'Reef',c:0x26c6da,css:'#26c6da'}],CC_MERGE={n:'Hokulani',c:0xffca28,css:'#ffca28'};
-function castawayClash(){let run=true,R=null,pact=null;const ex0=document.getElementById('axO');if(ex0)ex0.remove();
- const bye=()=>{run=false;try{removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',resize)}catch(e){}try{R&&R.dispose()}catch(e){}};
+function castawayClash(){let islandAI=null,run=true,R=null,pact=null;const ex0=document.getElementById('axO');if(ex0)ex0.remove();
+ const bye=()=>{run=false;islandAI?.terminate();islandAI=null;try{removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',resize)}catch(e){}try{R&&R.dispose()}catch(e){}};
  const UI=axOverlay('Castaway Clash',bye);const T=THREE,V=T.Vector3,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0],cl=v=>Math.max(0,Math.min(1,v)),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  const snd=(f,t,d,ty,v)=>{try{tone(f,t||0,d||.15,ty||'triangle',v||.05)}catch(e){}};const esc=s=>String(s).replace(/[<>&"]/g,'');
  R=axRenderer(UI.cv);R.setClearColor(0x7ec8ff);R.shadowMap.enabled=true;const SC=new T.Scene;SC.fog=new T.Fog(0xa8dcff,60,160);const CAM=new T.PerspectiveCamera(55,1,.1,400);
@@ -15303,7 +15429,7 @@ function castawayClash(){let run=true,R=null,pact=null;const ex0=document.getEle
  const HOST={P:person(fc9Rig(ROS,'KaiHost'),0x5d4037,'Host Kai')};HOST.P.g.position.set(0,0,-25.4);const hostName='Kai Rivers';
  /* ===== input ===== */
  const KB={u:0,d:0,l:0,r:0,e:0,eT:0,a:0,b:0};const kmap={arrowup:'u',w:'u',arrowdown:'d',s:'d',arrowleft:'l',a:'l',arrowright:'r',d:'r'};let roam=false,chal=null;
- const kd=e=>{if(!run)return;const k=(e.key||'').toLowerCase();if(kmap[k]){KB[kmap[k]]=1;if(chal&&chal.key)chal.key(kmap[k]);e.preventDefault();e.stopImmediatePropagation()}if(k==='e'||k==='enter'||k===' '){if(!e.repeat){KB.eT=1;if(chal&&chal.key)chal.key('e')}KB.e=1;e.preventDefault();e.stopImmediatePropagation()}},
+ const kd=e=>{if(!run||e.target?.tagName==="INPUT")return;const k=(e.key||'').toLowerCase();if(kmap[k]){KB[kmap[k]]=1;if(chal&&chal.key)chal.key(kmap[k]);e.preventDefault();e.stopImmediatePropagation()}if(k==='e'||k==='enter'||k===' '){if(!e.repeat){KB.eT=1;if(chal&&chal.key)chal.key('e')}KB.e=1;e.preventDefault();e.stopImmediatePropagation()}},
   ku=e=>{const k=(e.key||'').toLowerCase();if(kmap[k])KB[kmap[k]]=0;if(k==='e'||k==='enter'||k===' ')KB.e=0};addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
  /* ===== HUD ===== */
  UI.ld.remove();const css=document.createElement('style');css.textContent='.ccP{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(580px,94vw);max-height:70vh;overflow:auto;background:linear-gradient(#fff8e1,#ffecb3);border:3px solid #8d6e63;border-radius:20px;padding:14px 16px;color:#4e342e;font-family:Nunito,system-ui;pointer-events:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}.ccT{font:900 22px "Arial Black",Nunito;color:#bf360c}.ccS{font:700 13px Nunito;color:#6d4c41}.ccB{border:0;border-radius:14px;padding:11px 14px;font:900 15px Nunito;cursor:pointer;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);background:#ef6c00}.ccB:active{transform:translateY(2px)}';UI.hud.appendChild(css);
@@ -15323,7 +15449,7 @@ function castawayClash(){let run=true,R=null,pact=null;const ex0=document.getEle
   mk('▲','left:70px;bottom:132px;width:58px;height:58px','u');mk('▼','left:70px;bottom:14px;width:58px;height:58px','d');mk('◀','left:10px;bottom:72px;width:58px;height:58px','l');mk('▶','left:130px;bottom:72px;width:58px;height:58px','r');mk('E','right:24px;bottom:84px;width:84px;height:84px;background:rgba(239,108,0,.8);color:#fff;font-size:28px','e');prm.style.bottom='200px';tick_.style.bottom='200px'}
  /* ===== loop ===== */
  const camT={p:new V(0,30,40),l:new V(0,0,0)},camL=new V(0,0,0),_cp=new V;const camP=()=>{const k=CAM.aspect<.8?1.55:1;return _cp.copy(camT.p).sub(camT.l).multiplyScalar(k).add(camT.l)};CAM.position.copy(camT.p);const fx=[];let last=performance.now(),PL={x:0,z:0,yaw:0};
- window.__cc={get PL(){return PL},get roam(){return roam},get S(){return S},get FORT(){return FORT},get tribe(){return ME.tribe},get BOTS(){return BOTS},get pact(){return pact}};const loop=()=>{if(!run||!document.getElementById('axO')){run=false;return}requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ window.__cc={get PL(){return PL},get roam(){return roam},get S(){return S},get FORT(){return FORT},get tribe(){return ME.tribe},get BOTS(){return BOTS},get pact(){return pact}};const loop=()=>{if(!run||!document.getElementById('axO')){run=false;islandAI?.terminate();islandAI=null;return}requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   try{if(!oPos.amp){oPos.amp=new Float32Array(oPos.count);for(let i=0;i<oPos.count;i++){const r=Math.hypot(oPos.getX(i),oPos.getZ(i));oPos.amp[i]=Math.max(0,Math.min(1,(r-37)/6))}}for(let i=0;i<oPos.count;i+=1){const x=oPos.getX(i),z=oPos.getZ(i);oPos.setY(i,(Math.sin(x*.15+t*1.2)*.18+Math.cos(z*.13+t)*.18)*oPos.amp[i])}oPos.needsUpdate=true;
    fires.forEach((F,k)=>F.fl.forEach((c,i)=>{c.scale.y=F.on?(.8+.35*Math.sin(t*(9+i)+k)+Math.random()*.15):.01;c.visible=!!F.on;F.lt.intensity=F.on?1+.2*Math.sin(t*7+k):0}));TORCHES.forEach((tc,i)=>{tc.f.visible=tc.on>0.02;tc.f.scale.set(tc.on,tc.on*(.85+.3*Math.sin(t*9+i)),tc.on);tc.l.intensity=.5*tc.on});
    PALMS.forEach((p,i)=>{p.rotation.z=Math.sin(t*.8+i)*.02});idolM.rotation.y+=dt;
@@ -15341,7 +15467,7 @@ function castawayClash(){let run=true,R=null,pact=null;const ex0=document.getEle
  /* ===== CAMP ===== */
  const DIG=[];{const spots=[[-22,-8],[22,-8],[-8,14],[9,15],[-26,12],[26,13],[0,-12],[-12,-16],[12,-16]];spots.forEach(([x,z])=>{const m=add(SC,new T.SphereGeometry(.5,10,6),M(0xe0c48a),x,-.15,z);m.scale.y=.35;DIG.push({x,z,m,dug:0})})}
  let idolAt=(Math.random()*DIG.length)|0;
- const campRound=async()=>{const mineCamp=merged?CAMPS[0]:CAMPS[ME.tribe];const cx=mineCamp.g.position.x,cz=mineCamp.g.position.z;
+ const campRound=async()=>{pact=null;const mineCamp=merged?CAMPS[0]:CAMPS[ME.tribe];const cx=mineCamp.g.position.x,cz=mineCamp.g.position.z;
   alive().forEach((p,i)=>{if(p.you)return;const c=merged?CAMPS[0]:CAMPS[p.tribe];place(p,c.g.position.x+rnd(-3,3),c.g.position.z+rnd(1,4));p.talked=0;p.gift=0});place(ME,cx,cz+4.5,Math.PI);PL={x:cx,z:cz+4.5,yaw:Math.PI};camT.p.set(cx,9,cz+15.5);camT.l.set(cx,1,cz+3.5);snap();if(alive_())await dramaIntro();if(!alive_())return;camT.p.set(cx,9,cz+15.5);camT.l.set(cx,1,cz+3.5);weatherOn();
   const spots=[{k:'coco',x:cx+(cx<0?-4:4),z:cz-3.5,lab:'Coconut palm'},{k:'wood',x:cx+(cx<0?3.5:-3.5),z:cz-2.5,lab:'Fallen log'},{k:'fish',x:cx*1.45,z:cz+11,lab:'Fishing rocks'}];
   const spotM=[];spots.forEach(s=>{const g=new T.Group;g.position.set(s.x,0,s.z);SC.add(g);if(s.k==='coco'){const pl=palm(0,0,1.1);SC.remove(pl);g.add(pl)}else if(s.k==='wood'){const lg=add(g,new T.CylinderGeometry(.35,.4,3,10),M(0x6d4c41),0,.35,0);lg.rotation.z=Math.PI/2;add(g,new T.BoxGeometry(.1,.5,.3),P_(0xb0bec5),.6,.9,0)}else{for(let i=0;i<4;i++)add(g,new T.DodecahedronGeometry(.6,0),M(0x8d8d8d),i*.7-1,.2,0);const rod=add(g,new T.CylinderGeometry(.03,.03,2.4,5),M(0x5d4037),0,1.2,.6);rod.rotation.x=.6}spotM.push(g)});
@@ -15362,9 +15488,100 @@ function castawayClash(){let run=true,R=null,pact=null;const ex0=document.getEle
    const html=(small?rows.filter(r=>r.k===nx):rows).map(r=>`<div style="display:flex;gap:6px;align-items:flex-start;margin-top:4px;${r.done?'opacity:.5':''}"><span style="width:18px;flex:none">${r.done?'✅':r.k===nx?'👉':'⬜'}</span><span><b style="${r.done?'text-decoration:line-through':''}">${r.ic} ${r.tt}</b>${!r.done&&r.k===nx?`<br><span style="font:700 11px Nunito;color:#bf360c">${r.hint}</span>`:''}</span></div>`).join('')+(small?`<div style="font:700 11px Nunito;color:#8d6e63;margin-top:3px">${dn}/6 done</div>`:'')+(dn>=6?'<div style="margin-top:4px;color:#2e7d32">🎉 All done! Head to the challenge.</div>':'');
    if(goals._h!==html){goals._h=html;goals.querySelector('.ccGl').innerHTML=html}};
   const near=()=>{let best=null,bd=1.9;alive().forEach(p=>{if(p.you||(!merged&&p.tribe!==ME.tribe))return;const d=Math.hypot(PL.x-p.P.g.position.x,PL.z-p.P.g.position.z);if(d<bd){bd=d;best={k:'talk',p}}});spots.forEach(s=>{const d=Math.hypot(PL.x-s.x,PL.z-s.z);if(d<bd+.4){bd=d;best=s}});DIG.forEach((d0,i)=>{if(d0.dug)return;const d=Math.hypot(PL.x-d0.x,PL.z-d0.z);if(d<bd){bd=d;best={k:'dig',d:d0,i}}});return best};
-  const talk=async b=>{talkOpen=true;roam=false;faceTo(b,PL.x,PL.z);const opts=[['Chat','#6d4c41'],['Give food','#2e7d32'],['Propose alliance','#ef6c00'],['Who are you voting for?','#5d4037'],['🤝 Plan a vote','#00796b'],['Walk away','#a1887f']];
+  function islandWorker(){
+   let model;
+   self.onmessage=async({data})=>{
+    try{
+     if(!model){
+      const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js');
+      env.allowLocalModels=false;
+      env.backends.onnx.wasm.numThreads=1;
+      model=await pipeline('text-generation','HuggingFaceTB/SmolLM2-360M-Instruct',{device:'wasm',dtype:'q4',
+       progress_callback:p=>{if(p.status==='progress'&&p.file.endsWith('.onnx'))postMessage({mb:Math.round(p.loaded/1e6)})}});
+     }
+     if(!data)return postMessage({ready:true});
+     const [out]=await model(data,{max_new_tokens:52,do_sample:true,temperature:.8,top_p:.9,repetition_penalty:1.12});
+     const reply=out.generated_text.at(-1).content.trim();
+     if(!reply)throw Error('Empty output');
+     postMessage({reply});
+    }catch(err){postMessage({error:String(err)})}
+   };
+  }
+  function chat(b){
+   return new Promise(resolve=>{
+    const box=P('<div class="ccT">'+esc(b.n)+' · Camp chat</div><div class="ccS">On device · AI can get details wrong. Use Plan a vote for binding deals.</div>'+
+     '<div role="log" style="max-height:28dvh;overflow:auto;overflow-wrap:anywhere"></div>'+
+     '<div role="status" class="ccS" style="padding:10px 0"></div>'+
+     '<form style="display:flex;flex-wrap:wrap;gap:6px"><input aria-label="Message" placeholder="Say anything…" maxlength="220" autocomplete="off" style="min-width:0;flex:1 0 45%;font:16px system-ui;padding:8px;border:1px solid #95b8aa;border-radius:9px" hidden><button class="ccB" style="background:#086861">Enable local AI</button><button class="ccB" type="button" style="background:#394d51">Leave</button></form>');
+    const [log,status,form]=box.querySelectorAll('[role=log],[role=status],form');
+    const [input,send,leave]=form.elements;
+    const history=b.memory||(b.memory=[]);
+    const draw=()=>{
+     log.replaceChildren();
+     for(const m of history){
+      const row=document.createElement('div');
+      row.style.cssText='padding:8px;margin:5px 0;border-radius:9px;background:'+(m.role==='user'?'#e1f2ec':'#f3e9d1');
+      row.textContent=(m.role==='user'?'You':b.n)+' · '+m.content;log.appendChild(row);
+     }
+     log.scrollTop=log.scrollHeight;
+    };
+    draw();
+    let pending='',timer,closed=false;
+    const stop=()=>{islandAI?.terminate();islandAI=null;clearTimeout(timer)};
+    const exit=()=>{
+     if(closed)return;closed=true;clearInterval(check);
+     if(send.disabled)stop();
+     else if(islandAI)islandAI.onmessage=islandAI.onerror=null;
+     if(panel===box)closeP();resolve();
+    };
+    const check=setInterval(()=>{if(!alive_()||!box.isConnected)exit()},500);
+    leave.onclick=exit;
+    input.onkeydown=e=>{if(e.key==='Escape')exit()};
+    function ready(){
+     clearTimeout(timer);send.disabled=input.hidden=input.disabled=false;
+     send.textContent='Send';status.textContent='Running locally · '+b.trust+' trust';
+    }
+    function fail(){
+     stop();send.disabled=false;input.hidden=true;send.textContent='Retry';
+     status.textContent='Local AI unavailable. Check your connection or free up memory. No paid fallback.';
+    }
+    if(islandAI)ready();
+    else status.textContent='Optional download from Hugging Face and jsDelivr · about 420 MB. Use Wi-Fi. Your browser may cache it. No AI fees.';
+    form.onsubmit=e=>{
+     e.preventDefault();if(send.disabled||closed)return;
+     pending=input.hidden?'':input.value.trim();
+     if(!input.hidden&&!pending)return;
+     send.disabled=input.disabled=true;
+     status.textContent=pending?b.n+' is thinking…':'Loading on device…';
+     timer=setTimeout(fail,pending?90000:300000);
+     try{
+      if(!islandAI){
+       const url=URL.createObjectURL(new Blob(['('+islandWorker.toString()+')()'],{type:'text/javascript'}));
+       try{islandAI=new Worker(url,{type:'module'})}finally{URL.revokeObjectURL(url)}
+      }
+      islandAI.onerror=fail;
+      islandAI.onmessage=({data})=>{
+       if(closed)return;
+       if(data.error){fail();return}
+       if(data.mb!=null){status.textContent='Loading model · '+data.mb+' / 388 MB';return}
+       if(data.reply){
+        history.push({role:'user',content:pending},{role:'assistant',content:data.reply});
+        if(history.length>8)history.splice(0,2);
+        GL.talk=1;if(!b.talked){b.talked=1;b.trust++;sideUpd()}
+        input.value='';draw();
+       }
+       ready();
+      };
+      const style=PER[b.per]?.t|| (b.soc>.7?'outgoing and playful':b.str>.65?'competitive and blunt':'quiet and dryly funny');
+      const context='You are '+b.n+', a '+style+' contestant in an island survival game. Day '+day+'. You are talking to a fellow contestant. You '+(b.ally?'are allies':b.trust>=6?'like them':'are wary of them')+'. Others here: '+members(ME.tribe).filter(x=>x!==b&&!x.you).map(x=>x.n).join(', ')+'. '+(pact?.b===b?'You agreed to vote against '+pact.target.n+'. ':'')+'Reply directly in one short casual sentence. Stay in character. No speaker labels.';
+      islandAI.postMessage(pending?[{role:'system',content:context},...history,{role:'user',content:pending}]:null);
+     }catch(err){fail()}
+    };
+   });
+  }
+  const talk=async b=>{talkOpen=true;roam=false;faceTo(b,PL.x,PL.z);const opts=[['Chat','#6d4c41'],['Give food','#2e7d32'],['Propose alliance','#ef6c00'],['Who are you voting for?','#5d4037'],['🤝 Plan a vote','#00796b'],['Local AI chat','#086861'],['Walk away','#a1887f']];
    const i=await ask(`<div class="ccT">${esc(b.n)} · ${b.trust} trust <span style="font-size:13px;opacity:.85">${PER[b.per]?PER[b.per].e+' '+PER[b.per].t:''}</span></div><div class="ccS">${b.ally?'Your ally.':b.trust>=7?'Seems to really like you.':b.trust>=5?'Friendly enough.':'Keeps their distance…'}</div>`,opts,30000);
-   if(i<4)GL.talk=1;if(i===0){if(b.talked){say(b.n+': "We already talked today!"')}else{b.talked=1;const g=b.riv===ME?(Math.random()<.3?1:0):Math.random()<.5+b.soc*.4+(b.per==='sweet'?.2:0)?(Math.random()<.4?2:1):0;b.trust+=g;const CL={schemer:[': "Of course I trust you. Totally."',': "We should talk more… privately."'],sweet:[': "Aww, you\'re the best!"',': "I\'m so glad you\'re here."'],brain:[': "Interesting. Let\'s keep our options open."',': "You think like me. I like that."'],wild:[': "I tried to arm-wrestle a crab today. I lost."',': "Let\'s do something CRAZY at tribal."'],joker:[': "Why did the coconut go to tribal? It was nuts!"',': "I put sand in everyone\'s shoes. Bonding!"'],loyal:[': "Loyalty is everything to me."',': "You have my back, I have yours."']}[b.per]||[': "Ha! You\'re funny."'];say(g?b.n+pick(CL):b.n+(b.riv===ME?': "…sure. Whatever."':': "…cool story."'));snd(g?660:300)}}
+   if(i===5)await chat(b);if(i<4)GL.talk=1;if(i===0){if(b.talked){say(b.n+': "We already talked today!"')}else{b.talked=1;const g=b.riv===ME?(Math.random()<.3?1:0):Math.random()<.5+b.soc*.4+(b.per==='sweet'?.2:0)?(Math.random()<.4?2:1):0;b.trust+=g;const CL={schemer:[': "Of course I trust you. Totally."',': "We should talk more… privately."'],sweet:[': "Aww, you\'re the best!"',': "I\'m so glad you\'re here."'],brain:[': "Interesting. Let\'s keep our options open."',': "You think like me. I like that."'],wild:[': "I tried to arm-wrestle a crab today. I lost."',': "Let\'s do something CRAZY at tribal."'],joker:[': "Why did the coconut go to tribal? It was nuts!"',': "I put sand in everyone\'s shoes. Bonding!"'],loyal:[': "Loyalty is everything to me."',': "You have my back, I have yours."']}[b.per]||[': "Ha! You\'re funny."'];say(g?b.n+pick(CL):b.n+(b.riv===ME?': "…sure. Whatever."':': "…cool story."'));snd(g?660:300)}}
    if(i===1){const f=merged?S.food[0]:S.food[ME.tribe];if(f<=0)say('No food left to share — go get some!');else if(b.gift)say(b.n+': "You already gave me some, thanks!"');else{b.gift=1;if(merged)S.food[0]--;else S.food[ME.tribe]--;b.trust+=2;say(b.n+': "Wow, thank you!" (+2 trust)');snd(880)}}
    if(i===2){if(b.ally)say(b.n+': "We\'re already allies, silly."');else if(b.trust>=7||(b.trust>=6&&Math.random()<.5)){b.ally=1;b.trust+=1;GL.ally=1;big('ALLIANCE FORMED!',1400,'#ffca28');story('You and '+b.n+' formed an alliance');say(b.n+' shakes your hand. You\'re in this together!');snd(523);snd(784,.15)}else{b.trust-=1;say(b.n+': "Hmm… I don\'t know you well enough yet."')}}
    if(i===3){if(b.trust>=6||b.ally){let tg=botTarget(b,members(ME.tribe).filter(p=>p!==b));if(b.per==='schemer'&&Math.random()<.5){const o=members(ME.tribe).filter(p=>p!==b&&p!==tg&&!p.you);if(o.length)tg=pick(o)}say(b.n+(tg?': "Honestly? I\'m thinking '+tg.n+'."':': "No idea yet."'))}else say(b.n+': "Wouldn\'t you like to know…"')}
