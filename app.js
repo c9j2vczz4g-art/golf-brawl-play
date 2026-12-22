@@ -16500,7 +16500,7 @@ function gbHome(){GBH.view='home';let me='You',cv=null;try{golfDom();const r=doc
  let L={on:false,peers:[]};try{L=gbLob()}catch(e){}
  const feat=GAMES.filter(g=>g[0]!=='tr');let fi=(GBH.fi!=null?GBH.fi:Math.floor(Math.random()*feat.length))%feat.length;
  PG('play',`<div id="gbHome"><div class="gbHBg"><i></i><i></i><i></i></div>
-  <div class="gbHTop"><div class="gbHLogo"><span>GAME</span><span>NIGHT</span></div>
+  <div class="gbHTop"><div class="gbHLogo"><span>GAME</span><span>CLASH</span></div>
    <div class="gbHRight"><button id="gbHChar" class="gbHMe"><span id="gbHAv"></span><span><b>${esc(me)}</b><small>Change character</small></span></button>
    <button id="gbHLob" class="gbHParty"><span class="gbHDot ${L.on?'on':''}"></span><span><b>${L.on?'Party · '+(L.peers.length+1)+' in':'Party'}</b><small>${L.on?'Code '+esc(L.code||''):'Play with friends'}</small></span></button></div></div>
   <div id="gbHHero"></div>
