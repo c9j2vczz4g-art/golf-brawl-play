@@ -16408,4 +16408,45 @@ window.fcWhy=function(o){try{const {D,scores,yi,ri,tot}=o;if(!D||!D[yi]||!D[ri])
  <div style="margin-top:8px;font:900 13px Nunito;color:#ff8a80">Rival's dish</div>${li(D[ri].A.likes||[],'👍')}${li(D[ri].A.dislikes||[],'👎')}${(D[ri].A.crimes||[]).filter(c=>FCK_CR[c.k]).slice(0,3).map(c=>`<div>🚨 ${FCK_CR[c.k]}</div>`).join('')}`;
  ab.onclick=()=>{pan.style.display=pan.style.display==='none'?'block':'none'};setTimeout(()=>{if(!document.body.contains(host))return;host.appendChild(pan);host.appendChild(ab)},60)}catch(e){console.warn('why',e)}};
 
+/* ---------- v203: home screen game picker — Golf is one game card among the others ---------- */
+(()=>{const GBH={view:'home',bypass:0};window.GBH=GBH;
+const GAMES=[['golf','⛳','Golf Brawl','Speed golf, chaos holes & 3D courses','#22a35a','#0c4d2a',null],
+ ['fc','🔥','Flavor Clash','Cooking battle with savage judges','#f4511e','#7a1f00','axFC'],
+ ['br','🎯','Splat Royale','Drop in, loot, last team standing','#8e24aa','#2e0b45','axBR'],
+ ['ss','🚀','Star Sneak','Find the Saboteur on the station','#3949ab','#10173f','axSS'],
+ ['rb','🎣','Reel Brawl','Fish, raid boats, design fish','#0288d1','#012f4d','axRB'],
+ ['cc','🏝️','Castaway Clash','Win challenges, dodge the vote','#43a047','#123d16','axCC'],
+ ['rg','⚽','Rocket Golf','Car-soccer with a mega ball','#fb8c00','#6b3300','axRG'],
+ ['kg','🏎️','Grand Prix','Build your car, then race','#e53935','#560c0c','axKG'],
+ ['tr','🏆','Trophies','Your trophy room','#fbc02d','#6b4f00','gbTrB']];
+const orig=golfHub;
+function golfDom(){GBH.bypass=1;try{orig()}finally{GBH.bypass=0}}
+function gbHome(){GBH.view='home';let me='',cv=null;try{golfDom();const r=document.querySelector('#gbRow');if(r){cv=r.querySelector('canvas');const nm=r.querySelector('b');me=`<div style="line-height:1.15"><b style="font:900 15px Nunito;color:#fff">${nm?nm.textContent.replace(/[<>&]/g,''):'You'}</b><br><span style="font:700 11px Nunito;color:#aab3cf">Your character</span></div>`}}catch(e){console.warn('home',e)}
+ PG('play',`<div id="gbHome" style="background:linear-gradient(160deg,#151a2e,#0b0e1a);border-radius:22px;padding:clamp(12px,2.4vw,22px);color:#fff;box-shadow:0 10px 30px #0004">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(10px,2vw,16px)">
+   <div style="flex:1;min-width:180px"><div style="font:900 clamp(22px,4vw,34px)/1.05 'Baloo 2',Nunito,system-ui;letter-spacing:.5px">GAME NIGHT</div><div style="font:700 13px Nunito;color:#aab3cf">Pick a game. Tap <b style="color:#fff">Lobby</b> to play with friends.</div></div>
+   <div id="gbHMe" style="display:flex;align-items:center;gap:8px;background:#ffffff12;border-radius:14px;padding:6px 10px">${me}</div>
+   <button id="gbHChar" class="gbHB">Change character</button><button id="gbHLob" class="gbHB" style="background:#ffd740;color:#222">Lobby / join code</button></div>
+  <div id="gbHGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(140px,22vw,210px),1fr));gap:clamp(8px,1.5vw,14px)">${GAMES.map(([k,e,n,s,c1,c2])=>`<button class="gbHCard" data-g="${k}" style="background:linear-gradient(150deg,${c1},${c2})"><span class="gbHE">${e}</span><b>${n}</b><span class="gbHS">${s}</span></button>`).join('')}</div></div>
+  <style>#gbHome .gbHB{border:0;border-radius:12px;padding:10px 14px;font:900 14px Nunito;background:#2b3354;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0006}
+  #gbHome .gbHCard{position:relative;border:0;border-radius:18px;min-height:clamp(104px,17vw,150px);padding:12px 12px 10px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;cursor:pointer;overflow:hidden;box-shadow:0 5px 0 #0007,inset 0 1px 0 #fff3;transition:transform .12s}
+  #gbHome .gbHCard:active{transform:translateY(3px) scale(.98)}#gbHome .gbHCard:hover{transform:translateY(-2px)}
+  #gbHome .gbHE{position:absolute;right:8px;top:4px;font-size:clamp(34px,6vw,54px);filter:drop-shadow(0 3px 4px #0005)}
+  #gbHome .gbHCard b{font:900 clamp(15px,2.2vw,19px) Nunito;text-shadow:0 2px 3px #0005}#gbHome .gbHS{font:700 clamp(11px,1.4vw,12.5px)/1.25 Nunito;color:#ffffffcc}
+  #gbHMe .small,#gbHMe .mute{color:#aab3cf!important}#gbHMe b,#gbHMe h3,#gbHMe div{color:#fff}#gbHMe img,#gbHMe canvas,#gbHMe svg{max-height:44px;width:auto}
+  @media (max-height:500px){#gbHome .gbHCard{min-height:92px}}</style>`);
+ const H=document.getElementById('gbHome');if(!H)return;try{if(cv){cv.style.width='44px';cv.style.height='44px';H.querySelector('#gbHMe').prepend(cv)}}catch(e){}
+ H.querySelectorAll('.gbHCard').forEach(b=>b.onclick=()=>launch(b.dataset.g));
+ H.querySelector('#gbHChar').onclick=()=>viaGolf('gbG');H.querySelector('#gbHLob').onclick=()=>viaGolf('gbL')}
+function viaGolf(id){golfDom();const b=document.getElementById(id);if(!b){gbHome();return}b.click();setTimeout(()=>{if(GBH.view==='home'&&document.getElementById('gbRow')&&!document.getElementById('axO')&&!document.querySelector('.modal.on'))gbHome()},0)}
+function launch(k){const g=GAMES.find(x=>x[0]===k);if(!g)return;if(k==='golf'){GBH.view='golf';golfHub();return}
+ const go=()=>{if(k==='br'){try{const L=gbLob();if(L.on&&L.peers.length){golfDom();gbSrHost(L.peers.length);return}}catch(e){}}const was=window.__gbNoIntro;window.__gbNoIntro=1;try{viaGolf(g[6])}finally{window.__gbNoIntro=was}};
+ if(k!=='tr'&&!window.__gbNoIntro&&typeof gbIntro==='function'){try{gbIntro(k,go);return}catch(e){console.warn('intro',e)}}go()}
+golfHub=function(){if(!GBH.bypass&&GBH.view==='home')return gbHome();const r=orig.apply(this,arguments);if(!GBH.bypass){try{
+ ['gbArc','gbMore'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
+ const bk=document.getElementById('ghBack');if(bk){bk.textContent='🏠 All games';bk.onclick=()=>gbHome()}
+ const hd=document.querySelector('#xBody .chead');if(hd&&!document.getElementById('gbHTop')){const t=document.createElement('button');t.id='gbHTop';t.textContent='🏠 All games';t.style.cssText='margin-left:auto;align-self:center;border:0;border-radius:12px;padding:10px 14px;font:900 14px Nunito;background:#151a2e;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0005';t.onclick=()=>gbHome();hd.appendChild(t)}}catch(e){console.warn('golf deco',e)}}return r};
+setInterval(()=>{try{if(GBH.view==='home'&&document.getElementById('gbRow')&&!document.getElementById('axO')&&!document.querySelector('.modal.on')&&!document.querySelector('body > div[style*="fixed"]'))gbHome()}catch(e){}},700);
+window.gbHome=gbHome})();
+
 }
