@@ -18931,12 +18931,72 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    ['{ME} has been working hard.','Yeah, {ME} is alright. I like {ME}.','Good. We might need them.'],
    ['Where is {ME} always going?','Probably looking for an idol.','Hmm. Watch them.']]
  };
+ const ANTICS=[
+  ['chase',['CATCH THE PIG! CATCH THE PIG!','Get it! Get it!','Circle around! Circle around!','Roast the pig! Feast tonight!']],
+  ['chase',['There it is! Pig at twelve o clock!','Nobody move... NOW!','It went that way!','It is faster than it looks!']],
+  ['chase',['Operation Bacon is a GO.','Flank left!','I am the flank!','We are ALL the flank!']],
+  ['dance',['Fire dance! Everybody up!','Left foot, right foot, sandy foot!','I have no rhythm and I do not care!']],
+  ['dance',['Rain dance! We need water!','Do it harder!','The clouds are watching!','...it is still sunny.']],
+  ['dance',['Victory dance!','We did not win anything.','Practice victory dance!']],
+  ['conga',['CONGA LINE!','Da da da da da da da HEY!','Around the shelter!','Someone stepped on my toe!']],
+  ['conga',['Follow the leader!','Where are we going?','Nobody knows! That is the fun part!']],
+  ['spin',['Spin until you see three suns!','I see FOUR suns!','I think I am going to sit down.']],
+  ['jump',['Jumping jacks for morale!','My morale hurts.','Twenty more!','NO.']],
+  ['jump',['Who can jump the highest?','Me! Watch!','You jumped like two centimeters.','It was emotionally high.']],
+  ['still',['Tribe meeting. Item one: who keeps stealing the good log?','Not me.','Not me.','...the log stays in the middle from now on.']],
+  ['still',['Let us all name a crab.','Sir Pinchington.','Clawdia.','Gerald.','Why Gerald?','He looks like a Gerald.']],
+  ['still',['Story time! Once upon a time there was rice.','And?','That is it. Just rice.','Best story ever.']],
+  ['still',['If you were a fruit, what fruit would you be?','A coconut. Hard outside, soft inside.','A banana. I am a little bendy.']],
+  ['dance',['Sand angels! Everybody down!','There is sand in my ears now.','Worth it.']],
+  ['jump',['Coconut bowling! Ten palm cones, one coconut!','STRIKE!','That was a gutter ball into the ocean.']],
+  ['still',['Staring contest. Go.','...','...','You blinked!','A fly hit my eye!']],
+  ['spin',['Human tornado!','Wooooo!','I am dizzy and I love it!']],
+  ['dance',['Tribe chant! Who are we?!','THE BEST!','What do we want?!','RICE!','When do we want it?!','ALWAYS!']],
+  ['conga',['Parade for the fort!','Our fort is the best fort!','It is three sticks.','Three AMAZING sticks.']],
+  ['still',['I bet I can balance this coconut on my head.','Do it.','...ow.','Again!']],
+  ['jump',['Crab race! Everyone sideways!','This is harder than it looks!','The crab is winning!']],
+  ['still',['Let us make a tribe song.','Oh island, oh island, you have no snacks...','Beautiful. Ten out of ten.']],
+  ['dance',['Air guitar solo!','*shreds*','*shreds harder*','The seagulls are cheering!']],
+  ['still',['Who wants to hear my seagull impression?','No.','SKRAAAW!','...that was actually good.']],
+  ['spin',['Cartwheel contest!','I did a halfwheel.','A halfwheel counts!']],
+  ['conga',['Treasure hunt! Follow me!','Is there treasure?','There is a shiny rock.','TREASURE!']],
+  ['still',['Fake tribal council! I vote... the mosquito!','The mosquito has been voted out!','It is still here.','It has no respect for the game.']],
+  ['jump',['Limbo with a bamboo pole!','How low can you go?','My back says not low.']],
+  ['dance',['Slow motion dance!','Sloooow mooootion!','Why is this so funny?']],
+  ['still',['Cloud shapes! That one is a pizza.','That one is my grandma.','That one is a pizza eating my grandma.']],
+  ['spin',['Pretend we are a washing machine!','Spin cycle!','Rinse cycle!','I am so clean now.']],
+  ['still',['Group hug!','Group hug!','Who smells like fish?','All of us. It is fine.']],
+  ['jump',['Tug of war with a vine!','Pull!','The vine broke!','Everyone is in the sand now.']],
+  ['dance',['Robot dance!','Beep. Boop. Rice.','Beep boop, I need a nap.']],
+  ['conga',['Follow the crab!','It is going in circles.','So are we!']],
+  ['still',['Let us rate everyone s beds.','Mine is a pile of leaves.','Mine is a pile of slightly better leaves.']],
+  ['chase',['A pig stole my sock!','GET THE SOCK PIG!','Sock pig is fast!']],
+  ['chase',['Pig! Pig! Pig!','Dive on it!','I dove on sand!','Again!']],
+  ['spin',['Ballerina time!','Twirl!','I have twirled into a bush.']],
+  ['jump',['Hopscotch in the sand!','One, two, three... crab!','The crab is playing too!']],
+  ['still',['Should we talk strategy?','Nah. Let us talk about pizza.','Pepperoni.','Pineapple.','We are not allies anymore.','...kidding!']],
+  ['dance',['Shuffle!','Shuffle shuffle!','My feet are full of sand!']],
+  ['conga',['Victory lap around camp!','For what?','For surviving another day!']],
+  ['still',['I will juggle three coconuts!','*drops all three*','One out of three is not bad.','That was zero out of three.']],
+  ['jump',['Leap frog!','Ribbit!','You landed on my head!']],
+  ['spin',['Helicopter arms!','Brrrrrrr!','I am taking off!','You are not.']],
+  ['dance',['Moonwalk on the sand!','It does not work on sand.','It sort of works!']],
+  ['still',['Pinky promise: final three!','Pinky promise!','Pinky promise!','Nobody tell the others.']]
+ ];
  const campLife=dt=>{window.__ccLifeGo=()=>{lifeT=0};if(window.__ccLifeFast)dt*=8;window.__ccLife=(lifeScene?lifeScene.k+":"+lifeScene.a.n+">"+lifeScene.b.n+":"+lifeScene.i:"none:"+lifeT.toFixed(1));if(NET||!roam||talkOpen||window.__ccRealOn)return;
+  if(lifeScene&&lifeScene.grp){const s=lifeScene,T0=s.T=(s.T||0)+dt;try{const pig=s.pig;s.grp.forEach((b,i)=>{const g=b.P.g;
+     if(s.mv==='dance'){g.rotation.y+=dt*4*(i%2?1:-1);g.position.y=Math.abs(Math.sin(T0*6+i))*.35}
+     else if(s.mv==='jump'){g.position.y=Math.abs(Math.sin(T0*5+i*.7))*.6}
+     else if(s.mv==='spin'){g.rotation.y+=dt*9}
+     else if(s.mv==='conga'){const a=T0*.6-i*.35;b.tx=s.cx+Math.cos(a)*3.2;b.tz=s.cz+Math.sin(a)*3.2;b.wt=30;g.position.y=Math.abs(Math.sin(T0*7+i))*.12}
+     else if(s.mv==='chase'&&pig&&!pig.caught){const P=pig.g.position;b.tx=P.x+Math.cos(i*2)*1.2;b.tz=P.z+Math.sin(i*2)*1.2;b.wt=30;g.position.y=Math.abs(Math.sin(T0*9+i))*.15}})
+    if(s.mv==='chase'&&pig&&!pig.caught){pig.flee=1;const P=pig.g.position;const c=s.grp[0].P.g.position;const a=Math.atan2(P.z-c.z,P.x-c.x)+Math.sin(T0*1.7);pig.tx=P.x+Math.cos(a)*5;pig.tz=P.z+Math.sin(a)*5}}catch(e){}}
   if(lifeScene){const s=lifeScene;s.t-=dt;if(s.t>0)return;
-   if(s.i>=s.lines.length){s.a.wt=0;s.b.wt=0;lifeScene=null;lifeT=22+Math.random()*20;return}
-   const sp=s.i%2?s.b:s.a,line=s.lines[s.i].split('{X}').join(s.X?s.X.n:'').split('{ME}').join(ME.n);
+   if(s.i>=s.lines.length){s.a.wt=0;s.b.wt=0;if(s.grp){s.grp.forEach(b=>{b.wt=0;b.P.g.position.y=0});if(s.mv==='chase'&&s.pig&&!s.pig.caught){if(Math.random()<.45){const pg=s.pig;pg.caught=1;pg.g.visible=false;S.food[merged?0:ME.tribe]+=3;try{sideUpd()}catch(e){}bubble(s.grp[0],'WE GOT IT! Pig roast tonight!',3000);say(s.grp.map(b=>b.n).join(', ')+' caught a wild pig! (+3 tribe food)');setTimeout(()=>{pg.caught=0;pg.g.visible=true},90000)}else{bubble(s.grp[s.grp.length-1],'*faceplants in the sand*',2600);say('The pig got away. '+s.grp[s.grp.length-1].n+' has sand in places sand should never be.')}}}lifeScene=null;lifeT=22+Math.random()*20;return}
+   const sp=s.grp?s.grp[s.i%s.grp.length]:s.i%2?s.b:s.a,line=s.lines[s.i].split('{X}').join(s.X?s.X.n:'').split('{ME}').join(ME.n);
    try{bubble(sp,line,2600)}catch(e){}
    const d=Math.hypot(sp.P.g.position.x-PL.x,sp.P.g.position.z-PL.z);
+   if(s.i===0&&d<16&&s.grp)say(s.grp.map(b=>b.n).join(', ')+(s.mv==='chase'?' are chasing a wild pig!':' are goofing around. Watch!'));
    if(s.i===0&&d<11){if(s.k==='plot'||s.k==='you')say('You overhear '+s.a.n+' and '+s.b.n+' whispering...');else if(s.k==='argue')say(s.a.n+' and '+s.b.n+' are arguing!');}
    if(s.i===s.lines.length-1){if(s.k==='argue'){s.a.rel[s.b.n]=Math.max(0,(s.a.rel[s.b.n]??5)-1);s.b.rel[s.a.n]=Math.max(0,(s.b.rel[s.a.n]??5)-1);try{puffs(new V(s.a.P.g.position.x,.4,s.a.P.g.position.z),[0xe0c080],10)}catch(e){}}
     else if(s.k==='bond'||s.k==='joke'){s.a.rel[s.b.n]=Math.min(10,(s.a.rel[s.b.n]??5)+1);s.b.rel[s.a.n]=Math.min(10,(s.b.rel[s.a.n]??5)+1)}
@@ -18945,6 +19005,12 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   lifeT-=dt;if(lifeT>0)return;lifeT=6;
   const near=alive().filter(b=>!b.you&&!b.out&&!b.exiled&&b.P.g.visible&&(merged||b.tribe===ME.tribe)&&Math.hypot(b.P.g.position.x-PL.x,b.P.g.position.z-PL.z)<26);
   if(near.length<2)return;const a=near[Math.floor(Math.random()*near.length)];const b=near.filter(x=>x!==a).sort((x,y)=>Math.hypot(x.P.g.position.x-a.P.g.position.x,x.P.g.position.z-a.P.g.position.z)-Math.hypot(y.P.g.position.x-a.P.g.position.x,y.P.g.position.z-a.P.g.position.z))[0];
+  if(window.__ccAntic||Math.random()<.4){const grp=[a,...near.filter(x=>x!==a&&friends(a,x)>=5)].slice(0,4);if(grp.length>=2){const pigs=(window.__ccAN||[]).filter(o=>o.k==='pig'&&!o.caught&&o.g.visible);let pool=ANTICS.filter(x=>x[0]!=='chase'||pigs.length);if(window.__ccAntic==='chase'&&pigs.length)pool=pool.filter(x=>x[0]==='chase');const A=pool[Math.floor(Math.random()*pool.length)];
+    const cx=grp.reduce((s,b)=>s+b.P.g.position.x,0)/grp.length,cz=grp.reduce((s,b)=>s+b.P.g.position.z,0)/grp.length;
+    let pig=null;if(A[0]==='chase')pig=pigs.sort((p,q)=>Math.hypot(p.g.position.x-cx,p.g.position.z-cz)-Math.hypot(q.g.position.x-cx,q.g.position.z-cz))[0];
+    if(A[0]!=='chase'&&A[0]!=='conga')grp.forEach((b,i)=>{b.tx=cx+Math.cos(i/grp.length*6.28)*1.6;b.tz=cz+Math.sin(i/grp.length*6.28)*1.6;b.wt=30});
+    grp.forEach(x=>grp.forEach(y=>{if(x!==y)x.rel[y.n]=Math.min(10,(x.rel[y.n]??5)+.5)}));
+    lifeScene={a,b:grp[1],grp,mv:A[0],pig,cx,cz,k:'antic',lines:A[1],i:0,t:1.4};return}}
   const r=friends(a,b),meF=friends(a,ME);let k;
   if(r<=3)k='argue';else if((a.per==='schemer'||a.per==='brain')&&r>=6&&near.length>=3)k='plot';else if(a.per==='joker'||b.per==='joker')k=Math.random()<.6?'joke':'bond';else if(Math.random()<.3)k='you';else k=Math.random()<.5?'bond':(Math.random()<.5?'joke':'argue');
   let X=null;if(k==='plot'){const pool=near.concat([ME]).filter(x=>x!==a&&x!==b);X=pool.sort((x,y)=>friends(a,x)-friends(a,y))[0];if(!X)k='bond'}
@@ -18978,7 +19044,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     const add=(geo,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{const g=geo.clone();g.scale(sx,sy,sz);g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);const n=g.attributes.position.count;g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));meat.add(m);meshes.push(m)};
     const S1=new T.SphereGeometry(1,18,12),C1=new T.CylinderGeometry(1,1,1,8);
     const items=kinds.length?kinds:['fish'];const step=items.length+(kinds.length?fishN:0);let xs=-(step-1)*.42;
-    for(const k0 of items){const k=/pig|hog|boar/.test(k0)?'pig':/chick|hen|bird/.test(k0)?'chicken':/crab/.test(k0)?'crab':'fish';if(k==='pig'){add(S1,xs,0,0,.42,.3,.32);add(S1,xs+.42,.04,0,.14,.13,.13);for(const[a,b]of[[-.2,.18],[.2,.18],[-.2,-.18],[.2,-.18]])add(C1,xs+a,-.22,b,.05,.14,.05)}
+    for(const k0 of items){const k=/pig|hog|boar|coati/.test(k0)?'pig':/chick|hen|bird/.test(k0)?'chicken':/crab/.test(k0)?'crab':/iguana|goanna/.test(k0)?'lizard':'fish';if(k==='lizard'){add(S1,xs,0,0,.3,.11,.13);add(S1,xs+.3,.02,0,.1,.07,.08);add(C1,xs-.42,0,0,.035,.4,.035,0,0,Math.PI/2);for(const[a,b]of[[-.15,.12],[.15,.12],[-.15,-.12],[.15,-.12]])add(C1,xs+a,-.1,b,.025,.1,.025)}else if(k==='pig'){add(S1,xs,0,0,.42,.3,.32);add(S1,xs+.42,.04,0,.14,.13,.13);for(const[a,b]of[[-.2,.18],[.2,.18],[-.2,-.18],[.2,-.18]])add(C1,xs+a,-.22,b,.05,.14,.05)}
      else if(k==='chicken'){add(S1,xs,0,0,.28,.22,.24);for(const s of[-1,1])add(S1,xs-.18,-.06,s*.16,.13,.08,.08)}
      else if(k==='crab'){add(S1,xs,0,0,.3,.12,.24);for(let i=0;i<4;i++)for(const s of[-1,1])add(C1,xs-.15+i*.1,-.02,s*.3,.025,.2,.025,Math.PI/2*s*.8)}
      else{add(S1,xs,0,0,.34,.1,.12);add(S1,xs-.38,0,0,.08,.12,.02)}
@@ -19202,7 +19268,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    const html=(small?rows.filter(r=>r.k===nx):rows).map(r=>`<div style="display:flex;gap:6px;align-items:flex-start;margin-top:4px;${r.done?'opacity:.5':''}"><span style="width:18px;flex:none">${r.done?'✅':r.k===nx?'👉':'⬜'}</span><span><b style="${r.done?'text-decoration:line-through':''}">${r.ic} ${r.tt}</b>${!r.done&&r.k===nx?`<br><span style="font:700 11px Nunito;color:#bf360c">${r.hint}</span>`:''}</span></div>`).join('')+(small?`<div style="font:700 11px Nunito;color:#8d6e63;margin-top:3px">${dn}/6 done</div>`:'')+(dn>=6?'<div style="margin-top:4px;color:#2e7d32">🎉 All done! Head to the challenge.</div>':'');
    if(goals._h!==html){goals._h=html;goals.querySelector('.ccGl').innerHTML=html}};
   const allyNear=()=>alive().find(b=>!b.you&&b.ally&&(merged||b.tribe===ME.tribe)&&Math.hypot(b.P.g.position.x-PL.x,b.P.g.position.z-PL.z)<5);
-  const near=()=>{let best=null,bd=1.9;alive().forEach(p=>{if(p.you||(!merged&&p.tribe!==ME.tribe))return;const d=Math.hypot(PL.x-p.P.g.position.x,PL.z-p.P.g.position.z);if(d<bd){bd=d;best={k:'talk',p}}});spots.forEach(s=>{const d=Math.hypot(PL.x-s.x,PL.z-s.z);if(d<bd+.4){bd=d;best=s}});DIG.forEach((d0,i)=>{if(d0.dug||!ME.clue)return;const d=Math.hypot(PL.x-d0.x,PL.z-d0.z);if(d<bd){bd=d;best={k:'dig',d:d0,i}}});if(!best&&roam){let hd=7;(window.__ccAN||[]).forEach(o=>{if(o.caught||!(window.__ccHUNT||{})[o.k]||!o.g.visible)return;const d=Math.hypot(PL.x-o.g.position.x,PL.z-o.g.position.z);if(d<hd){hd=d;best={k:'hunt',o,d}}})}return best};
+  const near=()=>{let best=null,bd=1.9;alive().forEach(p=>{if(p.you||(!merged&&p.tribe!==ME.tribe))return;const d=Math.hypot(PL.x-p.P.g.position.x,PL.z-p.P.g.position.z);if(d<bd){bd=d;best={k:'talk',p}}});spots.forEach(s=>{const d=Math.hypot(PL.x-s.x,PL.z-s.z);if(d<bd+.4){bd=d;best=s}});DIG.forEach((d0,i)=>{if(d0.dug||!ME.clue)return;const d=Math.hypot(PL.x-d0.x,PL.z-d0.z);if(d<bd){bd=d;best={k:'dig',d:d0,i}}});if(!best&&roam){let hd=7;(window.__ccAN||[]).forEach(o=>{if(o.caught||!(window.__ccHUNT||{})[o.k]||!o.g.visible)return;const d=Math.hypot(PL.x-o.g.position.x,PL.z-o.g.position.z);if(d<hd){hd=d;best={k:'hunt',o,d}}})}if(!best&&roam){(window.__ccAN||[]).forEach(o=>{if(best||o.caught||(window.__ccHUNT||{})[o.k]||!o.g.visible||o.swim)return;if(Math.hypot(PL.x-o.g.position.x,PL.z-o.g.position.z)<3.2)best={k:'protected',o}})}return best};
   function islandWorker(){
    let model;
    self.onmessage=async({data})=>{
@@ -19991,8 +20057,16 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
    if(!list.length){say('No eligible castaways in camp.');return}
    const target=await choice(jobLabels[k],list);if(target)say(b.n+' · '+dispatch(b,target,k))
   }
-  const talk=async b=>{if(b&&b.net&&NET&&NET.chatOpen){NET.chatOpen(b);return}stopLine();const sayB=t=>{say(t);const line=t.match(/: "([^"]+)"/);if(line)speakLine(b,line[1],true)};talkOpen=true;try{roam=false;faceTo(b,PL.x,PL.z);if(b.spyRep){b.hook={t:Date.now(),line:b.spyRep};b.spyRep=null}if(b.hook&&Date.now()-b.hook.t<30000){const hl=b.hook.line;b.hook=null;sayB(b.n+': "'+hl+'"')}else b.hook=null;const opts=[['Chat','#6d4c41'],['Give food','#2e7d32'],[b.pitch?'Accept alliance offer':'Propose alliance','#ef6c00'],['Who are you voting for?','#5d4037'],['🤝 Plan a vote','#00796b'],['💬 Type a message','#086861'],['Tell a secret','#7b1fa2'],['Give your idol','#f9a825'],['Strategy & promises','#00695c'],['Give orders','#1565c0'],['Alliance errands','#8e422f'],['Walk away','#a1887f']];
+  const talk=async b=>{if(b&&b.net&&NET&&NET.chatOpen){NET.chatOpen(b);return}stopLine();const sayB=t=>{say(t);const line=t.match(/: "([^"]+)"/);if(line)speakLine(b,line[1],true)};talkOpen=true;try{roam=false;faceTo(b,PL.x,PL.z);if(b.spyRep){b.hook={t:Date.now(),line:b.spyRep};b.spyRep=null}if(b.hook&&Date.now()-b.hook.t<30000){const hl=b.hook.line;b.hook=null;sayB(b.n+': "'+hl+'"')}else b.hook=null;const opts=[['Chat','#6d4c41'],['Give food','#2e7d32'],[b.pitch?'Accept alliance offer':'Propose alliance','#ef6c00'],['Who are you voting for?','#5d4037'],['🤝 Plan a vote','#00796b'],['💬 Type a message','#086861'],['Tell a secret','#7b1fa2'],['Give your idol','#f9a825'],['Strategy & promises','#00695c'],['Give orders','#1565c0'],['Alliance errands','#8e422f'],['Walk away','#a1887f']];if(b.wasEx)opts.push(['Ask about Exile Island','#37474f']);
    const i=await ask(`<div class="ccT">${esc(b.n)} · ${Math.round(b.trust)} trust · ${b.respect||0} respect <span style="font-size:13px;opacity:.85">${PER[b.per]?PER[b.per].e+' '+PER[b.per].t:''}</span></div><div class="ccS">${b.ally?'Your ally.':b.trust>=7?'Seems to really like you.':b.trust>=5?'Friendly enough.':'Keeps their distance…'}</div>`,opts,30000);
+   if(i===12&&b.wasEx){const close=b.ally||friends(b,ME)>=7,honest=b.exFound?(close?Math.random()<.85:Math.random()<.2):Math.random()<.85;
+    const k=await ask('<div class="ccT">Exile Island</div><div class="ccS">'+esc(b.n)+' spent a night alone on Exile Island. What do you ask?</div>',[['Did you find an idol?','#37474f'],['What was it like out there?','#455a64'],['Show me your bag. Prove it.','#6d4c41'],['Never mind']]);
+    if(k===0){if(b.exFound&&honest){sayB(b.n+': "'+pick(['Okay... yes. I found one. You are the ONLY person I am telling.','I did. Under a pile of rocks. Keep your mouth shut and we both go far.','Yes. And I trust you with that. Do not make me regret it.'])+'"');story(b.n+' told you they found an idol on Exile');b.trust=bound(b.trust+1)}
+     else if(b.exFound)sayB(b.n+': "'+pick(['An idol? Ha! I found sand. And a very rude crab.','Nope. Nothing. I just slept on a rock all night.','I looked everywhere. Nothing out there but bugs.'])+'"');
+     else if(honest)sayB(b.n+': "'+pick(['No. I searched until dark and found nothing.','Honestly? Nothing. The clue made no sense to me.','No idol. Just a canteen and a lot of mosquitoes.'])+'"');
+     else sayB(b.n+': "'+pick(['Maybe I did... maybe I did not. Guess you will find out at Tribal.','Wouldn\'t you like to know.'])+'"');b.exQ=(b.exQ||0)+1}
+    else if(k===1)sayB(b.n+': "'+pick(['It rained all night and the shelter was just a tarp. I talked to a coconut for company.','I could hear the other tribes partying from across the water. It was so lonely.','There was a skull rock that stared at me ALL night.','I made a fire with the flint and ate fish off a stick. Honestly kind of awesome.'])+'"');
+    else if(k===2){if(close&&Math.random()<.75){if(b.idol)sayB(b.n+' opens the bag a crack. You see the carved idol inside. "Satisfied? Now you know."');else sayB(b.n+' dumps the bag out: a canteen, a sock and a shell. "See? Nothing."');b.trust=bound(b.trust-.5)}else{sayB(b.n+': "Excuse me?! You want to search my BAG? No way."');b.trust=bound(b.trust-1.5);b.friend=bound((b.friend||5)-1)}}}
    if(i===10)await ordersFor(b);
    if(i===8)await strategy(b);if(i===5)await chat(b);if(i<4)GL.talk=1;if(i===0){if(b.talked){sayB(b.n+': "We already talked today!"')}else{b.friend=bound(b.friend+1);b.talked=1;const g=b.riv===ME?(Math.random()<.3?1:0):Math.random()<.5+b.soc*.4+(b.per==='sweet'?.2:0)?(Math.random()<.4?2:1):0;b.trust+=g;const CL={schemer:[': "Of course I trust you. Totally."',': "We should talk more… privately."'],sweet:[': "Aww, you\'re the best!"',': "I\'m so glad you\'re here."'],brain:[': "Interesting. Let\'s keep our options open."',': "You think like me. I like that."'],wild:[': "I tried to arm-wrestle a crab today. I lost."',': "Let\'s do something CRAZY at tribal."'],joker:[': "Why did the coconut go to tribal? It was nuts!"',': "I put sand in everyone\'s shoes. Bonding!"'],loyal:[': "Loyalty is everything to me."',': "You have my back, I have yours."']}[b.per]||[': "Ha! You\'re funny."'];say(g?b.n+pick(CL):b.n+(b.riv===ME?': "…sure. Whatever."':': "…cool story."'));snd(g?660:300)}}
    if(i===1){const f=merged?S.food[0]:S.food[ME.tribe];if(f<=0)say('Cook a dish in Camp • Cook • Listen to replenish food.');else if(b.gift)sayB(b.n+': "You already gave me some, thanks!"');else{b.friend=bound(b.friend+2);b.gift=1;if(merged)S.food[0]--;else S.food[ME.tribe]--;b.trust+=2;sayB(b.n+': "Wow, thank you!" (+2 trust)');snd(880)}}
@@ -20033,7 +20107,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
    else{big(i===2?'FIRE OUT!':'GOT IT!',1400,'#ffca28');game.stolen={d:day,c:0};story('You secretly stole '+what+' from '+on);say(i===2?'You kicked sand on their fire. '+on+' loses firewood and will be cold tonight. Nobody saw you... yet.':'You snuck off with '+what+'! It is in your camp now. Nobody saw you... yet.');
     setTimeout(()=>{try{if(!run||done)return;const ms=members(o).filter(p=>!p.you&&!p.out);if(!ms.length)return;const w=pick(ms);bubble(w,pick(['WHO TOOK OUR STUFF?!','Somebody raided our camp!','Our '+(i===0?'food':i===1?'firewood':'fire')+'! Gone!']),4500);ms.forEach(p=>{p.trust=Math.max(0,(p.trust||5)-.5)});say('Over at '+on+' camp, '+w.n+' is yelling about a thief. They are suspicious of your tribe now.')}catch(e){}},rnd(9000,16000))}
    if(i<2)members(me).forEach(p=>{if(!p.you&&!p.out&&p.per!=='hero'){p.trust=Math.min(10,(p.trust||5)+.4)}});sideUpd()}catch(e){}finally{talkOpen=false;game.raidBusy=0}};
-  const CC_HUNT=window.__ccHUNT={chicken:{n:'chicken',v:2,dv:.5,sv:.42,c:[0xffffff,0xfff3e0,0xe53935]},crab:{n:'crab',v:1,dv:.75,sv:.55,c:[0xff7043,0xffab91,0xffffff]},pig:{n:'wild pig',v:3,dv:.38,sv:.3,c:[0xf8bbd0,0xffffff,0x8d6e63]}};
+  const CC_HUNT=window.__ccHUNT={chicken:{n:'chicken',v:2,dv:.5,sv:.42,c:[0xffffff,0xfff3e0,0xe53935]},crab:{n:'crab',v:1,dv:.75,sv:.55,c:[0xff7043,0xffab91,0xffffff]},pig:{n:'wild pig',v:3,dv:.38,sv:.3,c:[0xf8bbd0,0xffffff,0x8d6e63]},iguana:{n:'iguana',v:2,dv:.55,sv:.45,c:[0x7cb342,0xc5e1a5,0xffffff]},goanna:{n:'goanna',v:2,dv:.5,sv:.4,c:[0x8d7a4e,0xd7ccc8,0xffffff]},coati:{n:'coati',v:2,dv:.45,sv:.38,c:[0x8d6e63,0xd7ccc8,0xffffff]}};
   const ccHunt=async(o,dist)=>{if(game.huntBusy)return;game.huntBusy=1;const H=CC_HUNT[o.k],g=o.g,dive=dist<2.4;const fr=(ms,f)=>new Promise(r=>{const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{f(k)}catch(e){}if(k<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)});
    try{const ax=g.position.x,az=g.position.z;let hit=false;
     if(dive){const sx=PL.x,sz=PL.z,dx=ax-sx,dz=az-sz,dl=Math.hypot(dx,dz)||1,ex=sx+dx/dl*Math.max(0,dl-.4),ez=sz+dz/dl*Math.max(0,dl-.4);hit=Math.random()<H.dv+(dl<1.4?.15:0);snd(260);big('DIVE!',700,'#ffca28');
@@ -20057,6 +20131,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
     if(KB.e){holdT+=dt;ME.P.g.position.y=Math.abs(Math.sin(performance.now()/70))*.12;prm.textContent='Building your alliance hideout… '+Math.round(holdT/2.4*100)+'%';if(holdT>=2.4){holdT=0;S.wood[merged?0:ME.tribe]--;ME.wk=(ME.wk||0)+2;hideUp(null)}}else{holdT=0;prm.textContent='Hold E: build your alliance hideout (1 firewood) · stage '+allyHut.stage+'/3'}return}
    if(s.k==='loc'){locAct(s,dt);return}
    if(s.k==='stash'){holdT=0;const nb=bag.fish+bag.coco+(bag.meat||0);prm.textContent=nb?'Press E: campfire (drop off '+bag.fish+' fish, '+bag.coco+' coconuts, or cook)':'Press E: campfire (cook). Your bag is empty, go fish or climb a palm.';if(KB.eT&&!talkOpen)ccStash();return}
+   if(s.k==='protected'){holdT=0;const nm={monkey:'monkey',tortoise:'giant tortoise',kangaroo:'kangaroo',elephant:'elephant',giraffe:'giraffe',turtle:'sea turtle',dolphin:'dolphin',ray:'stingray'}[s.o.k]||s.o.k;prm.textContent='That '+nm+' is protected wildlife. Host Kai would send you home! Hunt chickens, crabs, wild pigs, iguanas, goannas or coatis, or spear fish at the rocks.';return}
    if(s.k==='hunt'){holdT=0;const H=CC_HUNT[s.o.k];if(game.huntBusy){prm.textContent='...';return}prm.textContent=s.d<2.4?'E: DIVE on the '+H.n+'!':'E: throw your bamboo spear at the '+H.n+' (or chase it and dive!)';if(KB.eT&&!talkOpen)ccHunt(s.o,s.d);return}
    if(s.k==='raid'){holdT=0;const o=s.ot,on=CC_TRIBES[o].n;if(game.raidD===day){prm.textContent='You already raided '+on+' today. Get out before they see you!';return}prm.textContent='E: sneak-steal from '+on+' (food '+S.food[o]+' · firewood '+S.wood[o]+')';if(KB.eT&&!talkOpen&&!game.raidBusy)ccRaid(o);return}
    if(s.k==='talk'){holdT=0;prm.textContent='E: talk to '+s.p.n+(s.p.hook&&Date.now()-s.p.hook.t<30000?' · wants to talk!':'');if(KB.eT&&!talkOpen)talk(s.p);return}
@@ -20369,7 +20444,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
   if(NET||![2,5].includes(day)||alive().length<=4||merged)return false;
   const wT=game.lastWinT;if(wT!==0&&wT!==1)return false;
   const lose=members(1-wT).filter(b=>!b.out&&!b.net);if(!lose.length)return false;
-  const banish=o=>{o.exiled=day;note(o,CC_TRIBES[wT].n+' sent me to Exile Island');if(!o.idol&&Math.random()<.38){o.idol=1;note(o,'I found protection on Exile Island')}record(o.n+' was sent to Exile Island')};
+  const banish=o=>{o.exiled=day;o.wasEx=day;o.exQ=0;o.exFound=0;note(o,CC_TRIBES[wT].n+' sent me to Exile Island');if(!o.idol&&Math.random()<.38){o.idol=1;o.exFound=1;note(o,'I found protection on Exile Island')}record(o.n+' was sent to Exile Island')};
   if(ME.tribe===wT){
    const bots=lose.filter(b=>!b.you);if(!bots.length)return false;
    const i=await ask('<div class="ccT">Exile Island</div><div class="ccS">Host Kai: "'+CC_TRIBES[wT].n+', you won the last challenge, so you get to banish one castaway from '+CC_TRIBES[1-wT].n+' to <b>Exile Island</b>. Alone. No shelter, no tribe. Just a pot, a machete and a canteen until the next challenge. And somewhere on that island... a clue. Who goes?"</div>',bots.map(b=>[b.n,'#5d4037']));
@@ -20386,7 +20461,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
   if(!alive_())return true;let reward;
   if(u===0){ME.sick=0;S.food[ME.tribe]=(+S.food[ME.tribe]||0)+1;reward='You strung up the tarp, wrapped up in the blanket and ate the fruit. You come back rested, and you saved some fruit for your tribe.'}
   else{
-   await ask('<div class="ccT">The clue</div><div class="ccS" style="font-family:Georgia,serif;font-style:italic;background:#f3e2b8;color:#4e342e;padding:12px;border-radius:8px">"Three old caches wait on this island, each wrapped in a red band. Each one hides a riddle that leads to the next. Solve all three before the sun goes down, and the last one is yours." <br><br>Your first riddle is waiting at the cache. Read it at the top of the screen, look around, and walk to the place it describes. Get close and the trail gets warmer.</div>',[['Start searching','#bf360c']]);
+   await ask('<div class="ccT">The clue</div><div class="ccS" style="font-family:Georgia,serif;font-style:italic;background:#f3e2b8;color:#4e342e;padding:12px;border-radius:8px">"Three old caches wait on this island, each wrapped in a red band. Nothing marks where they lie. Each riddle leads to a spot you must find and DIG. Solve all three before the sun goes down, and the last one is yours." <br><br>Read the riddle at the top of the screen, explore the island and press Dig where you think it is. Wrong digs cost time. Take too long and the island starts whispering warmer or colder.</div>',[['Start searching','#bf360c']]);
    if(!alive_())return true;
    const runExile=await excursion('exile');if(!alive_())return true;
    reward='You ran out of daylight before finding it.';
@@ -20524,7 +20599,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
   const title=land?'Exile Island':titles[mode],world=new T.Scene(),eye=new T.PerspectiveCamera(72,1,.035,220);
   world.add(eye);world.fog=new T.FogExp2(0xfff1cf,.012);
   const hemi=new T.HemisphereLight(0xfffaff,0xf5ca92,1.85),sun=new T.DirectionalLight(0xffebbc,1.85);
-  sun.position.set(-8,14,5);world.add(hemi,sun);
+  sun.position.set(-8,14,5);if(land){sun.position.set(-30,10,14);sun.color.setHex(0xffc58a);hemi.color.setHex(0xffe6cc)}world.add(hemi,sun);
   let seed=91+region;
   const roll=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
   const tau=Math.PI*2,lim=(a,b,c)=>Math.min(c,Math.max(b,a)),sin=Math.sin,cos=Math.cos;
@@ -20581,16 +20656,16 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
     gl_FragColor=vec4(c+(.06*wave+.46*smoothstep(1.76,1.99,wave))*(1.-far),1.);
    }`}));
   water.rotation.x=-Math.PI/2;world.add(water);
-  const floor=(x,z)=>land?Math.min(1.4,Math.max(-1,(1-Math.hypot(x/22,z/26)) *7))+.18*sin(x*.49)*cos(z*.4):-6.6+.32*sin(x*.53)*cos(z*.51)+.2*cos(.85*x+z*.23);
-  const sandbed=new T.PlaneGeometry(96,96,100,100);sandbed.rotateX(-Math.PI/2);
+  const floor=(x,z)=>land?Math.min(1.4,Math.max(-1,(1-Math.hypot(x/41,z/47)) *7))+.18*sin(x*.49)*cos(z*.4):-6.6+.32*sin(x*.53)*cos(z*.51)+.2*cos(.85*x+z*.23);
+  const sandbed=new T.PlaneGeometry(land?150:96,land?150:96,land?130:100,land?130:100);sandbed.rotateX(-Math.PI/2);
   const pts=sandbed.attributes.position,colors=[];
   for(let i=0;i<pts.count;i++){
    const x=pts.getX(i),z=pts.getZ(i),y=floor(x,z);pts.setY(i,y);
-   const c=new T.Color(land&&Math.hypot(x,z)<13+sin(x)*1.2?0x81aa43:land?0xf5d797:0x82c3ae).multiplyScalar(.83+roll()*.21);colors.push(c.r,c.g,c.b)
+   const c=new T.Color(land&&Math.hypot(x,z)<30+sin(x)*2?0x81aa43:land?0xf5d797:0x82c3ae).multiplyScalar(.83+roll()*.21);colors.push(c.r,c.g,c.b)
   }
   sandbed.setAttribute('color',new T.Float32BufferAttribute(colors,3));sandbed.computeVertexNormals();
   const bed=new T.Mesh(sandbed,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));world.add(bed);
-  const sites=[],swimmers=[],targets=[],obstacles=[],gates=[];
+  const sites=[],swimmers=[],targets=[],obstacles=[],gates=[],DIG=[];
   if(land){
    for(let i=0;i<64;i++){
     const a=i*2.4,r=8+roll()*10,x=r*cos(a),z=r*sin(a);
@@ -20628,8 +20703,47 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
      wreck:['I sailed the sea until the sea won. Search where my broken arm points at the sky.','A ship that forgot how to float. Her tired mast leans over what you need.']}[name];
     sites.push({x,z,name,clue:RID?RID[Math.floor(Math.random()*RID.length)]:clue,short:clue})
    }
-   for(let i=0;i<250;i++){
-    const x=roll()*38-19,z=roll()*42-21,y=floor(x,z);
+   {
+   /* v302: big Exile Island landmarks + dig riddles */
+   const leanPalm=(x,z,s,dx,dz,lean)=>{const y=floor(x,z);const p=k=>new V(x+dx*lean*s*Math.pow(k/9,1.6)*6,y+k*s*.64,z+dz*lean*s*Math.pow(k/9,1.6)*6);for(let i=0;i<9;i++)rod(p(i),p(i+1),(.28-.011*i)*s,i%2?0xa56a3c:wood);const tp=p(9);
+    for(let j=0;j<12;j++){const u=j*2.4,h=j%3*.42;for(let k=0;k<5;k++){const r=(k+.5)*s*.74;put('rock',[0x328844,0x68af36,0x19744a][j%3],tp.x+cos(u)*r,tp.y+s*(.25+.62*k-.21*k*k+h),tp.z+sin(u)*r,s*.69,s*.12,s*(.6-.065*k),0,-u,.76-.48*k)}}return tp};
+   // 1. long shadow of the tallest lonely palm (sun low in the west)
+   {const bx=-26,bz=22;leanPalm(bx,bz,1.9,0,0,0);const L=15,ux=.86,uz=-.5;for(let i=0;i<14;i++){const f=i/14,x=bx+ux*L*f,z=bz+uz*L*f;part(world,'box',0x2a3a1a,x,floor(x,z)+.06,z,.9-f*.4,.03,L/14+.1,0,Math.atan2(ux,uz),0).material=new T.MeshBasicMaterial({color:0x1d2410,transparent:true,opacity:.42})}
+    const cx=bx+ux*L,cz=bz+uz*L;for(let k=0;k<5;k++){const a=k*1.26;part(world,'box',0x1d2410,cx+cos(a)*1.1,floor(cx,cz)+.06,cz+sin(a)*1.1,1.6,.03,.3,0,a,0).material=new T.MeshBasicMaterial({color:0x1d2410,transparent:true,opacity:.38})}
+    DIG.push({x:cx,z:cz,key:'shadow',hint:'the tall lone palm in the south west',clue:'When the sun sinks low, the tallest lonely palm stretches a long dark finger across the sand. Where the fingertip rests, the island keeps its secret. Dig.'})}
+   // 2. crossed palms
+   {leanPalm(21,24,1.15,1,0,.55);leanPalm(28,24,1.15,-1,0,.55);DIG.push({x:24.5,z:24,key:'cross',hint:'the two palms leaning together in the south east',clue:'Two old palms lean in to whisper, their trunks crossed like swords against the sky. Stand beneath the X they make, and dig.'})}
+   // 3. skull rock
+   {const sx=-33,sz=-6,y=floor(sx,sz);part(world,'ball',0xb5ad9c,sx,y+3.4,sz,3.4,3.1,3,0,0,0);part(world,'ball',0xa69e8e,sx+1.6,y+1.3,sz,1.9,1.4,2.3);
+    for(const e of[-1,1]){part(world,'ball',0x141414,sx+2.8,y+3.9,sz+e*1.2,.45,.75,.85,e*.35,0,e*.2);part(world,'ball',0xff3d00,sx+3.15,y+3.85,sz+e*1.15,.09,.09,.09).material=new T.MeshBasicMaterial({color:0xff6e40});part(world,'box',0x9e9686,sx+2.9,y+4.9,sz+e*1.1,.3,.25,1.3,e*.3,0,0)}for(let c=0;c<4;c++)part(world,'box',0x3e3a33,sx+2.2+c*.15,y+5.2-c*.5,sz-.4+c*.25,.12,.7,.08,0,0,.5);for(let c=0;c<5;c++)part(world,'ball',0x4e7a32,sx-1+c*.6,y+6+Math.sin(c)*.3,sz-1.5+c*.7,.7,.25,.6);part(world,'tip',0x141414,sx+3.1,y+2.7,sz,.4,.7,.4,0,0,Math.PI);
+    for(let t=-2;t<=2;t++)part(world,'box',0xf2ead8,sx+3.05,y+1.05,sz+t*.45,.2,.5,.3);obstacles.push([sx,sz,3.6]);
+    DIG.push({x:sx+5.2,z:sz+1.25,key:'skull',hint:'the stone skull on the west cliffs',clue:'A stone skull stares out at the western sea. Where a tear would fall from its left eye, the sand is soft. Dig there, if you dare.'})}
+   // 4. stone giants
+   {const H=[[33,-6,Math.PI/2],[34,2,-Math.PI/2],[33,10,Math.PI/2]];for(const[x,z,r]of H){const y=floor(x,z);part(world,'box',0x6d6a66,x,y+1.9,z,1.5,3.8,1.3,0,r,0);part(world,'box',0x5a5753,x+Math.sin(r)*.85,y+2.4,z+Math.cos(r)*.85,.5,1.6,.45,0,r,0);part(world,'box',0x4a4745,x+Math.sin(r)*.7,y+3.25,z+Math.cos(r)*.7,1.3,.35,.25,0,r,0);part(world,'box',0x7e7a75,x,y+3.95,z,1.7,.35,1.5,0,r,0);obstacles.push([x,z,1.4])}
+    for(let i=0;i<9;i++){const x=16+roll()*9,z=-3+roll()*10;part(world,'ball',0x777777,x,floor(x,z)+.2,z,.5,.32,.45)}part(world,'ball',0xffffff,21,floor(21,4)+.2,4,.5,.32,.45);
+    DIG.push({x:21,z:5.2,key:'moai',hint:'the three stone giants on the east beach',clue:'Three stone giants guard the eastern shore. Two gaze out to sea, but one has turned his back on the waves. Follow his stare to the only white stone, and dig at its side.'})}
+   // 5. ring of standing stones, one fallen
+   {const cx=-24,cz=-26;for(let i=0;i<8;i++){const a=i/8*tau;if(i===2)continue;const x=cx+cos(a)*4.5,z=cz+sin(a)*4.5;part(world,'box',0x8a8580,x,floor(x,z)+1.6,z,.9,3.2,.6,0,-a,0);obstacles.push([x,z,.7])}
+    const a=2/8*tau,fx=cx+cos(a)*6,fz=cz+sin(a)*6;part(world,'box',0x8a8580,fx,floor(fx,fz)+.35,fz,.9,.6,3.2,0,-a+Math.PI/2+Math.PI/2,0);
+    const dx=cx+cos(a)*9.5,dz=cz+sin(a)*9.5;DIG.push({x:dx,z:dz,key:'stones',hint:'the ring of standing stones in the north west',clue:'Eight stones once stood in a ring, but one grew tired and lay down. Its head points the way. Walk four steps past its crown, and dig.'})}
+   // 6. ship skeleton on the south beach
+   {const z0=33;for(let i=0;i<9;i++){const x=20-i*1.4,y=floor(x,z0);for(const s of[-1,1])part(world,'box',0x4e3420,x,y+1.1,z0+s*1.3,.22,2.2,.22,s*.35,0,0);part(world,'box',0x4e3420,x,y+.15,z0,.24,.24,2.6)}
+    part(world,'box',0x4e3420,15,floor(15,z0)+.25,z0,12,.3,.35);part(world,'pole',0x4e3420,22.4,floor(21,z0)+1.2,z0,.12,3,.12,0,0,-1.1);part(world,'ball',0xc62828,23.6,floor(22,z0)+2,z0,.3,.4,.3);
+    DIG.push({x:20-6*1.4,z:z0,key:'rib',hint:'the shipwreck skeleton on the south beach',clue:'The old ship\'s bones lie bare on the sand. Count her ribs from the bow, where her nose still sniffs the sea. Beneath the seventh rib, dig.'})}
+   // 7. rainbow over the falls
+   {const cols=[0xff5252,0xffb300,0xffee58,0x66bb6a,0x42a5f5,0x7e57c2];cols.forEach((c,i)=>{const g=new T.Mesh(new T.TorusGeometry(7.5-i*.28,.14,6,40,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.42}));g.position.set(1.5,floor(1.5,-6)-.2,-6);g.rotation.y=.25;world.add(g)});
+    DIG.push({x:1.5+7.1*Math.cos(.25),z:-6-7.1*Math.sin(.25),key:'rainbow',hint:'the rainbow over the waterfall',clue:'Where falling water paints the sky with color, follow the arc down to the spot where it touches land. No pot of gold there, but something better. Dig.'})}
+   // volcano in the far north + smoke
+   {for(let k=0;k<5;k++)part(world,'tip',[0x3e2f2a,0x4a3a33,0x564239,0x3a2c27,0x2f2420][k],(k-2)*4,0,-40-k%2*3,9-k,16-k*1.5,8-k);part(world,'tip',0xff6d00,0,13.5,-40,1.6,2,1.6,0,0,Math.PI);
+    for(let k=0;k<6;k++)part(world,'ball',0x6b6b6b,(k%2)*1.2,17+k*2.2,-40-k*.6,1.4+k*.5,1.1+k*.4,1.4+k*.5).material=new T.MeshLambertMaterial({color:0x777777,transparent:true,opacity:.55})}
+   // tiki torches along paths
+   for(let i=0;i<14;i++){const a=i/14*tau,x=cos(a)*30,z=sin(a)*34;const y=floor(x,z);if(y<.2)continue;part(world,'pole',wood,x,y+1,z,.09,2,.09);part(world,'tip',0xff9800,x,y+2.3,z,.22,.5,.22).material=new T.MeshBasicMaterial({color:0xffa726})}
+   // much more jungle
+   for(let i=0;i<150;i++){const a=roll()*tau,r=14+roll()*24,x=cos(a)*r*.95,z=sin(a)*r*1.1;if(DIG.some(d=>Math.hypot(d.x-x,d.z-z)<5)||Math.hypot(x,z-36)<8)continue;const y=floor(x,z);if(y<.3)continue;
+    if(i%3===0)palm(x,y,z,.7+roll()*.7);else for(let k=0;k<7;k++){const u=k*.9;put('rock',k%3?0x2e7d32:0x558b2f,x+cos(u)*.7,y+.45,z+sin(u)*.7,.3,.8,.28,0,u,.8)}}
+   }
+   for(let i=0;i<500;i++){
+    const x=roll()*76-38,z=roll()*86-43,y=floor(x,z);
     if(y>0)put('rock',i%3?0xeac488:0x76884c,x,y,z,.25,.08,.24)
    }
   }else{
@@ -20763,13 +20877,13 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
   const [,bar,cross,help,move,act,start]=hud.children,[score,task,leave]=bar.children;
   const muted=Array.from(UI.o.children).filter(o=>o!==UI.cv).map(o=>[o,o.style.visibility]);muted.forEach(([o])=>o.style.visibility='hidden');UI.hud.style.display='none';UI.o.append(hud);releaseKeys();stopLine();stopEffects();
   function stopEffects(){beat();pad.style.display='none'}
-  const held={},route=shuffle(sites).slice(0,3),pos=eye.position;
+  const held={},route=land&&DIG.length?shuffle(DIG).slice(0,3):shuffle(sites).slice(0,3),pos=eye.position;let stepT=0,digs=0;if(land)window.__ccExile={route,pos,get progress(){return progress},look:(y,p)=>{yaw=y;if(p!=null)pitch=p},dig:()=>press('use')};
   let yaw=0,pitch=land?-.13:shoot?-.03:-.14,t=0,air=100,progress=0,depth=0,recovery=0,won=false,done=false,started=false;
   let now='',until=0,drag=null,penalty=0,tying=null,knots=[],shot=null,cool=0,stage=false,turn=0;
   let leap=0,travel=0,fromX=0;
-  const max=land?150:shoot||race?75:155;
+  const max=land?260:shoot||race?75:155;
   const projectile=part(world,'ball',0x663d26,0,0,0,.14,.14,.14);projectile.visible=false;
-  pos.set(0,land?3.1:2.23,land?18:11);
+  pos.set(0,land?3.1:2.23,land?40:11);
   const notify=(s,secs=1.8)=>{now=s;until=t+secs};
   const near=s=>Math.hypot(s.x-pos.x,s.z-pos.z);
   const dir=(x,z)=>{
@@ -20821,10 +20935,12 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
    if(race){if((jumping||runner)&&leap<=0){leap=.78;fromX=pos.x}return}
    if(shoot){fire();return}
    if(land){
-    const s=sites.find(a=>near(a)<2.75);
-    if(!s){notify('Get beside a red-banded scroll');return}
-    if(s!==route[progress]){notify('An old cache. Read your clue again.');return}
-    progress++;snd(720);notify('Clue recovered');if(progress===3)done=won=true
+    const s=route[progress];if(!s)return;digs++;
+    const mound=(x,z,c)=>{try{part(world,'ball',c,x,floor(x,z)+.05,z,.7,.25,.7)}catch(e){}};
+    if(near(s)<2.7){mound(s.x,s.z,0x8d6e63);const ch=new T.Group;part(ch,'box',0x6d4c2a,0,0,0,.9,.55,.6);part(ch,'box',0xffb423,0,.32,0,.95,.1,.65);part(ch,'box',0xd83621,0,0,.31,.2,.5,.05);ch.position.set(s.x,floor(s.x,s.z)-.4,s.z);world.add(ch);
+     let k=0;const up=()=>{k+=.05;ch.position.y=floor(s.x,s.z)-.4+Math.min(1,k)*.75;ch.rotation.y+=.08;if(k<1.4)requestAnimationFrame(up)};up();
+     progress++;stepT=0;snd(720);snd(880,.15);notify(progress===3?'THE FINAL CACHE! Something heavy is wrapped inside...':'A buried cache! Inside: a new riddle.',2.2);if(progress===3)setTimeout(()=>{done=won=true},1600)}
+    else{penalty+=3;mound(pos.x+sin(yaw)*1.2,pos.z-cos(yaw)*1.2,0xd7b98a);snd(200);notify(pick(['Only sand. +3s','Nothing but a confused crab. +3s','A bottle cap. Not helpful. +3s','Just roots and rocks. +3s']))}
    }else{
     const s=sites.find(a=>near(a)<2.55&&Math.abs(pos.y-a.g.position.y-1)<2.25);
     if(!s||!s.bag.visible){notify('Move close to a submerged gold bag');return}
@@ -20866,7 +20982,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
   const ac=new AbortController();
   addEventListener('keydown',down,{capture:true,signal:ac.signal});addEventListener('keyup',up,{capture:true,signal:ac.signal});addEventListener('blur',clear,{signal:ac.signal});
   function update(dt){
-   beat();if(!started||document.hidden)dt=0;t+=dt;cool-=dt;
+   beat();if(!started||document.hidden)dt=0;t+=dt;stepT+=dt;cool-=dt;
    const lr=(held.r?1:0)-(held.l?1:0),fw=(held.u?1:0)-(held.d?1:0);
    if(race){
     gates.forEach((g,k)=>g.position.x=jumping?(k?2.17*sin(t*1.6+k*1.74):0):g.userData.lane+(mode==='Tidal gates'?1.57*sin(k+2*t):0));
@@ -20900,7 +21016,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
     else{
      const x=pos.x+sin(yaw)*fw*dt*5.5,z=pos.z-cos(yaw)*fw*dt*5.5;
      if(land){
-      if(Math.hypot(x/21,z/25)<1&&!obstacles.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)){pos.x=x;pos.z=z}
+      if(Math.hypot(x/40,z/46)<1&&!obstacles.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)){pos.x=x;pos.z=z}
       pos.y=floor(pos.x,pos.z)+1.68+.04*sin(t*9)*fw
      }else{
       pos.x=lim(x,-14,14);pos.z=lim(z,-23,12);
@@ -20962,7 +21078,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
    let label='';
    if(race)label=jumping?'Jump when the next raft will line up':runner?'Steer through flags • jump red rails':'Steer between poles • hold E to brake';
    else if(land){
-    const s=route[progress];if(s)label=(near(s)<9?s.short:s.clue)+'  ·  '+(near(s)<2.75?'Search here':dir(s.x,s.z)+' '+Math.ceil(near(s))+' m');
+    const s=route[progress];if(s){const dd=near(s);label='Riddle '+(progress+1)+'/3: '+(s.clue||'');if(stepT>30)label+='  ·  '+(dd<3?'BURNING HOT! Dig!':dd<7?'Hot':dd<14?'Warm':dd<24?'Cool':'Ice cold');if(stepT>75&&s.hint)label+='  ·  Hint: '+s.hint;if(stepT>120)label+='  ·  '+dir(s.x,s.z)+' '+Math.ceil(dd)+' m'}
    }else if(shoot)label=mode==='Slingshot'?'Lead the moving plates • drag to aim':mode==='Sandbag toss'?'Arc your throw above the rings':'Aim at the rings';
    else if(stage)label='Turn all eight arrows outward • center arrow up';
    else if(tying)label=(dive?'Unwind the knot   ':'Pull in order   ')+knots.map(k=>'◀▲▼▶'[seaKeys.indexOf(k)]).join('  ');
@@ -20976,7 +21092,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
    }
    score.textContent=title+'  ·  '+progress+'/'+(race?8:land?3:shoot?goal:need)+'  ·  '+Math.max(0,Math.ceil(max-t-penalty))+'s';if(rv.length){const pl=1+rv.filter(q=>q.z<pos.z).length;score.textContent+='  ·  '+pl+(['st','nd','rd'][pl-1]||'th')+' place'}
    task.textContent=t<until&&!tying?now:label;task.style.fontSize=tying?'21px':'';
-   use.textContent=race?(runner||jumping?'Jump':'Brake'):tying?'Release':land?'Search':shoot?'Shoot':'Grab';
+   use.textContent=race?(runner||jumping?'Jump':'Brake'):tying?'Release':land?'Dig':shoot?'Shoot':'Grab';
    help.textContent=race?(jumping?'E to jump • allow for drift':'A/D steer • E '+(runner?'jump':'brake')):stage?'Tap tiles • keys 1–9':tying?'Use arrows • Air '+Math.ceil(air)+'%':shoot?'Arrows aim · E fires':land?'W/S walk · A/D turn · drag to look':'Air '+Math.ceil(air)+'% · '+Math.max(0,-pos.y).toFixed(1)+' m · Q dive / F rise';
    help.style.color=air<30?'#ff9169':'white';
    if(t+penalty>=max)done=true
