@@ -15886,7 +15886,48 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     }catch(err){postMessage({error:String(err)})}
    };
   }
-  function ccBrain(b,t){b._generic=0;b._act=null;const s=t.toLowerCase();if(/yesterday|last vote|betray/.test(s)&&b.memory&&b.memory.length)return 'I remember: '+b.memory.at(-1);const pk=a=>{let c=a.filter(x=>x!==b._lastR);if(!c.length)c=a;const r=c[(Math.random()*c.length)|0];b._lastR=r;return r},others=members(ME.tribe).filter(x=>x!==b&&!x.you&&alive().includes(x));
+  /* Follow-ups: remember the question a castaway just asked, so "no should i", "yes", "why", "yes or no" get a real answer */
+  function ccQTopic(r){const x=String(r||'').toLowerCase();if(!/\?\s*$/.test(x)&&!/think about it|deal\?|team up|together/.test(x))return null;
+   if(/fort|build/.test(x))return 'fort';if(/idol/.test(x))return 'idol';if(/chop|wood/.test(x))return 'wood';if(/fish/.test(x))return 'fish';if(/team up|work together|alliance|stay close|you and me|keep you around/.test(x))return 'team';
+   if(/trust/.test(x))return 'trust';if(/vote|tribal|threat|next\b/.test(x))return 'vote';if(/gossip|heard/.test(x))return 'gossip';if(/challenge/.test(x))return 'challenge';return 'yn'}
+  function ccFollow(b,t){const q=b._q;if(!q||Date.now()-(b._qT||0)>90000)return null;
+   let s=t.toLowerCase().replace(/[^a-z' ?]/g,' ').replace(/\b(fuck(ing)?|freaking|frickin|hell|heck|damn|bro|dude|man|lol|lmao|um+|uh+|like)\b/g,' ').replace(/\s+/g,' ').trim();
+   const yes=/^(yes|yeah|yea|yep|ya|yup|sure|ok|okay|of course|obviously|i did|i have|already|duh|kinda|a little|bet|deal|definitely|absolutely)( i (did|have))?\s*\??$/.test(s),
+    no=/^(no|nah|nope|not yet|i didn'?t|i haven'?t|never|not really|no i didn'?t|nope not yet)\b/.test(s)&&!/\b(you|u)\b/.test(s),
+    should=/should i|do i have to|do i need to|is it worth|what should i do|what do i do|how do i|how\b/.test(s),
+    yorn=/yes or no|answer (me|the question)|just answer/.test(s),why=/^(why|why\?|how come|for what)\b/.test(s)||/\bwhy (should|would|do)\b/.test(s),
+    idk=/^(idk|i don'?t know|dunno|maybe|not sure|i guess)\b/.test(s);
+   if(!(yes||no||should||yorn||why||idk))return null;
+   const on=(b.riv&&b.riv.n)||((alive().filter(x=>!x.you&&x!==b&&x.tribe===b.tribe)[0]||{}).n)||'someone';
+   const pk=a=>a[(Math.random()*a.length)|0];b._q=null;b._generic=0;b._act=null;
+   const A={
+    fort:{yes:['Nice, thank you! Keep going, every log counts.','Good. People notice who works. I noticed.'],
+     no:['Then yes, you should! Chop wood at the trees, then bring it to the FORT spot. Lazy people go home first.','Yeah, you should. Grab wood and hit the fort. The tribe is watching who helps.'],
+     should:['Yes! Chop wood at the trees, carry it to the FORT spot, press E. The tribe votes out whoever sits around.','Honestly? Yes. If you do not help, people will say you are lazy at Tribal.'],
+     why:['Because if it rains and we have no shelter, everyone gets grumpy, and grumpy people vote out the lazy one.','Because helping makes people trust you. Not helping gets your name written down.'],
+     idk:['Just go help. It is the easiest way to stay safe.']},
+    idol:{yes:['Ooh. Find anything? If you do, tell me first.','And? Anything? Do not hold out on me.'],
+     no:['You should. Whoever has the idol controls the vote. Look around the DIG spots.','Then go look! If '+on+' finds it first, we are in trouble.'],
+     should:['Yes. Check the DIG spots and anywhere that looks weird. An idol saves you from one vote.','Definitely. But do not get caught, people get suspicious when you wander off.'],
+     why:['Because an idol cancels the votes against you. It is the most powerful thing in the game.'],idk:['Think about it fast. Someone else is already looking.']},
+    wood:{yes:['Let us go! Follow me to the trees.'],no:['Okay, more wood for me.'],should:['Yeah! We need firewood or no fire tonight.'],why:['No wood, no fire, no cooked fish. Simple.'],idk:['Come on, it will be fun. Kind of.']},
+    fish:{yes:['Let us go! Last one to the water cleans the fish.'],no:['Fine, more fish for me.'],should:['Yes, we are low on food.'],why:['Because I am STARVING.'],idk:['Come on, it beats sitting here.']},
+    team:{yes:['Then it is official. You and me. Do not tell anyone.','Deal. I have your back at Tribal.'],no:['Wow. Okay. I will remember that.','Your loss. I was going to protect you.'],
+     should:['Yes! Two votes are better than one. Trust me.'],why:['Because alone, you are an easy target. Together, nobody can touch us.'],idk:['Think about it. The offer will not last forever.']},
+    trust:{yes:['Good. Who, though?'],no:['Smart. Trust nobody out here.'],should:['Trust a couple people, not everyone. That is how you last.'],why:['Because without allies, you are going home.'],idk:['That is dangerous. Pick someone soon.']},
+    vote:{yes:['Good. Then '+on+' it is. Do not change your mind.'],no:['Then who? Because I am thinking '+on+'.'],should:['I would vote '+on+'. They are the biggest threat.'],why:['Because '+on+' is dangerous. If we wait, they will come for us.'],idk:['Then go with '+on+'. Trust me.']},
+    gossip:{yes:['Spill it! Who said what?'],no:['Boring. Go find some.'],should:['Yes, knowing things keeps you safe. Ask around.'],why:['Information is power out here.'],idk:['Keep your ears open then.']},
+    challenge:{yes:['That is what I like to hear!'],no:['Then train! We cannot lose again.'],should:['Yes, winning keeps us all safe.'],why:['Losers go to Tribal. Simple.'],idk:['Just try your hardest.']},
+    yn:{yes:['Okay, good.','Great.'],no:['Okay, fair.','Hm, okay.'],should:['I think yes. Worth a try.'],why:['Just a feeling.'],idk:['Fair enough.']}};
+   const T=A[q]||A.yn;
+   if(q==='team'&&yes){b.trust=Math.min(10,(b.trust||5)+1.5);if(b.trust>=6)b.ally=true;try{sideUpd()}catch(e){}}
+   if(q==='team'&&no){b.trust=Math.max(0,(b.trust||5)-1)}
+   if((q==='wood'||q==='fish')&&yes)b._act={k:q,inv:1};
+   if(q==='fort'&&no)b.lazyNote=(b.lazyNote||0)+1;
+   if(yorn)return pk((T.should||T.yes).map(x=>x));
+   return pk(yes?T.yes:no?T.no:should?T.should:why?T.why:T.idk||T.should)}
+  function ccBrain(b,t){let r=null;try{r=ccFollow(b,t)}catch(e){}if(r==null)r=ccBrain0(b,t);try{const tp=ccQTopic(r);if(tp){b._q=tp;b._qT=Date.now()}else b._q=null}catch(e){}return r}
+  function ccBrain0(b,t){b._generic=0;b._act=null;const s=t.toLowerCase();if(/yesterday|last vote|betray/.test(s)&&b.memory&&b.memory.length)return 'I remember: '+b.memory.at(-1);const pk=a=>{let c=a.filter(x=>x!==b._lastR);if(!c.length)c=a;const r=c[(Math.random()*c.length)|0];b._lastR=r;return r},others=members(ME.tribe).filter(x=>x!==b&&!x.you&&alive().includes(x));
    const nm=others.find(x=>s.includes(x.n.toLowerCase().split(' ')[0]));const per=b.per;const warm=b.ally||b.trust>=6;const mem=m=>{b.memory=b.memory||[];if(b.memory.at(-1)!==m)b.memory.push(m);if(b.memory.length>8)b.memory.shift()};
    {const honest=b.ally||b.trust>=6,rel=(p,q)=>(p.rel&&p.rel[q.n])??5;
     if(nm&&/\b(lie|lying|lied|liar|trust|honest|truth|fake|snake|two.?faced|playing me|backstab)/.test(s)&&!/sabotage/.test(s)){const X=nm,sneaky=X.per==='schemer'||X._lied||X._lieV;
@@ -16015,7 +16056,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
      pool.sort(()=>Math.random()-.5);facts.push(...pool.slice(0,3));const rep=facts.join(' ');b._lied=lie;
      b.memory=b.memory||[];b.memory.push('I spied on '+X.n+' for you'+(lie?' (and I lied about it)':'')+': '+rep);if(b.memory.length>8)b.memory.shift();X.rel[b.n]=Math.max(0,(X.rel[b.n]??5)-.5);
      bubble(b,'Psst! Come here...',3000);story(b.n+' spied on '+X.n+' for you');say('INTEL from '+b.n+': "'+rep+'"')});return}
-   if(['follow','fort','wood','fish','camp'].includes(a.k)){if(a.no||!(b.ally||b.trust>=6))return;b.cmd=a.k;later(800,()=>bubble(b,{follow:'Right behind you!',fort:'On it, building the fort!',wood:'Going to chop wood!',fish:'Going fishing!',camp:'I will hang at camp.'}[a.k],2600))}
+   if(['follow','fort','wood','fish','camp'].includes(a.k)){if(a.no||!(b.ally||b.trust>=6||a.inv))return;b.cmd=a.k;later(800,()=>bubble(b,{follow:'Right behind you!',fort:'On it, building the fort!',wood:'Going to chop wood!',fish:'Going fishing!',camp:'I will hang at camp.'}[a.k],2600))}
   }
 
   async function ccClaude(b,t,history){const cs=window.__ccCS;if(!cs)throw Error('no');
