@@ -17644,7 +17644,19 @@ axHub=(o=>function(){const r=o.apply(this,arguments);try{const a=document.getEle
 // Local standard stroke play. Each golfer owns their ball, camera and physics state.
 (()=>{
  const roster=tourGolfers;
- let choice='';
+ let choice='', pendingEvent=null;
+ const events=[
+  {name:'Masters',venue:'Augusta National',key:'sig_azalea'},
+  {name:'The Open',venue:'St Andrews',key:'sig_standrews'},
+  {name:'Ryder Cup singles',venue:'Whistling Straits',key:'sig_straits',match:true},
+  {name:'U.S. Open',venue:'Pebble Beach',key:'sig_pebble'},
+  {name:'The Players',venue:'TPC Sawgrass',key:'sig_sawmill'}
+ ];
+ function standing(m,scores){
+  let lead=0;
+  for(let i=0;i<Math.min(scores.length,m.scores.length);i++)lead+=Math.sign(m.scores[i]-scores[i]);
+  return lead===0?'All square':Math.abs(lead)+(lead>0?' up':' down');
+ }
  const hub=golfHub;
  golfHub=function(){
   const ret=hub.apply(this,arguments),row=$('gbSpd');
@@ -17658,7 +17670,29 @@ axHub=(o=>function(){const r=o.apply(this,arguments);try{const a=document.getEle
   roster.forEach((r,i)=>select.add(new Option(r.n+' · '+r.style,i)));
   select.value=choice;select.onchange=()=>choice=select.value;
   label.append(select);row.after(label);
-  const refresh=()=>label.style.display=S.gb.speed===0?'block':'none';
+  const panel=document.createElement('div');
+  panel.style.cssText='margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  const eventList=document.createElement('select');
+  eventList.id='tourEvent';eventList.style.cssText=select.style.cssText;
+  events.forEach((e,i)=>eventList.add(new Option(e.name+' · '+e.venue,i)));
+  const play=document.createElement('button'),hint=document.createElement('small');
+  play.className='btn-go';play.id='tourStart';play.textContent='Play a pro · 9 holes';
+  hint.style.cssText='flex-basis:100%;font-weight:600';
+  const explain=()=>{
+   const e=events[eventList.value],r=roster[choice||0];
+   hint.textContent='Local exhibition against '+r.n+' · '+(e.match?'Win more holes. Tied holes are halved.':'Lowest total strokes wins.')+' You shoot first, then watch each reply.';
+  };
+  select.addEventListener('change',explain);eventList.onchange=explain;explain();
+  play.onclick=()=>{
+   const e=events[eventList.value];
+   if(!GCOURSES[e.key]||S.gb.speed!==0)return;
+   pendingEvent=e;
+   try{golfStart(e.key,null)}finally{pendingEvent=null}
+  };
+  panel.append(eventList,play,hint);label.after(panel);
+
+
+  const refresh=()=>{panel.style.display=S.gb.speed===0?'flex':'none';label.style.display=S.gb.speed===0?'block':'none'};
   row.addEventListener('click',refresh);refresh();return ret;
  };
  const partner=golfPartner;
@@ -17669,13 +17703,14 @@ axHub=(o=>function(){const r=o.apply(this,arguments);try{const a=document.getEle
  const start=golfStart;
  golfStart=function(k,pt){
   const r=start.apply(this,arguments);
-  if(GF&&!GF.speed&&!GF.bet&&!pt&&choice!==''&&S.gb.speed===0&&k!=='chaos'&&!GF.mp){
-   GF.match={pro:roster[choice],scores:[],hole:-1};
+  if(GF&&!GF.speed&&!GF.bet&&!pt&&(pendingEvent||choice!=='')&&S.gb.speed===0&&k!=='chaos'&&!GF.mp){
+   GF.match={event:pendingEvent,pro:roster[choice||0],scores:[],hole:-1};
   }
   return r;
  };
  const sum=a=>a.reduce((s,v)=>s+v,0);
  function init(g,m){
+  m.bar?.remove();m.capped=false;
   m.hole=g.hi;m.played=0;m.done=false;
   m.cpu={...g,rival:m.pro,ball:[0,0],introHole:g.hi,state:'aim',cam:null,roll:null,bn:null,flight:null,putt:false,strokes:0,score:[],lie:'tee',msg:''};
   const bar=document.createElement('div');bar.style.cssText='padding:8px 14px;background:#162e43;color:white;border-radius:10px;font-weight:900;text-align:center;font-size:14px';
@@ -17699,7 +17734,7 @@ axHub=(o=>function(){const r=o.apply(this,arguments);try{const a=document.getEle
   const lie=c.lie==='rough'?.74:c.lie==='sand'?(c.club===6?.9:.6):1;
   const power=c.putt?(dist+.25)/(16*(c.c.fast||1)):dist*.966/(GCLUBS[c.club][1]*lie);
   c.pow=Math.min(c.club===0?c.rival.drive:1.06,power);
-  c.acc=0;c.swingT=0;c.state='address';c.msg='';c.msgT=0;c.readyAt=now+900;
+  c.acc=0;c.swingT=0;c.state='address';c.msg='';c.msgT=0;c.readyAt=now+1200;
   golfUpd();
  }
  const holed=golfHoled;
@@ -17719,7 +17754,11 @@ axHub=(o=>function(){const r=o.apply(this,arguments);try{const a=document.getEle
    const row=table.insertRow();
    for(const value of [m.pro.n,...m.scores,sum(m.scores)])row.insertCell().textContent=value;
    const diff=sum(g.score)-sum(m.scores);
-   table.insertAdjacentText('afterend',diff===0?'Tied round':(diff<0?'You win':m.pro.n+' wins')+' by '+Math.abs(diff));
+   const title=m.event?m.event.name+' · ':'';
+   if(m.event?.match){
+    const result=standing(m,g.score);
+    table.insertAdjacentText('afterend',title+result+' · '+(result==='All square'?'½ point each':result.endsWith(' up')?'You win 1 point':m.pro.n+' wins 1 point'));
+   }else table.insertAdjacentText('afterend',title+(diff===0?'Tied round':(diff<0?'You win':m.pro.n+' wins')+' by '+Math.abs(diff)));
   }
   return result;
  };
@@ -17748,9 +17787,9 @@ axHub=(o=>function(){const r=o.apply(this,arguments);try{const a=document.getEle
    const you=sum(human.score)+(human.score.length>human.hi?0:human.strokes);
    const them=sum(m.scores)+(m.done?0:c.strokes);
    const finish=m.done&&human.state==='holed'&&human.hi===human.c.holes.length-1;
-   const turn=finish?(you===them?'Tie':you<them?'You win':m.pro.n+' wins'):GF.rival?m.pro.n+' shooting':human.state==='holed'?'Hole complete':'Your turn';
+   const turn=finish&&m.event?.match?'Match complete':finish?(you===them?'Tie':you<them?'You win':m.pro.n+' wins'):GF.rival?m.pro.n+' shooting':human.state==='holed'?'Hole complete':'Your turn';
    if(GF.rival)$('gSwing').disabled=true;else if($('gSwing').disabled)$('gSwing').disabled=false;
-   const text=turn+'   ·   You '+you+'   /   '+m.pro.n+' '+them+(m.done&&m.capped?' (12 stroke cap)':'');
+   const text=(m.event?m.event.name+' · ':'')+(m.event?.match?standing(m,human.score)+' · ':'')+turn+'   ·   You '+you+'   /   '+m.pro.n+' '+them+(m.done&&m.capped?' (12 stroke cap)':'');
    if(m.bar.textContent!==text)m.bar.textContent=text;
   }
   return loop.call(this,now);
