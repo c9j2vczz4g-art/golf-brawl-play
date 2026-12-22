@@ -15831,6 +15831,8 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    if(/challenge|win|immunity/.test(s))return pk(['We HAVE to win the next one.','I am fast in the water. Put me on the swim.','If we lose, someone is going home. Do not let it be us.']);
    if(nm)return pk([nm.n+'? Kind of hard to read.','I do not totally trust '+nm.n+'.',nm.n+' talks a lot. Not sure they mean it.']);
    if(/how are you|you good|you ok|how you doing/.test(s))return pk(['Tired, hungry, sunburned. Living the dream.','Honestly? Kind of paranoid.','Better now that someone is talking to me.']);
+   if(/\b(be|are we|stay)\b.{0,10}\bfriends?\b|\bbest friends?\b|\bbffs?\b|\bfriends\?/.test(s)){b.trust=Math.min(10,(b.trust||5)+.5);try{sideUpd()}catch(e){}return b.ally?pk(['We already are! Friends AND allies.','Duh. You are my favorite person on this island.']):pk(['Friends? Yeah, I would like that. Want to make it an alliance?','Sure! Out here a friend is worth more than coconuts.','Okay, friend. Just do not write my name down at Tribal.'])}
+   if(/about (yourself|you)\b|who are you|what are you like|tell me about u\b|your story/.test(s)){const bio={sweet:'I am the friendly one. I make everyone feel at home, and I hate drama.',brain:'I am the strategist. I watch everything and I always have a plan.',schemer:'Me? Just a regular, totally trustworthy person. Definitely no secret plans.',jock:'I am the athlete! I carry us in challenges and I eat a LOT of coconuts.'}[per]||'I am just here to have fun, make friends, and not get voted out.';return bio+' '+pk(['What about you?','Your turn. Why should I trust you?','So, what is your game plan?'])}
    {const tgt=()=>{const o=others.slice().sort((x,y)=>(x.trust||5)-(y.trust||5));return o[0]};const fr=()=>{const o=others.slice().sort((x,y)=>(y.trust||5)-(x.trust||5));return o[0]};
     if(/(who|anyone|any1).{0,30}(not like|dont like|don't like|hate|annoy|bug|worst|trust least|sus|suspicious|cant stand|can't stand)/.test(s)||/(not like|dont like|don't like|hate).{0,12}(here|anyone|who)/.test(s)){if(!b.dis||!others.includes(b.dis))b.dis=tgt();const t=b.dis;if(t&&b._told===t)return pk(['Like I said, '+t.n+'. I have not changed my mind.','Still '+t.n+'. Nothing has changed.']);if(t&&warm)b._told=t;if(!t)return 'Honestly? Everyone is fine so far.';return warm?pk(['Between us? '+t.n+'. Something feels off.','Do not tell anyone... '+t.n+' rubs me the wrong way.',t.n+'. They keep sneaking off alone.']):pk(['Why would I tell YOU that?','Nice try. Earn my trust first.','Hmm. Maybe '+t.n+'. Maybe not. We just met.'])}
     if(/(who|anyone).{0,20}(like|trust|best|favorite|favourite|close|friends with)/.test(s)){const f=fr();if(!f)return 'You, I guess!';return pk(['I get along with '+f.n+' pretty well.',f.n+' seems solid. Why, you thinking alliance?','Honestly, '+f.n+'. And maybe you.'])}
@@ -15857,7 +15859,24 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
      schemer:['Totally. One hundred percent. Absolutely. Now, about '+on+'...','Sure, sure. Hey, keep this between us: '+on+' is next.','Ha. You and me should run this game.'],
      jock:['Ha, okay! Anyway, we HAVE to win the next challenge.','Cool cool. Want to go chop wood? I need a workout.','Sure. Just do not slow us down in the challenge, haha.']};
     return pk(P[per]||['Fair enough. What do you think about the vote, though?','Ha, okay. So who are you trusting right now?','I hear you. Have you helped with the fort yet?','Mm-hm. Got any gossip about '+on+'?','True. Hey, have you looked for the idol?'])}}
-  try{window.__ccBrain=ccBrain}catch(e){}
+
+  async function ccClaude(b,t,history){const cs=window.__ccCS;if(!cs)throw Error('no');
+   const mates=alive().filter(x=>!x.you&&x!==b&&(merged||x.tribe===b.tribe)).map(x=>x.n);
+   let st='';try{const tr=merged?0:ME.tribe;st='Day '+day+'. Tribe food '+(S.food?S.food[tr]:'?')+', firewood '+(S.wood?S.wood[tr]:'?')+', fort level '+(S.fort?S.fort[tr]:'?')+' of 4.'}catch(e){}
+   const hist=(history||[]).slice(-8).map(m=>(m.role==='user'?'Player: ':b.n+': ')+m.content).join('\n');
+   const prompt='You are '+b.n+', a contestant on "Castaway Clash", a cartoon island reality-show game for kids (like a friendly Survivor). Stay in character, never mention being an AI or a game program. Keep it kid-friendly: no swearing, no violence beyond cartoon slapstick, no romance.\n'+
+    'Your personality: '+(b.per||'normal')+'. Your trust in the player: '+Math.round(b.trust||5)+'/10'+(b.ally?' (you are ALLIES with the player)':'')+'.\n'+
+    'Other castaways on your tribe: '+(mates.join(', ')||'none')+'. '+(b.dis?'You privately dislike '+b.dis.n+' and stay consistent about it. ':'')+(b.idol?'You secretly have a hidden immunity idol; never admit it unless you fully trust the player (9+). ':'')+'\n'+st+'\n'+
+    'Things you remember about the player: '+((b.memory&&b.memory.length)?b.memory.join(' | '):'nothing yet')+'.\n'+
+    'How to talk: answer EXACTLY what the player just said, whatever it is (game strategy, random questions, jokes, weird stuff, homework-style questions, nonsense). Be genuinely funny, witty and clever, like a fun reality-show character, with your own personality and opinions. If it is a real question, give a smart, correct answer in character. If it is silly, play along and be hilarious. Answer questions about other castaways by name. Never be bland, never dodge, never repeat yourself. 1 to 3 short sentences, under 45 words. If the player is rude your trust drops; if kind, helpful or making a fair deal it rises. If the player says something not okay for kids, playfully change the subject.\n'+
+    (hist?'Conversation so far:\n'+hist+'\n':'')+'Player: '+t+'\n'+
+    'Reply ONLY with JSON: {"reply": string, "trust": -1|0|1, "remember": string or null (a short fact to remember about the player, written as "you ..."), "dislike": a castaway name or null}';
+   const v=await cs.json(prompt,{cache:false,modelTier:'default'});
+   if(!v||typeof v.reply!=='string'||!v.reply.trim())throw Error('bad');
+   const d=+v.trust;if(d===1||d===-1){b.trust=Math.max(0,Math.min(10,(b.trust||5)+d*.5));try{sideUpd()}catch(e){}}
+   if(typeof v.remember==='string'&&v.remember.trim()){b.memory=b.memory||[];b.memory.push(v.remember.trim().slice(0,90));if(b.memory.length>8)b.memory.shift()}
+   if(typeof v.dislike==='string'){const o=alive().find(x=>!x.you&&x!==b&&x.n.toLowerCase()===v.dislike.toLowerCase());if(o)b.dis=o}
+   return v.reply.trim().slice(0,260)}
   function chat(b){
    return new Promise(resolve=>{
     const box=P('<div class="ccT">'+esc(b.n)+' · Camp chat</div><div class="ccS">Type anything and hit Send. Use Plan a vote for binding deals.</div>'+
@@ -15880,7 +15899,13 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
      try{mkW();islandAI.onerror=()=>aiOff('Smart AI could not load on this device. Quick replies still work.');
       islandAI.onmessage=({data})=>{if(closed)return;if(data.error){aiOff('Smart AI could not load on this device. Quick replies still work.');return}if(data.mb!=null){status.textContent='Downloading Smart AI · '+data.mb+' / 388 MB';return}if(data.ready){clearTimeout(timer);window.__ccAIok=1;aiOn=true;aiB.disabled=false;aiB.textContent='Smart AI: ON';status.textContent='Smart AI on. If it takes over 20 seconds, quick replies take over.'}};
       timer=setTimeout(()=>aiOff('Smart AI took too long to load. Quick replies still work.'),240000);islandAI.postMessage(null)}catch(e){aiOff('Smart AI is not supported here. Quick replies still work.')}};
+    const csOn=()=>!!window.__ccCS&&!window.__ccNoClaude;
+    if(window.__ccCS){aiB.textContent=csOn()?'Claude AI: ON':'Claude AI: OFF';status.textContent=(csOn()?'Claude AI on · ':'')+Math.round(b.trust)+' trust';aiB.onclick=()=>{window.__ccNoClaude=!window.__ccNoClaude;aiB.textContent=csOn()?'Claude AI: ON':'Claude AI: OFF';status.textContent=csOn()?'Claude AI on. Castaways really listen now.':'Quick replies on.'}}
     form.onsubmit=e=>{e.preventDefault();if(closed||busy)return;const t=input.value.trim();if(!t)return;input.value='';
+     if(csOn()){const qr=ccBrain(b,t);busy=true;send.disabled=input.disabled=true;status.textContent=b.n+' is thinking...';let fin0=false;
+      const fin=r=>{if(fin0)return;fin0=true;clearTimeout(tm);busy=false;send.disabled=input.disabled=false;if(closed)return;add(t,r);status.textContent='Claude AI on · '+Math.round(b.trust)+' trust';try{input.focus()}catch(e){}};
+      const tm=setTimeout(()=>fin(qr),20000);
+      ccClaude(b,t,history).then(fin).catch(err=>{if(err&&(err.code==='not_granted'))window.__ccNoClaude=1;fin(qr)});return}
      const qr=ccBrain(b,t);if(!aiOn||!islandAI||!b._generic){add(t,qr);return}
      busy=true;send.disabled=input.disabled=true;status.textContent=b.n+' is thinking...';
      timer=setTimeout(()=>{if(closed)return;add(t,ccBrain(b,t));aiOff('Smart AI was too slow on this device, so it is off now. Quick replies are on.')},20000);
@@ -16589,6 +16614,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
  season().catch(e=>{console.warn('castaway',e);if(!run||recover())return;try{ask('<div class="ccT">A storm rolled in!</div><div class="ccS">The season had to stop. Try again?</div>',[['Play again'],['Exit','#6d4c41']]).then(i=>{bye();const x=document.getElementById('axO');x&&x.remove();if(i===0)castawayClash()})}catch(_){}})}
 window.castawayClash=castawayClash;
 {const ah3=axHub;axHub=function(){ah3.apply(this,arguments);try{const r=document.getElementById('gbMore');if(r&&!document.getElementById('axCC')){const b=document.createElement('button');b.id='axCC';b.textContent='🏝️ Castaway Clash';b.style.cssText='padding:10px 16px;border-radius:12px;border:0;background:#2e7d32;color:#fff;font-weight:900;font-size:15px;cursor:pointer';b.onclick=()=>castawayClash();const sp=r.querySelector('span.small');if(sp)r.insertBefore(b,sp);else r.appendChild(b)}}catch(e){}}}
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('sample').then(x=>{window.__ccCS=x||null}).catch(()=>{})}catch(e){}
 
 /* v194 — smarter cooking/baking judging: balance, texture, technique, creativity, restraint (REQ-001) */
 function fcJ2(items,A){items=(items||[]).filter(i=>i&&FC_ING[i.id]);const c=i=>FC_ING[i.id].c,cl=v=>Math.max(0,Math.min(1,v));
