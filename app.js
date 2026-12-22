@@ -15816,7 +15816,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     }catch(err){postMessage({error:String(err)})}
    };
   }
-  function ccBrain(b,t){const s=t.toLowerCase();if(/promise|yesterday|last vote|remember|betray/.test(s)&&b.memory.length)return b.voice+', '+b.memory.at(-1);const pk=a=>a[(Math.random()*a.length)|0],others=members(ME.tribe).filter(x=>x!==b&&!x.you&&alive().includes(x));
+  function ccBrain(b,t){const s=t.toLowerCase();if(/promise|yesterday|last vote|remember|betray/.test(s)&&b.memory.length)return b.voice+', '+b.memory.at(-1);const pk=a=>{let c=a.filter(x=>x!==b._lastR);if(!c.length)c=a;const r=c[(Math.random()*c.length)|0];b._lastR=r;return r},others=members(ME.tribe).filter(x=>x!==b&&!x.you&&alive().includes(x));
    const nm=others.find(x=>s.includes(x.n.toLowerCase().split(' ')[0]));const per=b.per;const warm=b.ally||b.trust>=6;
    if(/\b(hi|hey|hello|yo|sup|wassup|whats up|what's up)\b/.test(s))return pk(warm?['Hey! Good to see you.','Yo! Was hoping you would come by.','Hey hey. What is on your mind?']:['Oh. Hi.','Hey. What do you want?','Hello... can I help you?']);
    if(/vote|voting|tribal|boot|eliminat|get rid|target/.test(s)){if(nm)return warm?pk(['Honestly? I have thought about '+nm.n+' too.','Keep your voice down... but yeah, '+nm.n+' worries me.','If you are voting '+nm.n+', I could see that.']):pk(['Why would I tell you that?','Not sure yet. Why, are you voting '+nm.n+'?','Maybe. Maybe not.']);
@@ -15828,8 +15828,26 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
    if(/challenge|win|immunity/.test(s))return pk(['We HAVE to win the next one.','I am fast in the water. Put me on the swim.','If we lose, someone is going home. Do not let it be us.']);
    if(nm)return pk([nm.n+'? Kind of hard to read.','I do not totally trust '+nm.n+'.',nm.n+' talks a lot. Not sure they mean it.']);
    if(/how are you|you good|you ok|how you doing/.test(s))return pk(['Tired, hungry, sunburned. Living the dream.','Honestly? Kind of paranoid.','Better now that someone is talking to me.']);
+   {const tgt=()=>{const o=others.slice().sort((x,y)=>(x.trust||5)-(y.trust||5));return o[0]};const fr=()=>{const o=others.slice().sort((x,y)=>(y.trust||5)-(x.trust||5));return o[0]};
+    if(/(who|anyone|any1).{0,20}(not like|dont like|don't like|hate|annoy|bug|worst|trust least|sus|suspicious|cant stand|can't stand)/.test(s)||/(not like|dont like|don't like|hate).{0,12}(here|anyone|who)/.test(s)){const t=tgt();if(!t)return 'Honestly? Everyone is fine so far.';return warm?pk(['Between us? '+t.n+'. Something feels off.','Do not tell anyone... '+t.n+' rubs me the wrong way.',t.n+'. They keep sneaking off alone.']):pk(['Why would I tell YOU that?','Nice try. Earn my trust first.','Hmm. Maybe '+t.n+'. Maybe not. We just met.'])}
+    if(/(who|anyone).{0,20}(like|trust|best|favorite|favourite|close|friends with)/.test(s)){const f=fr();if(!f)return 'You, I guess!';return pk(['I get along with '+f.n+' pretty well.',f.n+' seems solid. Why, you thinking alliance?','Honestly, '+f.n+'. And maybe you.'])}
+    if(/(do you|you).{0,8}(like|trust) me/.test(s))return warm?pk(['Yeah, I do. You have been good to me.','I trust you more than most people here.']):b.trust<=3?pk(['Not really, if I am honest.','You have not given me a reason to yet.']):pk(['Jury is still out.','Kind of? Keep showing up and we will see.']);
+    if(/^((uh+|um+|huh|wh?at|wut|wat|wdym|hm+|eh|bruh)\W*\s*)+$/.test(s)||/^\?+$/.test(s)||/what do (you|u) mean|wdym|i dont get it|i don't get it|confus/.test(s))return pk(['Sorry, I am rambling. Ask me about the vote, the idol, or who you can trust.','Ha, I mean... who are you thinking about voting?','Never mind. What do you want to know?']);
+    if(/\b(stupid|dumb|idiot|loser|shut up|ugly|hate you|annoying|trash)\b/.test(s)){b.trust=Math.max(0,(b.trust||5)-1);try{sideUpd()}catch(e){}return pk(['Wow. Okay. I will remember that.','Rude! Watch it, or your name comes up at Tribal.','Real nice. Everyone is going to hear about this.'])}
+    if(/\b(nice|cool|awesome|great|love you|you rock|smart|funny|best)\b/.test(s)&&/\b(you|ur|your|you're|youre)\b/.test(s)){b.trust=Math.min(10,(b.trust||5)+.5);try{sideUpd()}catch(e){}return pk(['Aw, thanks! You are not so bad yourself.','Stop it, you are making me blush.','Flattery works on me. Just so you know.'])}
+    if(/secret|tell me something|gossip|tea|rumor|rumour/.test(s)){const t=tgt();return warm&&t?pk(['Okay... I saw '+t.n+' digging near the trees last night.','Rumor is '+t.n+' is making deals with everyone.',t.n+' told me they want you gone. Just saying.']):pk(['I do not spill secrets to people I just met.','Get me some food and maybe I will talk.'])}
+    if(/where|wher/.test(s))return pk(['Firewood is by the fallen log. The fort spot has the orange sign.','Coconuts are under the tall palms, fish off the rocks.','If you mean the idol... look where the shadows of the trees cross.']);
+    if(/^(why|y)\b/.test(s))return pk(['Because out here, everyone is playing a game.','Just a feeling. Trust your gut.','You will see at Tribal.']);
+    if(/^(yes|yeah|yep|ya|ok|okay|sure|deal|bet)\W*$/.test(s))return pk(['Good. Then we understand each other.','Cool. Do not make me regret it.','Great, I will hold you to that.']);
+    if(/^(no|nah|nope)\W*$/.test(s))return pk(['Okay, your call.','Fine. But think about it.','Wow, cold.']);
+    if(/thank|thx|ty\b/.test(s))return pk(['Anytime.','No problem. You owe me one, though.','Of course!']);
+    if(/sorry|my bad|apolog/.test(s))return pk(['It is fine. Just do not do it again.','Apology accepted. For now.']);
+    if(/joke|funny|lol|lmao|haha/.test(s))return pk(['Why did the coconut get voted out? It was too nutty.','Ha! Okay, you are funny. I will keep you around.','Laughing is the only thing keeping me sane out here.']);
+    if(/bored|boring|tired/.test(s))return pk(['Same. Want to go chop wood together?','Let us go fishing. Beats sitting here.']);
+   }
    if(/\?$/.test(s))return pk(['Good question. I will think about it.','I do not know... what do you think?','Ask me again tonight.']);
-   return pk(per==='sweet'?['Aww, I like talking to you.','You are so easy to talk to.']:per==='brain'?['Interesting. I am noting that.','Hm. That changes things.']:per==='schemer'?['Totally. One hundred percent. Absolutely.','Sure... sure.']:['Fair enough.','Ha, true.','Okay, I hear you.'])}
+   return pk(per==='sweet'?['Aww, I like talking to you.','You are so easy to talk to.']:per==='brain'?['Interesting. I am noting that.','Hm. That changes things.']:per==='schemer'?['Totally. One hundred percent. Absolutely.','Sure... sure.']:['Fair enough. What do you think about the vote, though?','Ha, okay. So who are you trusting right now?','I hear you. Have you helped with the fort yet?','Mm-hm. Got any gossip?','True. Hey, have you looked for the idol?'])}
+  try{window.__ccBrain=ccBrain}catch(e){}
   function chat(b){
    return new Promise(resolve=>{
     const box=P('<div class="ccT">'+esc(b.n)+' · Camp chat</div><div class="ccS">Type anything and hit Send. Use Plan a vote for binding deals.</div>'+
