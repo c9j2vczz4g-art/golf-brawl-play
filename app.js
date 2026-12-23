@@ -24090,6 +24090,32 @@ function fckJudge(items,RZ){const L=[],D=[],cat=id=>(FC_ING[id]||{}).c;let dT=0,
  return {L,D,dT:Math.max(-.35,Math.min(.15,dT)),dTech:Math.max(-.3,Math.min(.15,dTech)),dCre:Math.max(0,Math.min(.15,dCre))}}
 fc2Analyze=(o=>function(items,RZ){const A=o.apply(this,arguments);try{if(A.empty)return A;const K=fckJudge(items,RZ);A.likes=K.L;A.dislikes=K.D;
  if(typeof A.taste==='number')A.taste=Math.max(0,Math.min(1,A.taste+K.dT));if(A.J2){A.J2.tech=Math.max(0,Math.min(1,A.J2.tech+K.dTech));A.J2.cre=Math.max(0,Math.min(1,A.J2.cre+K.dCre))}}catch(e){console.warn('fck',e)}return A})(fc2Analyze);
+/* v319: bake judging — flavors mixed into the dough count as the dish's filling/flavor, judges use the real dish name, no starch side expected in baking */
+try{fc2Analyze=(o=>function(items,RZ){const A=o.apply(this,arguments);try{if(A&&!A.empty&&typeof A.taste==='number'){if(A.pMissing)A.taste=Math.min(A.taste,.35);else if(A.pDone==='raw')A.taste=Math.min(A.taste,.12);else if(A.pDone==='burnt')A.taste=Math.min(A.taste,.2);if(A.pMissing||A.pDone==='raw'||A.pDone==='burnt')A.rand=Math.min(A.rand,.45);
+  const cl=x=>Math.max(0,Math.min(1,x)),cat=i=>(FC_ING[i.id]||{}).c,food=(items||[]).filter(i=>i&&!i.mixV&&!['sauce','spice'].includes(cat(i)));
+  if(A.pMissing){A.taste=Math.min(A.taste,.3);A.pres=Math.min(A.pres,.6);A.rand=Math.min(A.rand,.35)}
+  else if(A.eqOk===false)A.rand=cl(A.rand-.12);
+  if(A.pDone==='under'||A.pDone==='over')A.taste=Math.min(A.taste,.74);
+  if(food.length>9){A.taste=cl(A.taste*.7);A.pres=cl(A.pres-.15);A.junk=1}
+  if(new Set(food.filter(i=>cat(i)==='protein').map(i=>i.id)).size>=3){A.taste=cl(A.taste-.1);A.proteinPile=1}}}catch(e){}return A})(fc2Analyze)}catch(e){}
+try{fc2Analyze=(o=>function(items,RZ){if(!window.FCB||!Array.isArray(items))return o.apply(this,arguments);
+ const ex=items.slice();items.forEach(i=>{if(i&&Array.isArray(i.mixIn))i.mixIn.forEach(x=>{if(FC_ING[x]&&!ex.some(e=>e&&e.mixV&&e.id===x))ex.push({id:x,cook:1,mixV:1})})});
+ const A=o.call(this,ex,RZ);
+ try{if(A&&!A.empty){const ok=i=>i&&i.vn&&(i.cook||0)>=.6&&(i.cook||0)<=1.5;const b=items.find(i=>ok(i)&&RZ&&i.id===RZ.protein)||items.find(ok);if(b){A.pName=b.vn.toLowerCase();A.bakeName=b.vn}
+  if(A.J2&&items.some(i=>i&&FCB.bases.includes(i.id)))A.J2.bal=Math.min(1,A.J2.bal+.2);
+  const cl=x=>Math.max(0,Math.min(1,x)),fl=ex.filter(e=>e&&e.mixV).length;if(fl){if(!A.season){A.season=fl;A.taste=cl(A.taste+.2*({perfect:1,under:.5,over:.5}[A.pDone]||0))}}
+  if(!A.garnish){const tp=items.find(i=>i&&FC_ING[i.id]&&['fruit','spice'].includes(FC_ING[i.id].c));if(tp){A.garnish=FC_ING[tp.id].n.toLowerCase();A.pres=cl(A.pres+.24)}}}}catch(e){}
+ return A})(fc2Analyze)}catch(e){console.warn('v319 analyze',e)}
+try{fc2Crit=(o=>function(j,A,dish){let s=o.apply(this,arguments);try{s=s.replace('Okay, An Empty','Okay, an empty');s=s.replace(/(But )(Too|The|This|There|It|Where's|Brave|Using|Half|Everything|Cook|Less|You|Your|That|A|An)\b/g,(m,a,w)=>a+w.charAt(0).toLowerCase()+w.slice(1));
+ if(A&&!A.empty&&A.junk&&!/too many|junk|whole pantry/i.test(s))s=s.trim()+' '+({blaze:'Dude, there is WAY too much going on here!',isa:'This plate is a junk drawer. Pick a few things and do them well.',dar:'Too many ingredients. I cannot even find the dish.'}[j]||'Way too much on this plate.');
+ if(A&&!A.empty&&A.proteinPile&&!/protein/i.test(s))s=s.trim()+' Three different proteins on one plate? Pick one star.';
+ if(A&&!A.empty&&A.pMissing&&!/I don't see any/.test(s))s=s.trim()+` And where is the ${A.pName}? That was the whole challenge!`;
+ if(A&&!A.empty&&!A.pMissing&&(A.pDone==='raw'||A.pDone==='burnt')&&!/\braw\b|burn|scorch|charcoal/i.test(dish?s.split(dish).join(''):s))s=s.trim()+' '+(A.pDone==='raw'?`And this ${A.pName} is raw. I can't eat this.`:`And this ${A.pName} is burnt black.`);
+ if(window.FCB){s=s.replace('It needs seasoning — a sauce or spice to wake it up.','It needs a flavor: fruit, chocolate or spice mixed in, or a glaze on top.').replace('it needs seasoning — a sauce or spice to wake it up.','it needs a flavor: fruit, chocolate or spice mixed in, or a glaze on top.').replace(/([Ii])t needs something fresh on top\./,'$1t needs a topping: fresh fruit, icing or a dusting of sugar.').replace(/The fresh (.+?) on top gives a bright pop\./,'The $1 on top is a lovely finish.')}}catch(e){}return s})(fc2Crit)}catch(e){}
+window.__fcDish=(a,b)=>fc2DishName(a,b);window.__fcAn=(a,b)=>fc2Analyze(a,b);window.__fcCrit=(j,A,d)=>fc2Crit(j,A,d);
+try{fc2DishName=(o=>function(items,RZ){let s=o.apply(this,arguments);try{if(!window.FCB||!Array.isArray(items))return s;const bb=items.find(i=>i&&FCB.bases.includes(i.id));if(bb&&FC_ING[bb.id]&&((bb.cook||0)<.3||(bb.cook||0)>1.5))return s.replace(/(?:Golden Baked|Waffled|Crêpe-Style|Doughnut-Fried|Custard-Soaked) /,'').replace(FC_ING[bb.id].n,((bb.cook||0)<.3?'Raw ':'Burnt ')+FC_ING[bb.id].n);
+ const b=items.find(i=>i&&i.vn&&(i.cook||0)>=.6&&(i.cook||0)<=1.5);if(!b||!FC_ING[b.id])return s;
+ const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const r=new RegExp('(?:(?:Golden Baked|Waffled|Crêpe-Style|Doughnut-Fried|Custard-Soaked) )?'+esc(FC_ING[b.id].n));return r.test(s)?s.replace(r,b.vn):b.vn+(s.includes(' with ')?s.slice(s.indexOf(' with ')):'')}catch(e){}return s})(fc2DishName)}catch(e){console.warn('v319 name',e)}
 /* judges explain: one thing they liked, one thing that hurt you */
 fc4Roast=(o=>function(A,q,ji){let ln=o.apply(this,arguments);try{if(!A||A.empty)return ln;const k=ji==null?0:ji,Lk=A.likes||[],Dk=A.dislikes||[];let add='';
  const like=Lk.length?Lk[k%Lk.length]:null,dis=Dk.length?Dk[k===2?0:(k+1)%Dk.length]:null;const cap=s=>{s=s.charAt(0).toUpperCase()+s.slice(1);return /[.!?]$/.test(s)?s:s+'.'};
@@ -24962,3 +24988,4 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>setTi
  const iv=setInterval(()=>{try{if(legacyOn()&&!window.__gcLegacy&&typeof window.gbHome==='function')window.gbHome();
   const h=document.getElementById('gbHome');if(document.getElementById('gcI')||h&&h.offsetParent||Date.now()-t0>9000){lift();clearInterval(iv)}}catch(e){lift();clearInterval(iv)}},120);
  setInterval(()=>{try{if(!window.__gcLegacy&&legacyOn()&&!document.getElementById('axO')&&typeof window.gbHome==='function')window.gbHome()}catch(e){}},1500)})();
+
