@@ -119,14 +119,14 @@ Every item has a number so you can point at it.
 ~~82. Rain catcher for water.~~ **CUT**
 
 ### B4. Building
-83. More build pieces: rope bridge, treehouse platform, zipline, lookout, slide, gate, drawbridge, banner, storage chest, raft.
+~~83. More build pieces: rope bridge, treehouse platform, zipline, lookout, slide, gate, drawbridge, banner, storage chest, raft.~~ **CUT**
 84. Build snapping that's easy on iPad (tap to place, drag to rotate).
-85. Blueprints: one-tap build of cool forts (castle, treehouse, pirate ship hut) if you have the wood.
-86. Fort ratings: castaways vote the best fort, and the winner gets a food reward.
-87. Fort decorations: torches, flags, shells, skull-shaped rocks.
-88. Night lighting so forts glow at night.
-89. Other tribes can see and comment on your fort.
-90. Weather damage: storms knock off loose pieces unless you build them strong.
+~~85. Blueprints: one-tap build of cool forts (castle, treehouse, pirate ship hut) if you have the wood.~~ **CUT**
+~~86. Fort ratings: castaways vote the best fort, and the winner gets a food reward.~~ **CUT**
+~~87. Fort decorations: torches, flags, shells, skull-shaped rocks.~~ **CUT**
+~~88. Night lighting so forts glow at night.~~ **CUT**
+~~89. Other tribes can see and comment on your fort.~~ **CUT**
+~~90. Weather damage: storms knock off loose pieces unless you build them strong.~~ **CUT**
 
 ### B5. Social game and castaways
 91. Each castaway has a real backstory, job and home town, and they bring it up in chat.
