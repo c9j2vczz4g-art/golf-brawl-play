@@ -8448,10 +8448,10 @@ function g77Rock(c,k){const v=k<.5?0:1;g77Rock.P=g77Rock.P||[];if(!g77Rock.P[v])
 
 /* v65: play with friends — join code rooms via the artifact `room` capability (presence only) */
 (()=>{
-const MP={room:null,lobby:null,code:'',name:'',col:'#2f6fe0',peers:[],trs:{},last:'',lastT:0,status:'off'};window.PQMP=MP;window.PQMPF={join:(code,name)=>{MP.code=clean(code,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(name!=null)MP.name=clean(name,14).trim()||MP.name||'Player';if(!MP.name)MP.name='Player';if(MP.code.length<3)return false;keep();join();return true},leave:()=>leave(),newCode:()=>code4(),send:()=>send(true),cleanName:v=>clean(v,14)};
+const MP={room:null,lobby:null,code:'',name:'',col:'#2f6fe0',peers:[],trs:{},last:'',lastT:0,status:'off'};window.PQMP=MP;setTimeout(()=>{try{const s=JSON.parse(localStorage.getItem('gb_mp')||'{}');if(!MP.room&&s.code&&s.code.length>=3&&s.at&&Date.now()-s.at<3*864e5&&window.PQMPF){PQMPF.join(s.code,s.name||MP.name);const t=document.createElement('div');t.textContent='Back in your party ('+s.code+'). Your friend joins automatically when they open the site.';t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;background:#1b5e20;color:#fff;font:800 15px Nunito,system-ui;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px #0006;pointer-events:none';document.body.appendChild(t);setTimeout(()=>t.remove(),6000)}}catch(e){console.warn('rejoin',e)}},1800);window.PQMPF={join:(code,name)=>{MP.code=clean(code,8).toUpperCase().replace(/[^A-Z0-9]/g,'');if(name!=null)MP.name=clean(name,14).trim()||MP.name||'Player';if(!MP.name)MP.name='Player';if(MP.code.length<3)return false;keep();join();return true},leave:()=>{MP.code='';keep();try{localStorage.removeItem('gb_lead')}catch(e){}return leave()},newCode:()=>code4(),send:()=>send(true),cleanName:v=>clean(v,14)};
 const COLS=['#ffffff','#ffd400','#ff8a1f','#e5222b','#ff3d9a','#ffa6c9','#8e44ad','#b57cff','#3b2fb8','#2f6fe0','#4fc3ff','#14b8a6','#66e3b0','#27ae60','#a6e22e','#8a5a33','#1a1a1f','#8e949e','#d4a017','#7a1f3d'];
 try{const s=JSON.parse(localStorage.getItem('gb_mp')||'{}');MP.name=s.name||'';MP.col=s.col||COLS[Math.floor(Math.random()*COLS.length)];MP.code=s.code||''}catch(e){}
-const keep=()=>{try{localStorage.setItem('gb_mp',JSON.stringify({name:MP.name,col:MP.col,code:MP.code}))}catch(e){}};
+const keep=()=>{try{localStorage.setItem('gb_mp',JSON.stringify({name:MP.name,col:MP.col,code:MP.code,at:MP.code?Date.now():0}))}catch(e){}};
 const clean=(v,n)=>String(v==null?'':v).replace(/[^\w .'\-]/g,'').slice(0,n);
 const okCol=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#888888';
 const num=v=>typeof v==='number'&&isFinite(v)?v:0;
@@ -20852,7 +20852,7 @@ function ccCore(b,t){
   if(NET){const NT={t:0,seen:NET._seenR??=new Set(),fh:{}};NET._split=0;BOTS.forEach(b=>{b._fol=null});
    const cb=document.createElement('button');cb.textContent='Chat with friends';cb.style.cssText='position:absolute;right:16px;bottom:124px;z-index:30;font:900 13px Nunito,Arial;background:#1565c0;color:#fff;border:3px solid #fff;border-radius:14px;padding:8px 12px;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer;display:none';(UI.cv.parentElement||document.body).appendChild(cb);
    let chatEl=null;const chatOpen=to=>{if(chatEl||done)return;talkOpen=true;roam=false;const d=chatEl=document.createElement('div');d.style.cssText='position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;background:#fff8e1;border:3px solid #1565c0;border-radius:14px;padding:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto;font:800 14px Nunito';d.innerHTML='<input maxlength="80" placeholder="Say something to '+esc(to?to.n:'your friends')+'" style="font:800 15px Nunito;width:min(320px,62vw);padding:8px;border-radius:10px;border:2px solid #90caf9"><button class="ccB" style="background:#1565c0">Send</button><button class="ccB" style="background:#9e9e9e">Close</button>';UI.hud.appendChild(d);
-    const inp=d.querySelector('input'),[bs,bx]=d.querySelectorAll('button');const end=()=>{d.remove();chatEl=null;talkOpen=false;if(!done)roam=true};
+    const inp=d.querySelector('input'),[bs,bx]=d.querySelectorAll('button');const end=()=>{if(d.__x)return;d.__x=1;d.remove();chatEl=null;talkOpen=false;KB.eT=0;KB.e=0;window.__ccTalkCD=Date.now()+700;if(!done)roam=true;try{inp.blur();window.focus()}catch(e){}};d.__end=end;
     const send=()=>{let t=inp.value.replace(/\s+/g,' ').trim().slice(0,80);if(!t)return end();if(BADW.test(t.toLowerCase()))t='(the island wind blew that word away)';NET.my.chat={i:Date.now(),t,to:to?to.n:''};NET.pub(true);bubble(ME,t,4500);say('You: "'+t+'"');end()};
     const menu=document.createElement('select');menu.style.cssText='width:100%;min-height:38px;font:800 14px system-ui;max-width:420px';
     menu.add(new Option('Camp comedy · choose a line',''));
@@ -20864,6 +20864,8 @@ function ccCore(b,t){
     menu.onchange=()=>{if(menu.value)inp.value=menu.value};d.append(menu);
     bs.onclick=send;bx.onclick=end;inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')send();if(e.key==='Escape')end()};setTimeout(()=>{try{inp.focus()}catch(e){}},30)};
    NET.chatOpen=chatOpen;cb.onclick=()=>chatOpen(null);
+   addEventListener('keydown',e=>{if(e.key==='Escape'&&chatEl&&chatEl.__end)chatEl.__end()});
+   {let stuck=0;const sw=setInterval(()=>{if(done){clearInterval(sw);return}const open=chatEl||document.querySelector('.ccT')||(typeof panel!=='undefined'&&panel&&panel.isConnected&&panel.offsetParent);if(talkOpen&&!open){if(++stuck>=3){talkOpen=false;roam=true;stuck=0}}else stuck=0},500)}
    const fhDraw=(n,p)=>{let h=NT.fh[n];if(p.hx==null){if(h&&h._m){h._m.forEach(m=>m.parent&&m.parent.remove(m));h._m=[]}if(h&&h.sp){h.sp.visible=false}return}
     if(!h)h=NT.fh[n]={x:p.hx,z:p.hz,stage:-1};const st=Math.max(0,Math.min(3,p.hs|0));if(h.x!==p.hx||h.z!==p.hz||h.stage!==st){(h._m||[]).forEach(m=>m.parent&&m.parent.remove(m));h._m=[];h.x=p.hx;h.z=p.hz;h.stage=Math.max(1,st);try{shelter(h)}catch(e){}h.stage=st;
      if(!h.sp){h.sp=ccSign(n+'s camp','#1565c0');h.sp.userData.draw(n+'s camp','#1565c0');h.sp.scale.set(3,.75,1);SC.add(h.sp)}h.sp.visible=true;h.sp.position.set(p.hx,4.9,p.hz)}};
@@ -21340,7 +21342,7 @@ function ccCore(b,t){
    if(s.k==='protected'){holdT=0;const nm={monkey:'monkey',tortoise:'giant tortoise',kangaroo:'kangaroo',elephant:'elephant',giraffe:'giraffe',turtle:'sea turtle',dolphin:'dolphin',ray:'stingray'}[s.o.k]||s.o.k;prm.textContent='That '+nm+' is protected wildlife. Host Kai would send you home! Hunt chickens, crabs, wild pigs, iguanas, goannas or coatis, or spear fish at the rocks.';return}
    if(s.k==='hunt'){holdT=0;const H=CC_HUNT[s.o.k];if(game.huntBusy){prm.textContent='...';return}prm.textContent=s.d<2.4&&!H.bow?'E: DIVE on the '+H.n+'!  ·  B: aim bow or spear':'E: aim your '+(H.bow?'bow':'bow or spear')+' at the '+H.n;if(KB.eT&&!talkOpen){KB.eT=0;if(s.d<2.4&&!H.bow)ccHunt(s.o,s.d);else aimStart(s.o)}return}
    if(s.k==='raid'){holdT=0;const o=s.ot,on=CC_TRIBES[o].n;if(game.raidD===day){prm.textContent='You already raided '+on+' today. Get out before they see you!';return}prm.textContent='E: sneak-steal from '+on+' (food '+S.food[o]+' · firewood '+S.wood[o]+')';if(KB.eT&&!talkOpen&&!game.raidBusy)ccRaid(o);return}
-   if(s.k==='talk'){holdT=0;prm.textContent='E: talk to '+s.p.n+(s.p.hook&&Date.now()-s.p.hook.t<30000?' · wants to talk!':'');if(KB.eT&&!talkOpen)talk(s.p);return}
+   if(s.k==='talk'){holdT=0;prm.textContent='E: talk to '+s.p.n+(s.p.hook&&Date.now()-s.p.hook.t<30000?' · wants to talk!':'');if(KB.eT&&!talkOpen&&Date.now()>(window.__ccTalkCD||0))talk(s.p);KB.eT=0;return}
    if(s.k==='fort'){const tr=merged?0:ME.tribe,n=S.fort[tr];
     if(n>=4){if(myF.rest===day){prm.textContent='Your fort looks amazing. Go make some friends!';holdT=0;return}
      if(KB.e){holdT+=dt;prm.textContent='Hanging out in the fort… '+Math.round(holdT/1.5*100)+'%';if(holdT>=1.5){holdT=0;GL.fort=1,ME.give=(ME.give||0)+1.5;myF.rest=day;members(tr).forEach(b=>{if(!b.you&&!b.out)b.trust++});big('FORT PARTY!',1500,'#ffca28');say('Everyone piles into the fort for coconut drinks and campfire stories. (+1 trust all round)');snd(523);snd(659,.1);snd(784,.2);puffs(new V(s.x,3,s.z-2.3),[0xffca28,0xff7043,0x4fc3f7],24);sideUpd()}}else{holdT=0;prm.textContent='Hold E: throw a fort party (once a day)'}return}
@@ -21804,7 +21806,7 @@ function ccCore(b,t){
  async function excursion(mode){
   const runner=mode==='Hurdle run',jumping=mode==='Floating steps',race=runner||jumping||mode==='paddle'||mode==='Tidal gates';
   const land=mode==='exile',shoot=mode==='Moving plates'||mode==='Slingshot'||mode==='toss'||mode==='Sandbag toss',dive=!land&&!shoot&&!race;
-  const need=mode==='dive'?2:1,goal=mode==='Sandbag toss'?4:5;
+  const WRK=mode==='dive',need=WRK?4:1,goal=mode==='Sandbag toss'?4:5;
   const title=land?'Exile Island':titles[mode],world=new T.Scene(),eye=new T.PerspectiveCamera(72,1,.035,220);
   world.add(eye);world.fog=new T.FogExp2(0xfff1cf,.012);
   const hemi=new T.HemisphereLight(0xfffaff,0xf5ca92,1.85),sun=new T.DirectionalLight(0xffebbc,1.85);
@@ -22250,7 +22252,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
   const use=button(act,'use',shoot?'Shoot':land?'Search':'Untie');use.style.cssText='grid-column:1/-1;background:#b84220';
   start.textContent=race?'Start race':land?'Start exploring':shoot?'Take aim':'Enter the water';
   const howEl=document.createElement('div');try{let rn=false,jp=false;try{rn=!!runner}catch(e){}try{jp=!!jumping}catch(e){}
-   const goal=dive?'Walk forward off the dock and dive between the orange buoys. Find the gold bags on the reef and swim right into one to grab it. Untie the knot by pressing the arrows in the order shown, then swim the bag back to the dock. Watch your air bar: rise to the surface to breathe.'
+   const goal=WRK?'Treasure race! Walk off the dock and dive between the orange buoys. Swim into 4 gold treasure bags to grab them (no knots this time), then swim back to the dock. Your air runs out FAST down here, so pop up to breathe.':dive?'Walk forward off the dock and dive between the orange buoys. Find the gold bags on the reef and swim right into one to grab it. Untie the knot by pressing the arrows in the order shown, then swim the bag back to the dock. Watch your air bar: rise to the surface to breathe.'
     :land?'Read each riddle and walk to the spot it describes. Stand on it and press Search or Dig. The hot and cold hints tell you if you are close. Find all 3 caches before time runs out. Wrong guesses cost 3 seconds.'
     :shoot?(mode==='Sandbag toss'?'Drag the screen to aim and throw sandbags in a high arc into the rings. Land enough throws to win.':mode==='Slingshot'?'The plates move. Drag to aim a little ahead of a plate, then shoot. Hit enough plates to win.':'Drag the screen to aim at the targets, then shoot. Hit enough targets to win.')
     :race?(rn?'Run the course. Steer through the flags and jump over the red rails. Beat the other castaways to the finish.':jp?'Hop from raft to raft. Jump when the next raft lines up with you. Beat the others to the finish.':'Paddle down the course. Steer between the poles and hold brake to slow down on tight turns. Beat the others to the finish.')
@@ -22327,7 +22329,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
       depth=lim(depth+dt*(dipping?3.7:held.rise?-4.6:0),0,Math.min(5.98,Math.max(0,9.8-pos.z)*3.1));
       if(dipping)pitch+=(-.38-pitch)*dt*2;
       pos.y=.57+Math.max(0,pos.z-8)*.53-depth+.047*sin(t*3);
-      if(!tying&&progress<need){const gs=sites.find(a=>a.bag.visible&&!a.used&&!(a.cool>t)&&near(a)<1.95&&Math.abs(pos.y-a.g.position.y-1)<2.25);if(gs){tying=gs;clear();knots=['l','u','r','d','l','u','r','d'];until=0;snd(520);notify('You grab the rope! Unwind the knot',1.4)}}
+      if(!tying&&progress<need){const gs=sites.find(a=>a.bag.visible&&!a.used&&!(a.cool>t)&&near(a)<1.95&&Math.abs(pos.y-a.g.position.y-1)<2.25);if(gs&&WRK){const bg=gs.bag;eye.add(bg);bg.position.set([-.5,.5,-.25,.25][progress%4],-.55,-1.2);bg.rotation.set(.3,0,0);bg.scale.setScalar(.4);bg.visible=true;gs.used=true;progress++;snd(880);notify(progress>=need?'All 4 treasures! Swim back to the dock':'Treasure '+progress+' of 4! Grab the next one',1.6)}else if(gs){tying=gs;clear();knots=['l','u','r','d','l','u','r','d'];until=0;snd(520);notify('You grab the rope! Unwind the knot',1.4)}}
       for(const s of sites)if(pos.y<s.g.position.y+1.65&&near(s)<1.42){
        const a=Math.atan2(pos.z-s.z,pos.x-s.x);pos.x=s.x+cos(a)*1.42;pos.z=s.z+sin(a)*1.42
       }
@@ -22359,7 +22361,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
    rig.position.y=.013*sin(t*4);rig.visible=!land&&!stage&&!tp();
    if(dive){rig.position.z=sin(t*5)*.035;rig.rotation.z=.037*sin(t*4)}
    if(shoot)rig.rotation.x=.14*Math.max(0,cool-.23);
-   if(under)air=Math.max(0,air-dt*5.3);else air=Math.min(100,air+dt*32);
+   if(under)air=Math.max(0,air-dt*(WRK?8.5:5.3));else air=Math.min(100,air+dt*32);
    if(!air){depth=0;tying=null;clear();recovery=2.9;penalty+=4;notify('Out of air • resurfacing +4s',3);pos.y=.57;air=.01}
    if(shoot){
     targets.forEach((g,i)=>{
