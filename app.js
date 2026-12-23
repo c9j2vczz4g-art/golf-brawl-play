@@ -1148,7 +1148,7 @@ function musicMood(m){if(!S.music){stopMusic();return}if(MU.mood===m&&MU.timer)r
   const t=TUNES[m]||TUNES.town,beat=60/t.bpm/2;MU.step=0;MU.timer=setInterval(()=>{const s=MU.step++;const d=t.mel[s%16];const d2=t.mel[s%(t.len||16)];if(t.soft){if(d2>-1){note(mfreq(t,d2+5),beat*1.8,'triangle',.22);note(mfreq(t,d2+5)*2,beat*.9,'sine',.05)}if(s%2===0){const b=mfreq(t,t.bass[Math.floor(s/4)%8])/2;note(b,beat*1.6,'triangle',.3)}if(s%4===2){const b=mfreq(t,t.bass[Math.floor(s/4)%8]);note(b*1.26,beat*.8,'sine',.08);note(b*1.5,beat*.8,'sine',.08)}}else{if(d>-1)note(mfreq(t,d+5),beat*1.6,t.wave,t.wave==='square'?.18:.35);if(s%2===0)note(mfreq(t,t.bass[(s/2)%8])/2,beat*1.9,'triangle',.4)}},beat*1000)}
 function stopMusic(keep){clearInterval(MU.timer);MU.timer=null;if(!keep)MU.mood=null}
 function moodFor(n){if(n==='world'&&W){const id=W.cfg.id;return id==='space'?'space':id==='town'||id==='house'?'town':id==='zoo'||id==='park'?'calm':'city'}return{learn:'learn',quiz:'learn',x:'calm',play:'calm',fast:'market',college:'learn',football:'city',race:'city'}[n]||'town'}
-function go(n){if(n==='play'&&!window.__gcKeepPlay&&typeof window.gbHome==='function'){try{window.gbHome();return}catch(e){}}go0(n);if(n==='shop'){S.sawShop=1;save()}musicMood(moodFor(n));setTimeout(checkAch,600)}
+function go(n){if((n==='play'&&!window.__gcKeepPlay||n!=='play'&&n!=='x'&&!window.__gcLegacy)&&typeof window.gbHome==='function'&&!go.__in){go.__in=1;try{window.gbHome();return}catch(e){}finally{go.__in=0}}go0(n);if(n==='shop'){S.sawShop=1;save()}musicMood(moodFor(n));setTimeout(checkAch,600)}
 function musicBtn(){let b=$('muBtn');if(!b){b=document.createElement('button');b.id='muBtn';b.className='iconbtn';$('soundBtn').after(b);b.onclick=()=>{S.music=!S.music;save();musicBtn();S.music?musicMood(moodFor(document.querySelector('.screen.on')?.id.slice(2))):stopMusic()}}b.textContent=S.music?'🎵':'🎵̸';b.setAttribute('aria-label',S.music?'Music on':'Music off');b.title=S.music?'Music on':'Music off';b.style.opacity=S.music?1:.55}
 
 /* ---- startup ---- */
@@ -16669,7 +16669,7 @@ flavorClash=function(){let run=true,R=null;const UI=axOverlay('Flavor Clash',()=
      if(window.FCB&&eTap)s.mixA=1;if(hold||s.mixA){P.act=1;s.bT=(s.bT||0)+dt;if(B){B.jar.rotation.y+=dt*30;B.jar.position.x=Math.sin(performance.now()/25)*.015;B.chunks.children.forEach((m,i)=>{m.position.y=.08+Math.abs(Math.sin(performance.now()/90+i))*.3;m.rotation.x+=dt*20})}
       if(Math.random()<dt*3){try{tone(110+Math.random()*30,0,.08,'sawtooth',.03)}catch(e){}}
       if(s.bT>1.6){s.bT=0;const ids=s.items.map(i=>i.id),sea=[...new Set(s.items.flatMap(i=>i.sea||[]))];const ck=s.items.reduce((a,i)=>Math.max(a,i.cook||0),0);const cols=s.items.map(i=>(i.F.mats[0]&&i.F.mats[0].color)||new T.Color(0x999999));s.items.splice(0).forEach(killItem);
-       const avg=new T.Color(0,0,0);cols.forEach(c=>{avg.r+=c.r/cols.length;avg.g+=c.g/cols.length;avg.b+=c.b/cols.length});window.__fcBlendCol=avg;const rk=window.FCB&&FCB.mix?FCB.mix(ids):null;s.mixA=0;const it=mkItem(rk||'blend');if(rk){it.mixed=1;it.scr=1;it.sea=[...new Set([...sea,...ids.filter(x=>!FCB.core.includes(x)&&x!==rk&&FC_ING[x])])];try{const mx=ids.filter(x=>!FCB.core.includes(x)&&x!==rk&&FC2_FD[x]);if(mx.length&&it.F&&it.F.addBits){it.F.addBits(mx);it.mixIn=mx}}catch(e){}}else{it.bl=ids;it.sea=sea;it.bcol='#'+avg.getHexString()}it.cook=ck;it.st=s;s.items.push(it);if(B){B.jar.position.x=0;B.jar.rotation.y=0}upd();say(rk?`Mixed! You made ${FC_ING[rk].n}. Take it out and bake it in the Oven.`:window.FCB?'Lumpy mystery batter... try a real recipe: Flour, Butter, Sugar and Eggs make Cookie Dough.':'🥤 VRRRRRR! Smooth as silk.')}
+       const avg=new T.Color(0,0,0);cols.forEach(c=>{avg.r+=c.r/cols.length;avg.g+=c.g/cols.length;avg.b+=c.b/cols.length});window.__fcBlendCol=avg;const rk=window.FCB&&FCB.mix?FCB.mix(ids):null;s.mixA=0;const it=mkItem(rk||'blend');if(rk){it.mixed=1;it.scr=1;it.sea=[...new Set([...sea,...ids.filter(x=>!FCB.core.includes(x)&&x!==rk&&FC_ING[x])])];try{const mx=ids.filter(x=>!FCB.core.includes(x)&&!FCB.core.includes('b_'+x)&&x!==rk&&FC2_FD[x]);if(mx.length&&it.F&&it.F.addBits){it.F.addBits(mx);it.mixIn=mx}}catch(e){}try{if(FCB.applyVar)FCB.applyVar(it,rk,ids.filter(x=>!FCB.core.includes(x)&&x!==rk))}catch(e){console.warn('var',e)}}else{it.bl=ids;it.sea=sea;it.bcol='#'+avg.getHexString()}it.cook=ck;it.st=s;s.items.push(it);if(B){B.jar.position.x=0;B.jar.rotation.y=0}upd();say(rk?`Mixed! You made ${it.vnRaw?it.vn+' mix':FC_ING[rk].n}. Take it out and bake it in the Oven.`:window.FCB?'Lumpy mystery batter... try a real recipe: Flour, Butter, Sugar and Eggs make Cookie Dough.':'🥤 VRRRRRR! Smooth as silk.')}
       return `${window.FCB?'Mixing':'Blending'}... ${Math.round((s.bT||0)/1.6*100)}%`}
      return window.FCB?'E: MIX  ('+FCB.mixGuess(s.items.map(i=>i.id))+')':'Hold E: BLEND'}return window.FCB?'Stand Mixer: add Flour, Butter, Sugar, Eggs':'Blender'}
    if(s.k==='plate'){if(h.length){if(eTap){const r=putOn(P,s);say(r.includes('season')?'Seasoned the plate.':'On the plate. Looking good!')}return `E: plate ${handName(P)}`}if(s.items.length){if(eTap){const it=s.items.pop();if(it.drz){killItem(it)}else{P.hand=[it];it.st=null}}return 'E: take back last item'}return 'Your plate'}
@@ -18784,15 +18784,24 @@ function fcGuide(tab){const old=document.getElementById('fcGuide');if(old)old.re
   +sec('Build flavor in the pan (big bonus)',['Put your protein in the wok or pan FIRST.','Then add butter, garlic, herbs and sauce while it cooks. They coat the food: it gets shiny, golden and covered in herb flecks.','Three or more things layered in the pan = "Layered flavors" bonus. Butter + herbs = basting bonus.','Example: shrimp in the wok, then butter, then basil, then a sauce. Cook till golden.'])
   +sec('Plating that wins',['Protein + 1 or 2 sides + a sauce + a fresh herb garnish on top.','Drizzle sauce ON the plate for a restaurant look. Mix colors: green herbs, bright veggies.','Match the cuisine style the Randomizer picked.','Give your dish a fun name and a good quote when you serve.']);
  const B=sec('How baking works',['Put ingredients in the STAND MIXER, then press E to mix. The sign tells you what your mix will make.','Put the dough or batter in the OVEN. Pull it out when golden.','Then decorate: frosting, fruit, chocolate, icing sugar, gold leaf.'])
-  +sec('Recipes (all start with Flour)',[])
+  +sec('Base recipes (mix these in the Stand Mixer)',[])
   +rec('Cookie Dough','Flour + Butter + Sugar + Eggs. Bake, then add chocolate chips or candy.')
-  +rec('Sponge Cake','Flour + Milk + Eggs + Sugar. Bake, then frost and add berries.')
+  +rec('Sponge Cake','Flour + Milk + Eggs + Sugar (no butter). Bake, then frost and add berries.')
+  +rec('Muffins','Flour + Milk + Eggs + Sugar + Butter.')
+  +rec('Scones','Flour + Butter + Milk (no eggs).')
+  +rec('Pie','Flour + Butter + Eggs (no sugar, no milk).')
+  +rec('Cheesecake','Flour + Mascarpone + Eggs + Sugar.')
+  +rec('Banana Bread','Flour + Banana + Eggs + Sugar.')
+  +rec('Bread','Flour + Yeast.')
+  +rec('Macarons','Almond + Eggs + Sugar (no flour).')
+  +rec('Pavlova','Eggs + Sugar only (no flour).')
   +rec('Brownies','Flour + Cocoa Powder + Eggs + Sugar.')
   +rec('Tart Crust','Flour + Butter (no eggs, no milk).')
   +rec('Choux Buns','Flour + Milk + Eggs + Butter (no sugar).')
   +rec('Cinnamon Rolls','Flour + Yeast + Milk + Sugar + Butter.')
   +rec('Croissants','Flour + Yeast + Butter (no eggs).')
   +rec('Brioche','Flour + Yeast + Eggs.')
+  +sec('Mix-ins: add a flavor to the mixer and it bakes INTO the dish',['Tart Crust + Raspberries = Raspberry Tart (raspberry filling when baked). Works with strawberries, blueberries, cherries, apple, peach, lemon curd, custard, ganache, almonds.','Pie + Apple = Apple Pie with a lattice top. Cherry, Blueberry, Peach, Pecan, Lemon, Chocolate pies too.','Cookie Dough + Chocolate Chips = Chocolate Chip Cookies. + Cinnamon = Snickerdoodles. + Sprinkles = Funfetti.','Muffins + Blueberries = Blueberry Muffins. Cheesecake + Strawberries = Strawberry Cheesecake.','Brownies + Salted Caramel, Mint or Pecans. Croissants + Chocolate = Pain au Chocolat.','Two flavors work too: Tart Crust + Ganache + Raspberries = Chocolate Raspberry Tart.','The Stand Mixer sign shows the dish name before you mix.'])
   +sec('Hard showstoppers (judges go crazy)',['Cream Puffs: Choux Buns + Vanilla Custard inside + Icing Sugar on top.','Fruit Tart: Tart Crust + Lemon Curd or Custard + fresh berries.','Layer Cake: Sponge Cake + Frosting + Berries + Gold Leaf.','Chocolate Dream: Brownies + Chocolate Ganache + Whipped Cream.']);
  const o=document.createElement('div');o.id='fcGuide';o.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(10,5,20,.82);display:flex;align-items:center;justify-content:center;pointer-events:auto';
  o.innerHTML='<div style="width:min(720px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(160deg,#3e2723,#1a0f0a);border:3px solid #ff9800;border-radius:20px;padding:16px 20px;color:#fff"><div style="display:flex;gap:8px;margin-bottom:8px"><button data-t="0" style="flex:1;font:900 15px Nunito;padding:9px;border-radius:10px;border:0;cursor:pointer">COOKING</button><button data-t="1" style="flex:1;font:900 15px Nunito;padding:9px;border-radius:10px;border:0;cursor:pointer">BAKING</button><button data-t="2" style="flex:1;font:900 15px Nunito;padding:9px;border-radius:10px;border:0;cursor:pointer">STYLES</button></div><div id="fcGB"></div><div style="text-align:center;margin-top:12px"><button id="fcGX" style="font:900 15px Nunito;padding:10px 28px;border-radius:12px;border:0;background:#ff6d00;color:#fff;cursor:pointer">Got it, let me cook</button></div></div>';
@@ -19008,6 +19017,13 @@ function fcbFood(id){const T=THREE,g=new T.Group,d=FCB_FD[id],mats=[];const M=c=
  else if(sh==='k_roll'){for(let i=0;i<2;i++){const t=mesh(new T.TorusGeometry(.1,.06,8,18),m0,(i-.5)*.26,.06,0);t.rotation.x=Math.PI/2}}
  else if(sh==='k_crois'){const N=7,Rr=.19;for(let i=0;i<N;i++){const t=i/(N-1)*2-1,a=t*1.25,s=.1*(1-.6*t*t),o=mesh(new T.SphereGeometry(1,16,12),m0,Math.sin(a)*Rr,s*.72,-Math.cos(a)*Rr+Rr*.55,s*.78,s*.82,s*1.45);o.rotation.y=-a;o.rotation.x=(i%2?.12:-.12)}
   for(const sd of [-1,1]){const a=sd*1.5,o=mesh(new T.SphereGeometry(1,10,8),m0,Math.sin(a)*Rr*.98,.022,-Math.cos(a)*Rr+Rr*.62,.03,.024,.05);o.rotation.y=-a}}
+ else if(sh==='k_pie'){mesh(new T.CylinderGeometry(.31,.25,.1,28,1,true),new T.MeshPhongMaterial({color:0xb0bec5,shininess:90,side:T.DoubleSide}),0,.05,0);mesh(new T.CylinderGeometry(.29,.25,.06,28),m0,0,.035,0);const r=mesh(new T.TorusGeometry(.285,.035,8,30),m0,0,.095,0);r.rotation.x=Math.PI/2;for(let i=0;i<24;i++){const a=i/24*6.283,c=mesh(new T.SphereGeometry(.03,6,5),m0,Math.cos(a)*.285,.105,Math.sin(a)*.285);c.scale.y=.7}const t=mesh(new T.SphereGeometry(.28,24,10,0,Math.PI*2,0,Math.PI/2),m0,0,.08,0,1,.28,1);t.name='pieTop'}
+ else if(sh==='k_muffin'){const pp=new T.MeshPhongMaterial({color:0xf8bbd0,shininess:30});for(let i=0;i<3;i++){const x=Math.cos(i*2.094)*.13,z=Math.sin(i*2.094)*.13;mesh(new T.CylinderGeometry(.095,.072,.1,18),pp,x,.05,z);mesh(new T.SphereGeometry(.11,16,10,0,Math.PI*2,0,Math.PI/2),m0,x,.095,z,1,.85,1)}}
+ else if(sh==='k_scone'){for(let i=0;i<3;i++){const o=mesh(new T.CylinderGeometry(.13,.14,.09,3),m0,Math.cos(i*2.094)*.13,.045,Math.sin(i*2.094)*.13);o.rotation.y=i*2.094+.5}}
+ else if(sh==='k_cheese'){mesh(new T.CylinderGeometry(.285,.285,.045,28),new T.MeshLambertMaterial({color:0x9c6b3f}),0,.022,0);mesh(new T.CylinderGeometry(.28,.28,.15,28),m0,0,.12,0)}
+ else if(sh==='k_loaf'){mesh(new T.BoxGeometry(.44,.15,.24),m0,0,.075,0);mesh(new T.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),m0,0,.15,0,.22,.08,.12)}
+ else if(sh==='k_macaron'){for(let i=0;i<5;i++){const a=i/5*6.283,x=Math.cos(a)*.15,z=Math.sin(a)*.15;mesh(new T.SphereGeometry(.06,14,8),m0,x,.025,z,1,.45,1);const f=mesh(new T.CylinderGeometry(.052,.052,.022,14),new T.MeshPhongMaterial({color:0xfff3e0,shininess:20}),x,.05,z);f.name='macFill';mesh(new T.SphereGeometry(.06,14,8),m0,x,.075,z,1,.45,1)}}
+ else if(sh==='k_pav'){mesh(new T.CylinderGeometry(.26,.28,.12,24),m0,0,.06,0);const r=mesh(new T.TorusGeometry(.24,.05,8,24),m0,0,.125,0);r.rotation.x=Math.PI/2;mesh(new T.CylinderGeometry(.2,.2,.03,24),new T.MeshPhongMaterial({color:0xfffdf5,shininess:15}),0,.14,0)}
  else{const t=mesh(new T.TorusGeometry(.17,.07,8,16,Math.PI*1.2),m0,0,.06,0);t.rotation.x=Math.PI/2}
  const base=g.children.slice();
  const F={g,mats,id,
@@ -19055,7 +19071,7 @@ const FCB={
  mixGuess(ids){const r=this.mix(ids);if(r)return 'makes '+FC_ING[r].n;if(!ids.includes('b_flour'))return 'add Flour first';
   const need=['b_butter','b_sugar','b_egg'].filter(x=>!ids.includes(x)).map(x=>FC_ING[x].n);return need.length?'Cookie Dough needs '+need.join(', '):'add more'},
  LISTS(G){return {fridge:()=>['b_butter','b_egg','b_milk','b_cream','b_mascarpone','b_icecream','b_straw','b_blue','b_rasp','b_cherry','b_banana','b_apple','b_peach','b_lemon','b_cran'],
-  pantry:()=>['b_flour','b_sugar','b_cocoap','b_choc','b_yeast',G.RZ.curve,...(G.x9||[]).filter(x=>FC_ING[x]),'b_almond','b_pecan','b_redbean','b_ganache','b_jam','b_maple','b_matchacream','b_custard','b_caramel','b_vfrost','b_curd','b_sfrost','honey'],
+  pantry:()=>['b_flour','b_sugar','b_cocoap','b_choc','b_yeast',G.RZ.curve,...(G.x9||[]).filter(x=>FC_ING[x]&&!FC_ING['b_'+x]),'b_almond','b_pecan','b_redbean','b_ganache','b_jam','b_maple','b_matchacream','b_custard','b_caramel','b_vfrost','b_curd','b_sfrost','honey'],
   spice:()=>['b_vsugar','b_icing','b_cinn','b_matcha','b_cocoa','b_nutmeg','b_sprink','b_chai','b_gold','b_flower','b_mint','b_sakura','b_orange','b_candy','b_shard']}},
  TH:{k:'cozy',n:'Cozy Bake',hl:[0xfff0f6,0x8d6e63],fog:0x3a2c4a,pc:0xffffff,ps:.16,vy:-.9},
  led(x,w,h,t){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5c3a6e');g.addColorStop(.6,'#c77dab');g.addColorStop(1,'#ffd6e7');x.fillStyle=g;x.fillRect(0,0,w,h);
@@ -19080,6 +19096,93 @@ const FCB={
   const l=new T.PointLight(0x9fdcff,.8,8);l.position.y=2.6;g.add(l);S.ice.push({g,cs,l,ph:k})})},
  iceTick(S,dt,t){(S.ice||[]).forEach(b=>{b.cs.forEach((c,i)=>{c.rotation.y+=dt*(.3+i*.1)});b.l.intensity=.7+.25*Math.sin(t*2+b.ph)})}};
 window.FCB_apply=FCB_apply;window.FCB_restore=FCB_restore;
+/* v317: BIG RECIPE BOOK — new bases + real mix-in combos (raspberries in tart dough = Raspberry Tart with raspberry filling when baked) */
+(()=>{try{const T=new Proxy({},{get:(o,k)=>window.THREE[k]});
+ const NB={b_scone:['Scone Dough','🫓',[0xf3e2b8,0xd09a4a,'k_scone']],b_pie:['Pie Dough','🥧',[0xf6e4bd,0xc98a3c,'k_pie']],b_muffin:['Muffin Batter','🧁',[0xf5e1b0,0xc8853a,'k_muffin']],b_cheese:['Cheesecake Mix','🍰',[0xfff8e7,0xf1d79e,'k_cheese']],b_bbread:['Banana Bread Batter','🍌',[0xe8c58c,0x8a5527,'k_loaf']],b_loaf:['Bread Dough','🍞',[0xf2deb0,0xb8732e,'k_loaf']],b_macaron:['Macaron Batter','🍬',[0xfbe9e7,0xf3d8ca,'k_macaron']],b_pav:['Meringue','☁️',[0xffffff,0xfff3dc,'k_pav']]};
+ for(const [k,[n,e,fd]] of Object.entries(NB)){FCB_ING[k]={n,c:'protein',e};FC_ING[k]=FCB_ING[k];FCB_FD[k]=fd}
+ FCB.bases.push(...Object.keys(NB));
+ const BN={b_tart:'Tart',b_pie:'Pie',b_cookie:'Cookies',b_sponge:'Cake',b_muffin:'Muffins',b_scone:'Scones',b_brownie:'Brownies',b_cinroll:'Cinnamon Rolls',b_croissant:'Croissants',b_brioche:'Brioche',b_choux:'Cream Puffs',b_loaf:'Bread',b_bbread:'Banana Bread',b_cheese:'Cheesecake',b_macaron:'Macarons',b_pav:'Pavlova'};
+ const PLAIN={b_tart:'Butter Tart Shell',b_pie:'Golden Pie',b_cookie:'Sugar Cookies',b_sponge:'Sponge Cake',b_muffin:'Vanilla Muffins',b_scone:'Plain Scones',b_brownie:'Fudge Brownies',b_cinroll:'Cinnamon Rolls',b_croissant:'Butter Croissants',b_brioche:'Brioche Loaf',b_choux:'Cream Puffs',b_loaf:'Crusty Bread',b_bbread:'Banana Bread',b_cheese:'Classic Cheesecake',b_macaron:'Vanilla Macarons',b_pav:'Pavlova'};
+ /* flavor: name, piece color, filling color, kind, dough tint [raw,baked] */
+ const FL={b_rasp:['Raspberry',0xd81b60,0x9e0f3a,'berry'],b_jam:['Raspberry',0xd81b60,0x9e0f3a,'berry'],b_straw:['Strawberry',0xe53935,0xc62828,'berry',[0xf8bbd0,0xe89aa8]],b_sfrost:['Strawberry',0xe53935,0xf48fb1,'berry',[0xf8bbd0,0xe89aa8]],b_blue:['Blueberry',0x3949ab,0x2c1f5e,'berry',[0xd1c4e9,0xa99ad0]],b_cherry:['Cherry',0xc62828,0x7f0000,'berry'],b_cran:['Cranberry',0xb71c1c,0x8e0000,'berry'],
+  b_apple:['Apple',0xf3e0a6,0xd9a441,'apple'],b_peach:['Peach',0xffab91,0xf08c50,'apple'],b_banana:['Banana',0xfff59d,0xf0d27a,'banana'],b_lemon:['Lemon',0xffeb3b,0xf9d71c,'citrus',[0xfff59d,0xf2d66a]],b_curd:['Lemon',0xffeb3b,0xf9d71c,'citrus',[0xfff59d,0xf2d66a]],b_orange:['Orange',0xff9800,0xf57c00,'citrus',[0xffe0b2,0xf0b060]],
+  b_choc:['Chocolate Chip',0x3e2723,0x3b2218,'chip'],b_shard:['Chocolate',0x3e2723,0x3b2218,'chip'],b_cocoap:['Chocolate',0x3e2723,0x3b2218,'choc',[0x6d4a32,0x3e2414]],b_ganache:['Chocolate',0x3e2723,0x2b1810,'choc',[0x6d4a32,0x3e2414]],b_cocoa:['Chocolate',0x4e342e,0x3b2218,'choc',[0x6d4a32,0x3e2414]],
+  b_almond:['Almond',0xd7a86e,0xe8c48a,'nut'],b_pecan:['Pecan',0x8d5524,0x6b3a17,'nut'],b_caramel:['Salted Caramel',0xc68642,0xb5651d,'sauce'],b_maple:['Maple',0xa0522d,0x8b4513,'sauce'],b_custard:['Custard',0xffd54f,0xf6c945,'sauce'],b_redbean:['Red Bean',0x7b1f1f,0x5a1010,'sauce'],
+  b_cinn:['Cinnamon',0xa0522d,0x8b4513,'spice',[0xe8c08a,0xa86a32]],b_chai:['Chai',0xbf8040,0x8b5a2b,'spice',[0xe8c08a,0xa86a32]],b_nutmeg:['Spiced',0x8d6e63,0x6d4c41,'spice'],b_matcha:['Matcha',0x7cb342,0x558b2f,'tint',[0xc5e1a5,0x8bbf5a]],b_matchacream:['Matcha',0x9ccc65,0x7cb342,'tint',[0xc5e1a5,0x8bbf5a]],b_mint:['Mint',0x43a047,0x66bb6a,'tint',[0xc8e6c9,0x9ccc9c]],
+  b_sprink:['Funfetti',0xff80ab,0xffffff,'candy'],b_candy:['Funfetti',0xff4081,0xffffff,'candy'],b_cream:['Cream',0xffffff,0xfff8e1,'sauce'],b_mascarpone:['Cream',0xfffde7,0xfff8e1,'sauce'],b_vfrost:['Vanilla',0xfff8e1,0xfff3c4,'sauce'],b_icecream:['Vanilla',0xfff8e1,0xfff3c4,'sauce']};
+ const SP={'b_cookie|Chocolate Chip':'Chocolate Chip Cookies','b_cookie|Cinnamon':'Snickerdoodles','b_cookie|Funfetti':'Funfetti Cookies','b_cookie|Chocolate':'Double Chocolate Cookies','b_croissant|Chocolate':'Pain au Chocolat','b_croissant|Chocolate Chip':'Pain au Chocolat','b_choux|Chocolate':'Chocolate Eclairs','b_choux|Chocolate Chip':'Chocolate Eclairs','b_cinroll|Pecan':'Sticky Pecan Rolls','b_brownie|Salted Caramel':'Salted Caramel Brownies','b_brownie|Mint':'Mint Brownies','b_brownie|Chocolate Chip':'Triple Chocolate Brownies','b_tart|Almond':'Frangipane Tart','b_pie|Pecan':'Pecan Pie','b_loaf|Cinnamon':'Cinnamon Swirl Bread','b_bbread|Pecan':'Banana Nut Bread','b_bbread|Almond':'Banana Nut Bread','b_sponge|Chocolate':'Chocolate Cake','b_sponge|Funfetti':'Birthday Funfetti Cake','b_pav|Strawberry':'Strawberry Pavlova','b_tart|Custard':'Custard Tart','b_pie|Custard':'Custard Pie','b_cheese|Chocolate':'Chocolate Cheesecake','b_muffin|Chocolate':'Double Chocolate Muffins','b_brioche|Chocolate Chip':'Chocolate Chip Brioche','b_scone|Cream':'Clotted Cream Scones'};
+ const flavors=ins=>{const out=[],seen=new Set();ins.forEach(x=>{const f=FL[x];if(f&&!seen.has(f[0])){seen.add(f[0]);out.push(Object.assign({id:x},{n:f[0],pc:f[1],fc:f[2],k:f[3],tint:f[4]}))}});return out};
+ function spec(rk,ins){const fl=flavors(ins||[]);const bn=BN[rk]||FC_ING[rk].n;let n;
+  if(!fl.length)n=PLAIN[rk]||bn;
+  else{const key=rk+'|'+fl[0].n;if(SP[key]&&fl.length===1)n=SP[key];else{const w=fl.slice(0,2).map(f=>f.n).filter(x=>!bn.toLowerCase().includes(x.toLowerCase()));n=(w.length?w.join(' ')+' ':'')+bn;if(fl.length===2&&SP[key])n=fl[1].n+' '+SP[key]}}
+  return {rk,n,raw:n+' (unbaked)',fl,has:fl.length>0}}
+ FCB.recipeName=(rk,ins)=>spec(rk,ins).n;
+ /* --- variant geometry: fillings / toppings appear once it is BAKED --- */
+ const PM=(c,sh)=>new T.MeshPhongMaterial({color:c,shininess:sh==null?60:sh,specular:0x444444});
+ function topPts(F,n){const pts=[],base=F.g.children.filter(o=>o.isMesh&&F.mats.includes(o.material)&&o.name!=='pieTop');if(!base.length)return pts;
+  for(let k=0;k<n;k++){const b=base[k%base.length];if(!b.geometry.boundingSphere)b.geometry.computeBoundingSphere();const an=Math.random()*6.283,u=.2+Math.random()*.6;
+   if(b.geometry.type==='SphereGeometry'){const r=b.geometry.boundingSphere.radius,sx=b.scale.x*r,sy=b.scale.y*r,sz=b.scale.z*r;const top=new T.Vector3(Math.cos(an)*u*sx*.8,Math.sqrt(Math.max(0,1-u*u))*sy*.98,Math.sin(an)*u*sz*.8);top.applyEuler(b.rotation);pts.push(b.position.clone().add(top))}
+   else{b.updateMatrix();if(!b.geometry.boundingBox)b.geometry.computeBoundingBox();const bx=b.geometry.boundingBox.clone().applyMatrix4(b.matrix);pts.push(new T.Vector3((bx.min.x+bx.max.x)/2+Math.cos(an)*u*(bx.max.x-bx.min.x)/2*.75,bx.max.y,(bx.min.z+bx.max.z)/2+Math.sin(an)*u*(bx.max.z-bx.min.z)/2*.75))}}return pts}
+ function piece(G,f,p,s){const k=f.k,m=PM(k==='candy'?[0xff4081,0x40c4ff,0xffeb3b,0x69f0ae,0xb388ff][(Math.random()*5)|0]:f.pc,k==='berry'?90:40);let o;
+  if(k==='berry'){o=new T.Mesh(new T.SphereGeometry(s,10,8),m)}
+  else if(k==='apple'){o=new T.Mesh(new T.CylinderGeometry(s*1.6,s*1.6,s*.35,14,1,false,0,Math.PI),m);o.rotation.set(0,Math.random()*6,0)}
+  else if(k==='banana'){o=new T.Mesh(new T.CylinderGeometry(s*1.3,s*1.3,s*.4,14),m)}
+  else if(k==='citrus'){o=new T.Mesh(new T.CylinderGeometry(s*1.5,s*1.5,s*.3,16),m)}
+  else if(k==='nut'){o=new T.Mesh(new T.SphereGeometry(s*1.1,8,6),m);o.scale.set(1,.45,.7);o.rotation.y=Math.random()*6}
+  else if(k==='candy'){o=new T.Mesh(new T.CylinderGeometry(s*.3,s*.3,s*1.4,5),m);o.rotation.set(Math.PI/2,0,Math.random()*6)}
+  else if(k==='chip'||k==='choc'){o=new T.Mesh(new T.ConeGeometry(s*.8,s*1.1,8),m)}
+  else{o=new T.Mesh(new T.SphereGeometry(s*.9,8,6),m);o.scale.y=.5}
+  o.position.copy(p);G.add(o);return o}
+ function buildVar(F,S){const old=F.g.getObjectByName('varG');if(old)F.g.remove(old);const G=new T.Group;G.name='varG';F.g.add(G);const f=S.fl[0],f2=S.fl[1]||f,sh=(FCB_FD[F.id]||[])[2];
+  const add=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;G.add(o);return o};
+  /* dough tint (chocolate, matcha, strawberry...) */
+  const tf=S.fl.find(x=>x.tint&&(x.k==='choc'||x.k==='tint'||x.k==='spice'&&['k_loaf','k_cookie'].includes(sh)||['k_cake','k_macaron'].includes(sh)));
+  if(tf&&sh!=='k_tart'&&sh!=='k_pie'){F.raw.set(tf.tint[0]);F.ck.set(tf.tint[1]);F.setCook(F._v||0)}
+  const ring=(r,y,n,sz,ff)=>{for(let i=0;i<n;i++){const a=i/n*6.283;piece(G,ff||f,new T.Vector3(Math.cos(a)*r,y,Math.sin(a)*r),sz)}};
+  if(sh==='k_tart'){add(new T.CylinderGeometry(.255,.255,.035,28),PM(f.k==='nut'?f.fc:f.fc,110),0,.08,0);
+   if(f.k==='berry'){ring(.19,.115,13,.038);ring(.1,.115,7,.038,f2);piece(G,f2,new T.Vector3(0,.12,0),.04)}
+   else if(f.k==='apple'){for(let i=0;i<14;i++){const a=i/14*6.283,o=add(new T.BoxGeometry(.13,.012,.045),PM(f.pc,70),Math.cos(a)*.15,.105,Math.sin(a)*.15);o.rotation.set(0,-a,.25)}}
+   else if(f.k==='nut'){ring(.18,.11,12,.03);ring(.09,.11,6,.03)}
+   else if(f.k==='citrus'){add(new T.TorusGeometry(.2,.01,6,28),PM(0xfffde7),0,.1,0).rotation.x=Math.PI/2;piece(G,f,new T.Vector3(0,.105,0),.05)}
+   else if(f.k==='candy'){topPts(F,0);for(let i=0;i<30;i++)piece(G,f,new T.Vector3((Math.random()-.5)*.38,.1,(Math.random()-.5)*.38).clampLength(0,.2),.025)}
+   else if(f.k==='chip'||f.k==='choc'){for(let i=0;i<8;i++)piece(G,f2.k==='berry'?f2:f,new T.Vector3((Math.random()-.5)*.3,.1,(Math.random()-.5)*.3).clampLength(0,.17),.03)}}
+  else if(sh==='k_pie'){const top=F.g.getObjectByName('pieTop');const lattice=f.k==='berry'||f.k==='apple'||f.k==='spice'||f.k==='banana';
+   if(top)top.visible=!(lattice||f.k==='nut'||f.k==='choc'||f.k==='chip'||f.k==='sauce'||f.k==='citrus'||f.k==='candy');F._pieOpen=top&&!top.visible;
+   add(new T.CylinderGeometry(.27,.27,.04,28),PM(f.fc,100),0,.075,0);
+   if(lattice){for(let d=0;d<2;d++)for(let i=-2;i<=2;i++){const off=i*.1,L=2*Math.sqrt(Math.max(.01,.27*.27-off*off)),o=add(new T.BoxGeometry(L,.02,.045),F.mats[0],d?off:0,.1+d*.012,d?0:off);if(d)o.rotation.y=Math.PI/2}
+    for(let i=0;i<6;i++){const a=Math.random()*6.283,r=.05+Math.random()*.18;piece(G,f,new T.Vector3(Math.cos(a)*r,.098,Math.sin(a)*r),.025)}}
+   else if(f.k==='nut'){ring(.2,.1,14,.032);ring(.12,.1,9,.032);ring(.05,.1,4,.032)}
+   else if(f.k==='choc'||f.k==='chip'){add(new T.SphereGeometry(.07,12,8),PM(0xffffff,20),0,.1,0).scale.y=.6}
+   else if(f.k==='citrus'){add(new T.SphereGeometry(.24,20,10,0,6.283,0,Math.PI/2),PM(0xfff8e1,30),0,.09,0).scale.y=.35}}
+  else if(sh==='k_cake'){add(new T.CylinderGeometry(.303,.303,.028,28),PM(f.fc,80),0,.1,0);
+   if(f.k==='berry'){ring(.22,.215,12,.035);ring(.1,.215,6,.035,f2)}else if(f.k==='choc'){add(new T.CylinderGeometry(.305,.305,.025,28),PM(f.fc,120),0,.205,0);for(let i=0;i<10;i++){const a=i/10*6.283;add(new T.CylinderGeometry(.018,.012,.05+Math.random()*.05,8),PM(f.fc,120),Math.cos(a)*.3,.17,Math.sin(a)*.3)}}
+   else{const pts=topPts(F,14);pts.forEach(p=>piece(G,f,p.add(new T.Vector3(0,.01,0)),.03))}}
+  else if(sh==='k_cheese'){add(new T.CylinderGeometry(.281,.281,.035,28),PM(f.fc,120),0,.195,0);if(f.k==='berry')ring(.2,.225,11,.035);else if(f.k==='nut'||f.k==='chip'||f.k==='candy')ring(.2,.22,10,.03);else if(f.k==='citrus')piece(G,f,new T.Vector3(0,.22,0),.06)}
+  else if(sh==='k_macaron'){F.g.children.filter(o=>o.name==='macFill').forEach(o=>{o.material=PM(f.k==='berry'||f.k==='sauce'?f.fc:0xfff3e0,40)})}
+  else if(sh==='k_pav'){for(let i=0;i<16;i++){const a=Math.random()*6.283,r=Math.random()*.16;piece(G,i%3?f:f2,new T.Vector3(Math.cos(a)*r,.16+Math.random()*.02,Math.sin(a)*r),.035)}}
+  else if(sh==='k_crois'&&(f.k==='chip'||f.k==='choc')){for(const sd of [-1,1])add(new T.CylinderGeometry(.03,.03,.08,10),PM(0x3e2723,90),sd*.2,.05,.07).rotation.z=Math.PI/2}
+  else if(sh==='k_loaf'&&F.id==='b_bbread'&&!S.fl.some(x=>x.k==='banana')){piece(G,{k:'banana',pc:0xfff59d},new T.Vector3(0,.245,0),.045);topPts(F,8).forEach(p=>piece(G,f,p,.028))}
+  else if(f.k==='tint'&&S.fl.length===1){}
+  else{const n=sh==='k_cookie'?18:sh==='k_muffin'?15:sh==='k_brownie'?14:12;topPts(F,n).forEach((p,i)=>piece(G,i%3===2?f2:f,p.add(new T.Vector3(0,.008,0)),sh==='k_cookie'?.022:.028))}
+  if(S.fl.some(x=>x.k==='spice')&&sh!=='k_pie')topPts(F,22).forEach(p=>{const o=new T.Mesh(new T.SphereGeometry(.006,5,4),PM(0x6d3b16,5));o.position.copy(p);G.add(o)});
+  G.traverse(o=>{if(o.isMesh)o.castShadow=true});F.varG=G;F.vis()}
+ const f0=fc2Food;fc2Food=function(id){const F=f0(id);if(F&&FCB_FD[id]){const sc=F.setCook;F.vis=()=>{const on=(F._v||0)>=.6;if(F.varG)F.varG.visible=on;const mb=F.g.getObjectByName('mixBits');if(mb)mb.visible=!(on&&F.varG);const top=F.g.getObjectByName('pieTop');if(top&&F._pieOpen)top.visible=false};F.setCook=v=>{sc(v);if(v!=null)F._v=v;F.vis()};F.setVar=S=>buildVar(F,S)}return F};
+ FCB.applyVar=(it,rk,mx)=>{const KEY={b_cheese:['b_mascarpone'],b_bbread:['b_banana'],b_macaron:['b_almond']};const ins=(mx||[]).filter(x=>!(KEY[rk]||[]).includes(x)&&FL[x]);const S=spec(rk,ins);it.vn=S.n;it.vnRaw=S.raw;it.vfl=S.fl.map(f=>f.n);
+  try{if(it.F.addBits){const old=it.F.g.getObjectByName('mixBits');if(old)it.F.g.remove(old);if(ins.length)it.F.addBits(ins)}}catch(e){}if(S.has&&it.F.setVar)it.F.setVar(S);try{it.F.setCook(it.cook||0)}catch(e){}return S};
+ FCB.mix=(o=>function(ids0){const ids=(ids0||[]).map(x=>x&&!/^b_/.test(x)&&FCB_ING['b_'+x]?'b_'+x:x);const h=k=>ids.includes('b_'+k);
+  if(!h('flour')){if(h('almond')&&h('egg')&&h('sugar')&&!h('butter'))return 'b_macaron';if(h('egg')&&h('sugar')&&!h('butter')&&!h('milk')&&!h('almond'))return 'b_pav';return null}
+  if(h('mascarpone')&&h('egg')&&h('sugar'))return 'b_cheese';
+  if(h('banana')&&h('egg')&&h('sugar')&&!h('cocoap')&&!h('yeast'))return 'b_bbread';
+  if(h('milk')&&h('egg')&&h('sugar')&&h('butter')&&!h('yeast')&&!h('cocoap'))return 'b_muffin';
+  const r=o.call(FCB,ids);if(r)return r;
+  if(h('yeast'))return 'b_loaf';
+  if(h('butter')&&h('milk')&&!h('egg'))return 'b_scone';
+  if(h('butter')&&h('egg')&&!h('sugar')&&!h('milk'))return 'b_pie';
+  return null})(FCB.mix);
+ FCB.mixGuess=(o=>function(ids){const r=this.mix(ids);if(r){const mx=ids.filter(x=>!this.core.includes(x)&&x!==r);return 'makes '+spec(r,mx.filter(x=>!({b_cheese:['b_mascarpone'],b_bbread:['b_banana'],b_macaron:['b_almond']}[r]||[]).includes(x))).n}return o.call(this,ids)})(FCB.mixGuess);
+ try{fc2Name=(o=>function(it){if(it&&it.vn)return ((it.cook||0)>=.6?it.vn:it.vnRaw)+(it.chop?' (sliced)':'');return o.apply(this,arguments)})(fc2Name)}catch(e){}
+ window.__fcbSpec=spec;window.__fcbFL=FL;window.__fcbMake=id=>fc2Food(id);window.__fcbMix=ids=>FCB.mix(ids);window.__fcbApply=(it,rk,mx)=>FCB.applyVar(it,rk,mx);window.__fcbOK=1;
+}catch(e){console.warn('v317 recipes',e);window.__fcbErr=String(e&&e.stack||e)}})();
 /* ---- entry points ---- */
 {const f1=flavorClash;flavorClash=function(){if(!window.__fcSkipMenu&&!window.__fcAutoQuick&&!window.__fcbKeep)FCB_restore();window.__fcbKeep=0;return f1.apply(this,arguments)}}
 function bakeOff(){const ex=document.getElementById('axO');if(ex)ex.remove();FCB_apply();window.FCP=null;
@@ -24741,7 +24844,7 @@ window.ccRealChal=function(kind,o){return new Promise(done=>{
 
 
 /* v306: old "Games" list retired. Back buttons that used go('play') open the Game Clash home; golf (goTo) still uses its screen. */
-try{(()=>{const g0=window.go;if(typeof g0!=='function'||g0.__gc2)return;const g1=function(n){if(n==='play'&&!window.__gcKeepPlay&&typeof gbHome==='function'){try{gbHome();return}catch(e){}}return g0.apply(this,arguments)};g1.__gc2=1;window.go=g1;
+try{(()=>{const g0=window.go;if(typeof g0!=='function'||g0.__gc2)return;const g1=function(n){if((n==='play'&&!window.__gcKeepPlay||n!=='play'&&n!=='x'&&!window.__gcLegacy)&&typeof gbHome==='function'&&!g1.__in){g1.__in=1;try{gbHome();return}catch(e){}finally{g1.__in=0}}return g0.apply(this,arguments)};g1.__gc2=1;window.go=g1;
  setTimeout(()=>{try{const sp=document.getElementById('s-play');if(sp&&sp.classList.contains('on')&&!document.getElementById('axO')&&sp.querySelector('.games')&&sp.querySelector('.games').offsetParent)gbHome()}catch(e){}},1200)})()}catch(e){}
 
 /* v307: Game Clash opening (Madden-style) + highlight loading screens. Made by Michael McDonald. */
@@ -24851,3 +24954,11 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>setTi
  const check=()=>{pend=0;try{if(document.getElementById('axO'))return;if(document.querySelector('.modal.on'))return;if(golfLive())return;const h=document.getElementById('gbHome');if(h&&h.offsetParent)return;if(typeof window.gbHome==='function')window.gbHome()}catch(e){}};
  const start=()=>{try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.removedNodes)if(n.id==='axO'){if(!pend){pend=1;setTimeout(check,120)}return}}).observe(document.body,{childList:true})}catch(e){}};
  if(document.body)start();else addEventListener('DOMContentLoaded',start)})();
+
+/* v318: boot cover (index.html #gcBoot) hides the old pet app while the game file loads; lift it once the Game Clash home or opening is up.
+   Any old pet screen that is showing gets swapped for the Game Clash home. */
+(function(){const t0=Date.now();const lift=()=>{const b=document.getElementById('gcBoot');if(!b)return;b.style.transition='opacity .35s';b.style.opacity=0;setTimeout(()=>b.remove(),380)};
+ const legacyOn=()=>{const s=document.querySelector('.screen.on');return s&&s.id!=='s-play'&&s.id!=='s-x'};
+ const iv=setInterval(()=>{try{if(legacyOn()&&!window.__gcLegacy&&typeof window.gbHome==='function')window.gbHome();
+  const h=document.getElementById('gbHome');if(document.getElementById('gcI')||h&&h.offsetParent||Date.now()-t0>9000){lift();clearInterval(iv)}}catch(e){lift();clearInterval(iv)}},120);
+ setInterval(()=>{try{if(!window.__gcLegacy&&legacyOn()&&!document.getElementById('axO')&&typeof window.gbHome==='function')window.gbHome()}catch(e){}},1500)})();
