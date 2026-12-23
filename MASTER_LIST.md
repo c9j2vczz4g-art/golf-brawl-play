@@ -322,7 +322,7 @@ Every item has a number so you can point at it.
 181. Real battle royale kill feed in the corner: "Max eliminated Rio" with a weapon icon and distance for snipes.
 182. Glider skins (a few cool ones to pick from before you drop).
 183. Supply drop event.
-184. Mini map.
+~~184. Mini map.~~ **CUT: Splat Royale already has one**
 185. Healing items are clearer.
 186. Fix any falling-through-map spots.
 
