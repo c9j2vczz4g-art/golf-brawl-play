@@ -21806,7 +21806,7 @@ function ccCore(b,t){
  async function excursion(mode){
   const runner=mode==='Hurdle run',jumping=mode==='Floating steps',race=runner||jumping||mode==='paddle'||mode==='Tidal gates';
   const land=mode==='exile',shoot=mode==='Moving plates'||mode==='Slingshot'||mode==='toss'||mode==='Sandbag toss',dive=!land&&!shoot&&!race;
-  const WRK=mode==='dive',need=WRK?4:1,goal=mode==='Sandbag toss'?4:5;
+  const WRK=mode==='dive'&&!!window.__ccWRK,need=WRK?4:mode==='dive'?2:1,goal=mode==='Sandbag toss'?4:5;
   const title=land?'Exile Island':titles[mode],world=new T.Scene(),eye=new T.PerspectiveCamera(72,1,.035,220);
   world.add(eye);world.fog=new T.FogExp2(0xfff1cf,.012);
   const hemi=new T.HemisphereLight(0xfffaff,0xf5ca92,1.85),sun=new T.DirectionalLight(0xffebbc,1.85);
@@ -22732,7 +22732,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
    let seconds=0;
    for(const item of course){
     if(!alive_())break;
-    const time=typeof item==='string'?(await excursion(item)).time:(await beachRace(kind,ps,item)).get(ME);
+    window.__ccWRK=!final&&!relay&&item==='dive';const time=typeof item==='string'?(await excursion(item).finally(()=>{window.__ccWRK=0})).time:(await beachRace(kind,ps,item)).get(ME);
     if(time>=999){seconds=999;break}seconds+=time
    }
    const pace=final?96:relay?66:['Hurdle run','Floating steps','paddle','Tidal gates'].includes(kind)?21:kind==='Reef rescue'?78:kind==='dive'?56:32;

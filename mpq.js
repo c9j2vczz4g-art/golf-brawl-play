@@ -9,18 +9,22 @@ const rid=()=>Math.random().toString(36).slice(2,10)+Math.random().toString(36).
 const later=f=>Promise.resolve().then(f);
 const safe=s=>String(s).toLowerCase().replace(/[^a-z0-9_-]/g,'-').slice(0,48);
 const ME_ID=rid();
-/* ---- one shared relay connection ---- */
-const C={cl:null,ok:false,bi:0,subs:new Map(),ls:new Set(),q:[]};
-function connect(){if(typeof mqtt==='undefined'||!mqtt.connect){console.warn('mqtt missing');return}
- const url=BROKERS[C.bi%BROKERS.length];let opened=false;
- const cl=mqtt.connect(url,{clientId:'gc_'+ME_ID+'_'+((Math.random()*1e4)|0),clean:true,reconnectPeriod:0,connectTimeout:7000,keepalive:20});C.cl=cl;
- cl.on('connect',()=>{opened=true;C.ok=true;C.subs.forEach((n,t)=>{try{cl.subscribe(t)}catch(e){}});const q=C.q;C.q=[];q.forEach(([t,m])=>{try{cl.publish(t,m)}catch(e){}});C.ls.forEach(f=>{try{f(true)}catch(e){}})});
- cl.on('message',(t,buf)=>{let d=null;try{d=JSON.parse(buf.toString())}catch(e){return}C.ls.forEach(f=>{try{f(null,t,d)}catch(e){console.warn('room',e)}})});
- const drop=()=>{if(C.cl!==cl)return;C.ok=false;C.ls.forEach(f=>{try{f(false)}catch(e){}});try{cl.end(true)}catch(e){}C.cl=null;if(!opened)C.bi++;setTimeout(connect,opened?800:300)};
+/* ---- relay connections: join EVERY broker at once so two players can never end up on different ones ---- */
+const C={cls:[],subs:new Map(),ls:new Set(),seen:new Map()};
+const anyOk=()=>C.cls.some(x=>x&&x.ok);
+function seenId(u){if(!u)return false;if(C.seen.has(u))return true;C.seen.set(u,Date.now());if(C.seen.size>4000){const cut=Date.now()-20000;C.seen.forEach((t,k)=>{if(t<cut)C.seen.delete(k)})}return false}
+function connectOne(slot){if(typeof mqtt==='undefined'||!mqtt.connect){console.warn('mqtt missing');return}
+ const url=BROKERS[slot];const S=C.cls[slot]||(C.cls[slot]={ok:false,cl:null,fails:0});
+ let cl;try{cl=mqtt.connect(url,{clientId:'gc_'+ME_ID+'_'+slot+'_'+((Math.random()*1e4)|0),clean:true,reconnectPeriod:0,connectTimeout:8000,keepalive:20})}catch(e){setTimeout(()=>connectOne(slot),3000);return}
+ S.cl=cl;let opened=false;
+ cl.on('connect',()=>{opened=true;S.ok=true;S.fails=0;C.subs.forEach((n,t)=>{try{cl.subscribe(t)}catch(e){}});C.ls.forEach(f=>{try{f(true)}catch(e){}})});
+ cl.on('message',(t,buf)=>{let d=null;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&d.u&&seenId(d.u))return;C.ls.forEach(f=>{try{f(null,t,d)}catch(e){console.warn('room',e)}})});
+ const drop=()=>{if(S.cl!==cl)return;S.ok=false;S.cl=null;try{cl.end(true)}catch(e){}if(!opened)S.fails++;if(!anyOk())C.ls.forEach(f=>{try{f(false)}catch(e){}});setTimeout(()=>connectOne(slot),opened?800:Math.min(15000,1000*S.fails))};
  cl.on('close',drop);cl.on('error',()=>{});cl.on('offline',drop)}
-const sub=t=>{C.subs.set(t,(C.subs.get(t)||0)+1);if(C.ok)try{C.cl.subscribe(t)}catch(e){}};
-const unsub=t=>{const n=(C.subs.get(t)||1)-1;if(n<=0){C.subs.delete(t);if(C.ok)try{C.cl.unsubscribe(t)}catch(e){}}else C.subs.set(t,n)};
-const pub=(t,o)=>{const m=JSON.stringify(o);if(C.ok)try{C.cl.publish(t,m)}catch(e){}else{C.q.push([t,m]);if(C.q.length>50)C.q.shift()}};
+let started=false;function connect(){if(started)return;started=true;BROKERS.forEach((_,i)=>connectOne(i))}
+const sub=t=>{C.subs.set(t,(C.subs.get(t)||0)+1);C.cls.forEach(S=>{if(S&&S.ok&&S.cl)try{S.cl.subscribe(t)}catch(e){}})};
+const unsub=t=>{const n=(C.subs.get(t)||1)-1;if(n<=0){C.subs.delete(t);C.cls.forEach(S=>{if(S&&S.ok&&S.cl)try{S.cl.unsubscribe(t)}catch(e){}})}else C.subs.set(t,n)};
+const pub=(t,o)=>{o.u=rid();seenId(o.u);const m=JSON.stringify(o);C.cls.forEach(S=>{if(S&&S.ok&&S.cl)try{S.cl.publish(t,m)}catch(e){}})};
 
 function mkRoom(name){
  const P=NS+safe(name)+'/';const me=ME_ID+'-'+rid().slice(0,4);
@@ -37,10 +41,10 @@ function mkRoom(name){
   if(rest==='p'){const id=d.i;if(typeof id!=='string'||id===me)return;if(d.x){if(R.members.delete(id))fire();return}const p=d.p&&typeof d.p==='object'?d.p:{};const o=R.members.get(id);const js=JSON.stringify(p);
    if(o&&o.js===js){o.t=Date.now();return}R.members.set(id,{p:Object.freeze(p),js,t:Date.now()});fire();if(!o)sendPres(true)}
   else if(rest==='e'){if(typeof d.k==='string')deliver(typeof d.f==='string'?d.f:'?',d.k,d.d)}};
- C.ls.add(L);sub(P+'p');sub(P+'e');if(!C.cl)connect();else if(C.ok)setTimeout(()=>{setConn(true);sendPres(true)},0);
+ C.ls.add(L);sub(P+'p');sub(P+'e');connect();if(anyOk())setTimeout(()=>{setConn(true);sendPres(true)},0);
  let lastSent=0;
  function sendPres(now){if(R.closed)return;if(R.pq&&!now)return;const go=()=>{R.pq=0;lastSent=Date.now();pub(P+'p',{i:me,p:R.mine})};if(now){clearTimeout(R.pq);go();return}const wait=Math.max(0,120-(Date.now()-lastSent));R.pq=setTimeout(go,wait)}
- const hb=setInterval(()=>{if(R.closed)return;if(C.ok)pub(P+'p',{i:me,p:R.mine});const now=Date.now();let ch=false;R.members.forEach((m,id)=>{if(now-m.t>9000){R.members.delete(id);ch=true}});if(ch)fire()},2500);
+ const hb=setInterval(()=>{if(R.closed)return;if(anyOk())pub(P+'p',{i:me,p:R.mine});const now=Date.now();let ch=false;R.members.forEach((m,id)=>{if(now-m.t>9000){R.members.delete(id);ch=true}});if(ch)fire()},2500);
  const api={name,
   presence(patch){if(!patch||typeof patch!=='object')return Promise.reject({code:'invalid_argument',message:'patch'});const m=Object.assign({},R.mine);for(const k in patch){if(patch[k]===null)delete m[k];else m[k]=patch[k]}
    try{if(JSON.stringify(m).length>8192)return Promise.reject({code:'invalid_argument',message:'presence too big'})}catch(e){return Promise.reject({code:'invalid_argument',message:'json'})}
