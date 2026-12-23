@@ -299,7 +299,7 @@ Every item has a number so you can point at it.
 160. Better plating camera.
 161. Dish photo gallery saved to the trophy room.
 162. Timer warnings with music speed-up at 30 seconds.
-163. Cozy Bake: more cake decorating tools (piping bag shapes, fondant, sprinkles).
+~~163. Cozy Bake: more cake decorating tools (piping bag shapes, fondant, sprinkles).~~ **CUT**
 164. Cozy Bake: showstopper round with a tall cake build.
 165. Kitchen disasters (cartoon): pan fire puffs, flour explosion.
 166. Duo mode polish.
