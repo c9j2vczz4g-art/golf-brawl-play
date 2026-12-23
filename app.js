@@ -19044,7 +19044,7 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
     const add=(geo,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{const g=geo.clone();g.scale(sx,sy,sz);g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);const n=g.attributes.position.count;g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));meat.add(m);meshes.push(m)};
     const S1=new T.SphereGeometry(1,18,12),C1=new T.CylinderGeometry(1,1,1,8);
     const items=kinds.length?kinds:['fish'];const step=items.length+(kinds.length?fishN:0);let xs=-(step-1)*.42;
-    for(const k0 of items){const k=/pig|hog|boar|coati/.test(k0)?'pig':/chick|hen|bird/.test(k0)?'chicken':/crab/.test(k0)?'crab':/iguana|goanna/.test(k0)?'lizard':'fish';if(k==='lizard'){add(S1,xs,0,0,.3,.11,.13);add(S1,xs+.3,.02,0,.1,.07,.08);add(C1,xs-.42,0,0,.035,.4,.035,0,0,Math.PI/2);for(const[a,b]of[[-.15,.12],[.15,.12],[-.15,-.12],[.15,-.12]])add(C1,xs+a,-.1,b,.025,.1,.025)}else if(k==='pig'){add(S1,xs,0,0,.42,.3,.32);add(S1,xs+.42,.04,0,.14,.13,.13);for(const[a,b]of[[-.2,.18],[.2,.18],[-.2,-.18],[.2,-.18]])add(C1,xs+a,-.22,b,.05,.14,.05)}
+    for(const k0 of items){const k=/pig|hog|boar|coati|monkey/.test(k0)?'pig':/chick|hen|bird/.test(k0)?'chicken':/crab/.test(k0)?'crab':/iguana|goanna/.test(k0)?'lizard':'fish';if(k==='lizard'){add(S1,xs,0,0,.3,.11,.13);add(S1,xs+.3,.02,0,.1,.07,.08);add(C1,xs-.42,0,0,.035,.4,.035,0,0,Math.PI/2);for(const[a,b]of[[-.15,.12],[.15,.12],[-.15,-.12],[.15,-.12]])add(C1,xs+a,-.1,b,.025,.1,.025)}else if(k==='pig'){add(S1,xs,0,0,.42,.3,.32);add(S1,xs+.42,.04,0,.14,.13,.13);for(const[a,b]of[[-.2,.18],[.2,.18],[-.2,-.18],[.2,-.18]])add(C1,xs+a,-.22,b,.05,.14,.05)}
      else if(k==='chicken'){add(S1,xs,0,0,.28,.22,.24);for(const s of[-1,1])add(S1,xs-.18,-.06,s*.16,.13,.08,.08)}
      else if(k==='crab'){add(S1,xs,0,0,.3,.12,.24);for(let i=0;i<4;i++)for(const s of[-1,1])add(C1,xs-.15+i*.1,-.02,s*.3,.025,.2,.025,Math.PI/2*s*.8)}
      else{add(S1,xs,0,0,.34,.1,.12);add(S1,xs-.38,0,0,.08,.12,.02)}
@@ -19955,7 +19955,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
    const hist=(history||[]).slice(-8).map(m=>(m.role==='user'?'Player: ':b.n+': ')+m.content).join('\n');
    const prompt='You are '+b.n+', a contestant on "Castaway Clash", a cartoon island reality-show game for kids (like a friendly Survivor). Stay in character, never mention being an AI or a game program. Keep it kid-friendly: no swearing, no violence beyond cartoon slapstick, no romance.\n'+
     'Your personality: '+(b.per||'normal')+'. Your trust in the player: '+Math.round(b.trust||5)+'/10'+(b.ally?' (you are ALLIES with the player)':'')+'.\n'+
-    'Other castaways on your tribe: '+(mates.join(', ')||'none')+'. '+(b.dis?'You privately dislike '+b.dis.n+' and stay consistent about it. ':'')+(b.idol?'You secretly have a hidden immunity idol; never admit it unless you fully trust the player (9+). ':'')+'\n'+st+'\n'+
+    'Other castaways on your tribe: '+(mates.join(', ')||'none')+'. '+(b.dis?'You privately dislike '+b.dis.n+' and stay consistent about it. ':'')+(b.idol?'You secretly have a hidden immunity idol; never admit it unless you fully trust the player (9+). ':'')+(b.wasEx?'You were sent to Exile Island on day '+b.wasEx+(b.exFound?' and secretly found an idol there. If asked, tell the truth only if you are allies or trust is 7+, otherwise lie convincingly. ':' and found nothing there. ')+'':'')+'\n'+st+'\n'+
     (sayd?'Things you overheard around camp today: '+sayd+'.\n':'')+'Things you remember about the player: '+((b.memory&&b.memory.length)?b.memory.join(' | '):'nothing yet')+'.\n'+
     'How to talk: answer EXACTLY what the player just said, whatever it is (game strategy, random questions, jokes, weird stuff, homework-style questions, nonsense). Be genuinely funny, witty and clever, like a fun reality-show character, with your own personality and opinions. If it is a real question, give a smart, correct answer in character. If it is silly, play along and be hilarious. Answer questions about other castaways by name. Never be bland, never dodge, never repeat yourself. 1 to 3 short sentences, under 45 words. If the player is rude your trust drops; if kind, helpful or making a fair deal it rises. If the player says something not okay for kids, playfully change the subject.\n'+
     (hist?'Conversation so far:\n'+hist+'\n':'')+'Player: '+t+'\n'+
@@ -19992,13 +19992,39 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
     const csOn=()=>!!window.__ccCS&&!window.__ccNoClaude;
     if(window.__ccCS){aiB.textContent=csOn()?'Claude AI: ON':'Claude AI: OFF';status.textContent=(csOn()?'Claude AI on · ':'')+Math.round(b.trust)+' trust';aiB.onclick=()=>{window.__ccNoClaude=!window.__ccNoClaude;aiB.textContent=csOn()?'Claude AI: ON':'Claude AI: OFF';status.textContent=csOn()?'Claude AI on. Castaways really listen now.':'Quick replies on.'}}
     form.onsubmit=e=>{e.preventDefault();if(closed||busy)return;const t=input.value.trim();if(!t)return;input.value='';
+     {const s=t.toLowerCase(),P_=a=>a[Math.floor(Math.random()*a.length)];let r=null;
+      if(/\b(alliance|we|us)\b.{0,25}\b(over|done|finished|through)\b(?!.{0,6}no more)|\bi hate (you|u)\b|\bnot allies\b|\bbreak.{0,12}alliance|\bwe are enemies\b/.test(s)&&!/no more|not over|isn.?t over/.test(s)){
+       if(b.ally){b.ally=0;b.brokeD=Date.now();b.trust=Math.max(0,b.trust-3);b.grudge=(b.grudge||0)+2;try{note(b,'The player ended our alliance');story('You ended your alliance with '+b.n)}catch(e){}
+        r=P_({schemer:['Fine. You just made the biggest mistake of your game. Sleep with one eye open.','Wow. Okay. Just remember who knows all your secrets.'],sweet:['What?! I thought we were friends... *sniff*','Oh. Okay. I really trusted you, you know.'],brain:['Noted. I am recalculating everything. You will not like the new math.','Interesting move. Bad, but interesting.'],wild:['OH IT IS ON NOW! Game ON!','You want chaos? I AM chaos.'],joker:['Ouch. That hurt more than the time a crab pinched my nose.','Breaking up on a beach? Classic.'],loyal:['I never broke a promise to you. Not once. Remember that.','Then we are done. I do not give second chances easily.']}[b.per]||['Wow. Okay. Your loss.'])}
+       else{b.trust=Math.max(0,b.trust-1.5);r=P_(['We were never allies, genius.','Hate me? You barely know me!','Cool story. Still not scared of you.'])}}
+      else if(/(jk|just kidding|kidding|not over|over no more|isn.?t over|back on|sorry|didn.?t mean|my bad|forgive)/.test(s)&&b.brokeD&&!b.ally){
+       if(b.trust>=4||b.per==='sweet'){b.ally=1;b.brokeD=0;b.trust=Math.min(10,b.trust+1);r=P_(['...Fine. We are back. But you owe me a coconut.','Do NOT scare me like that again. Allies.','Okay okay. Back together. Like nothing happened. Mostly.'])}
+       else{b.trust=Math.max(0,b.trust-.5);r=P_(['Too late. You showed me who you really are.','Nope. Words are cheap out here.','You had your chance.'])}}
+      else if(/\b(look|search|hunt|find|dig)\b.{0,20}\b(idol|one)\b/.test(s)&&/idol|one/.test(s)){
+       if(b.ally||b.trust>=7){b.tx=(Math.random()-.5)*30;b.tz=(Math.random()-.5)*30;b.wt=20;r=P_(['Okay, you check the bushes on the south side, I will take the rocks by the water. Meet back at the fire.','Idol hunt! Act casual. If anyone asks, we are collecting firewood.','I saw someone digging near the big tree yesterday. Let us start there. Quietly!']);
+        if(Math.random()<.35)setTimeout(()=>{try{if(!ME.idol){ME.clue=1;say(b.n+' whispers: "I found a clue scrap! The idol is somewhere near camp. Look for the X markings when you dig."');bubble(b,'Psst! Over here!',3000)}}catch(e){}},9000)}
+       else r=P_(['Look for an idol WITH you? So you can take it? Nice try.','I do my own searching, thanks.'])}
+      else if(/who.{0,15}(has|got|found).{0,10}(an |the )?idol|anyone.{0,10}idol/.test(s)){
+       const ex=alive().filter(o=>!o.you&&o!==b&&o.wasEx);if(b.idol&&b.trust>=9)r='Okay... it is me. I have one. Tell NO ONE.';else if(ex.length)r=P_([ex[0].n+' came back from Exile Island acting way too happy. I would watch them.','My money is on '+ex[0].n+'. Nobody spends a night on Exile and finds NOTHING.']);else{const sus=alive().filter(o=>!o.you&&o!==b);r=sus.length?P_(['I have seen '+P_(sus).n+' sneaking off into the jungle a lot. Just saying.','Nobody has one yet. I think. But '+P_(sus).n+' keeps checking the tree line.']):'No idea!'}}
+      else if(/\b(stupid|dumb|idiot|ugly|loser|shut up|trash|bad at|suck)\b/.test(s)){b.trust=Math.max(0,b.trust-1);r=P_(['Wow. Did the sun cook your brain?','Says the person who lost a fight with a coconut.','Rude! I am telling everyone you said that.','Keep talking. You are just making my vote easier.'])}
+      else if(/\b(thank|thanks|you.?re (the best|awesome|great|cool)|love you|good job|nice)\b/.test(s)){b.trust=Math.min(10,b.trust+.3);r=P_(['Aww, stop it. No, keep going.','You are not so bad yourself!','See? This is why we get along.'])}
+      if(r){add(t,r);return}}
+     {const hm=t.toLowerCase().match(/\b(catch|hunt|get|grab|shoot|spear|kill|bring|find|go after)\b.*?\b(monkey|chicken|pig|hog|boar|crab|iguana|goanna|lizard|coati|fish|meat|food|dinner)s?\b/);
+      if(hm){const nm=hm[2],AK={hog:'pig',boar:'pig',lizard:'iguana'}[nm]||nm,H=(window.__ccHUNT||{})[AK],val=H?H.v:nm==='fish'?2:2;
+       if(b.huntJob){add(t,'I am already out hunting, give me a minute!');return}
+       if(!(b.ally||b.trust>=6)){b.trust=Math.max(0,b.trust-.3);add(t,pick(['Do I look like your personal chef? Catch it yourself.','Bring it to you? Ha. Earn my trust first.','Maybe if we were allies. We are not.']));return}
+       const tgt=(window.__ccAN||[]).find(o=>o.k===AK&&!o.caught&&o.g.visible);if(tgt){b.tx=tgt.g.position.x;b.tz=tgt.g.position.z;b.wt=25}
+       b.huntJob=1;add(t,pick(['On it! One '+nm+', coming right up.','Say no more. I will be back with a '+nm+'.','Hunting time! Do not eat all the rice while I am gone.']));
+       setTimeout(()=>{b.huntJob=0;try{if(b.out||!alive().includes(b))return;const ok=Math.random()<(AK==='monkey'?.6:.75);const tr=merged?0:ME.tribe;
+        if(ok){if(tgt&&!tgt.caught){tgt.caught=1;tgt.g.visible=false;setTimeout(()=>{tgt.caught=0;tgt.g.visible=true},90000)}S.food[tr]=(+S.food[tr]||0)+val;b.trust=Math.min(10,b.trust+.3);try{sideUpd()}catch(e){}say(b.n+' came back with a '+nm+' for you! (+'+val+' tribe food)');bubble(b,pick(['Special delivery!','Told you I could do it!','Dinner is SERVED.']),3000)}
+        else{say(b.n+' came back empty-handed. The '+nm+' got away.');bubble(b,pick(['It was too fast!','I tripped over a coconut...','It laughed at me. I swear.']),3000)}}catch(e){}},14000+Math.random()*8000);return}}
      const job=[/steal|swipe|snatch/i,/get (info|intel)|spy on|scout|find out who/i,/recruit|convince.*join|invite.*alliance/i,/get mad|start a (fight|feud)|yell at|argue with/i].findIndex(r=>r.test(t));
      if(job>=0&&b.ally){const name=ccMates(b).find(o=>t.toLowerCase().split(/[^a-z]+/).includes(o.n.toLowerCase().split(' ')[0]));add(t,dispatch(b,name,job));return}
      if(csOn()){const qr=ccBrain(b,t);busy=true;send.disabled=input.disabled=true;status.textContent=b.n+' is thinking...';let fin0=false;
       const fin=r=>{if(fin0)return;fin0=true;clearTimeout(tm);busy=false;send.disabled=input.disabled=false;if(closed)return;add(t,r);status.textContent='Claude AI on · '+Math.round(b.trust)+' trust';try{input.focus()}catch(e){}};
       const tm=setTimeout(()=>fin(qr),20000);
-      ccClaude(b,t,history).then(fin).catch(err=>{if(err&&(err.code==='not_granted'))window.__ccNoClaude=1;fin(qr)});return}
-     const qr=ccBrain(b,t);if(!aiOn||!islandAI||!b._generic){add(t,qr);return}
+      ccClaude(b,t,history).then(fin).catch(err=>{if(err&&(err.code==='not_granted')){window.__ccNoClaude=1;aiB.textContent='Claude AI: OFF';setTimeout(()=>{status.textContent='Claude AI was not allowed, so quick replies are on. Tap the purple button and choose Allow to turn it on.'},30)}fin(qr)});return}
+     let qr=ccBrain(b,t);if(qr===b._lastQR){qr=pick(['You already asked me that! Ask me something new.','Same answer as before. Got anything spicier?','Hmm. Let me think about that one... nope, still the same answer.'])}b._lastQR=qr;if(!aiOn||!islandAI||!b._generic){add(t,qr);return}
      busy=true;send.disabled=input.disabled=true;status.textContent=b.n+' is thinking...';
      timer=setTimeout(()=>{if(closed)return;add(t,ccBrain(b,t));aiOff('Smart AI was too slow on this device, so it is off now. Quick replies are on.')},20000);
      islandAI.onmessage=({data})=>{if(closed||!busy)return;clearTimeout(timer);busy=false;send.disabled=input.disabled=false;if(data.reply){const rp=String(data.reply).trim();const bad=rp.length<4||rp.length>200||/true is the truth|this guy|as an ai|language model|on this line|assistant|user:|\b(shit|fuck|damn|hell|crap|ass|bitch|sex|sexy|kill|murder|blood|dead|die|drunk|beer|wine|gun|ears|home and wait)\b/i.test(rp)||(rp.match(/[.!?](\s|$)/g)||[]).length>2||!/[a-z]{3}/i.test(rp);add(t,bad?qr:rp);status.textContent='Smart AI on · '+b.trust+' trust'}else{add(t,ccBrain(b,t));aiOff('Smart AI hit a problem. Quick replies are on.')}};
@@ -20107,12 +20133,18 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
    else{big(i===2?'FIRE OUT!':'GOT IT!',1400,'#ffca28');game.stolen={d:day,c:0};story('You secretly stole '+what+' from '+on);say(i===2?'You kicked sand on their fire. '+on+' loses firewood and will be cold tonight. Nobody saw you... yet.':'You snuck off with '+what+'! It is in your camp now. Nobody saw you... yet.');
     setTimeout(()=>{try{if(!run||done)return;const ms=members(o).filter(p=>!p.you&&!p.out);if(!ms.length)return;const w=pick(ms);bubble(w,pick(['WHO TOOK OUR STUFF?!','Somebody raided our camp!','Our '+(i===0?'food':i===1?'firewood':'fire')+'! Gone!']),4500);ms.forEach(p=>{p.trust=Math.max(0,(p.trust||5)-.5)});say('Over at '+on+' camp, '+w.n+' is yelling about a thief. They are suspicious of your tribe now.')}catch(e){}},rnd(9000,16000))}
    if(i<2)members(me).forEach(p=>{if(!p.you&&!p.out&&p.per!=='hero'){p.trust=Math.min(10,(p.trust||5)+.4)}});sideUpd()}catch(e){}finally{talkOpen=false;game.raidBusy=0}};
-  const CC_HUNT=window.__ccHUNT={chicken:{n:'chicken',v:2,dv:.5,sv:.42,c:[0xffffff,0xfff3e0,0xe53935]},crab:{n:'crab',v:1,dv:.75,sv:.55,c:[0xff7043,0xffab91,0xffffff]},pig:{n:'wild pig',v:3,dv:.38,sv:.3,c:[0xf8bbd0,0xffffff,0x8d6e63]},iguana:{n:'iguana',v:2,dv:.55,sv:.45,c:[0x7cb342,0xc5e1a5,0xffffff]},goanna:{n:'goanna',v:2,dv:.5,sv:.4,c:[0x8d7a4e,0xd7ccc8,0xffffff]},coati:{n:'coati',v:2,dv:.45,sv:.38,c:[0x8d6e63,0xd7ccc8,0xffffff]}};
-  const ccHunt=async(o,dist)=>{if(game.huntBusy)return;game.huntBusy=1;const H=CC_HUNT[o.k],g=o.g,dive=dist<2.4;const fr=(ms,f)=>new Promise(r=>{const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{f(k)}catch(e){}if(k<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)});
+  const CC_HUNT=window.__ccHUNT={chicken:{n:'chicken',v:2,dv:.5,sv:.42,c:[0xffffff,0xfff3e0,0xe53935]},crab:{n:'crab',v:1,dv:.75,sv:.55,c:[0xff7043,0xffab91,0xffffff]},pig:{n:'wild pig',v:3,dv:.38,sv:.3,c:[0xf8bbd0,0xffffff,0x8d6e63]},iguana:{n:'iguana',v:2,dv:.55,sv:.45,c:[0x7cb342,0xc5e1a5,0xffffff]},goanna:{n:'goanna',v:2,dv:.5,sv:.4,c:[0x8d7a4e,0xd7ccc8,0xffffff]},coati:{n:'coati',v:2,dv:.45,sv:.38,c:[0x8d6e63,0xd7ccc8,0xffffff]},monkey:{n:'monkey',v:3,dv:0,sv:.5,bow:1,c:[0x8d6e63,0xffcc80,0xffffff]}};
+  const ccHunt=async(o,dist)=>{if(game.huntBusy)return;game.huntBusy=1;const H=CC_HUNT[o.k],g=o.g,dive=dist<2.4&&!H.bow;const fr=(ms,f)=>new Promise(r=>{const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{f(k)}catch(e){}if(k<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)});
    try{const ax=g.position.x,az=g.position.z;let hit=false;
     if(dive){const sx=PL.x,sz=PL.z,dx=ax-sx,dz=az-sz,dl=Math.hypot(dx,dz)||1,ex=sx+dx/dl*Math.max(0,dl-.4),ez=sz+dz/dl*Math.max(0,dl-.4);hit=Math.random()<H.dv+(dl<1.4?.15:0);snd(260);big('DIVE!',700,'#ffca28');
      await fr(330,k=>{PL.x=sx+(ex-sx)*k;PL.z=sz+(ez-sz)*k;ME.P.g.rotation.x=k*1.35;ME.P.g.position.y=Math.sin(k*Math.PI)*.5});puffs(new V(ex,.3,ez),[0xe0c48a,0xffe0b2],16);
      await fr(380,k=>{ME.P.g.rotation.x=1.35;ME.P.g.position.y=0})}
+    else if(H.bow){const ay=g.position.y,bw=new T.Group;const arc=new T.Mesh(new T.TorusGeometry(.5,.035,6,16,Math.PI),M(0x6d4c41));arc.rotation.z=-Math.PI/2;bw.add(arc);const str=new T.Mesh(new T.CylinderGeometry(.008,.008,1,4),M(0xeeeeee));bw.add(str);bw.position.set(PL.x,1.4,PL.z);bw.lookAt(ax,ay+.5,az);SC.add(bw);
+     const ar=new T.Group;const sh=new T.Mesh(new T.CylinderGeometry(.02,.02,1,5),M(0xd7b98a));sh.rotation.x=Math.PI/2;ar.add(sh);const tp=new T.Mesh(new T.ConeGeometry(.05,.16,5),M(0x757575));tp.rotation.x=Math.PI/2;tp.position.z=.56;ar.add(tp);for(const s of[-1,1]){const f=new T.Mesh(new T.BoxGeometry(.015,.1,.16),M(0x43a047));f.position.set(s*.03,0,-.45);ar.add(f)}SC.add(ar);
+     big('DRAW THE BOW...',600,'#ffca28');snd(180);await fr(450,k=>{str.position.z=-k*.25;str.scale.y=1});
+     const sx=PL.x,sz=PL.z;hit=Math.random()<H.sv-(dist>8?.15:0)+(dist<4?.15:0);const tx=hit?ax:ax+rnd(-1.4,1.4),ty=hit?ay+.5:ay+rnd(.8,2),tz=hit?az:az+rnd(-1.4,1.4);snd(880);big('THWANG!',600,'#ffca28');
+     await fr(300,k=>{ar.position.set(sx+(tx-sx)*k,1.4+(ty-1.4)*k+Math.sin(k*Math.PI)*.4,sz+(tz-sz)*k);ar.lookAt(tx,ty,tz)});SC.remove(bw);
+     if(hit){SC.remove(ar);big('BONK!',700,'#ff7043');await fr(450,k=>{g.position.y=ay*(1-k)+Math.sin(k*Math.PI)*.6;g.rotation.z=k*3})}else{setTimeout(()=>{try{SC.remove(ar)}catch(e){}},2000);say('Missed! The monkey blows a raspberry at you.')}}
     else{const sp=new T.Group;const sh=new T.Mesh(new T.CylinderGeometry(.04,.04,1.9,6),M(0xc5b358));sh.rotation.x=Math.PI/2;sp.add(sh);const tp=new T.Mesh(new T.ConeGeometry(.09,.32,6),M(0x9e9e9e));tp.rotation.x=Math.PI/2;tp.position.z=1.05;sp.add(tp);for(const s of [-1,1]){const f=new T.Mesh(new T.BoxGeometry(.02,.16,.22),M(0xe53935));f.position.set(s*.05,0,-.85);sp.add(f)}SC.add(sp);
      const sx=PL.x,sz=PL.z;hit=Math.random()<H.sv-(dist>5?.12:0);const tx=hit?ax:ax+rnd(-1.6,1.6),tz=hit?az:az+rnd(-1.6,1.6);snd(520);big('SPEAR THROW!',700,'#ffca28');
      await fr(380,k=>{const x=sx+(tx-sx)*k,z=sz+(tz-sz)*k,y=1.5+Math.sin(k*Math.PI)*1.6-k*1.1;sp.position.set(x,y,z);sp.lookAt(tx,.2,tz)});
@@ -20120,7 +20152,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
     if(hit&&!o.caught){o.caught=1;const p=g.position.clone();for(let i=0;i<3;i++)setTimeout(()=>{try{puffs(new V(p.x,.6,p.z),H.c,22)}catch(e){}},i*90);snd(523);snd(659,.1);snd(784,.2);
      await fr(260,k=>{g.position.y=k*1.2;g.rotation.y+=.5;g.scale.setScalar(1-k*.7)});g.visible=false;g.scale.setScalar(1);g.position.y=0;
      bag.meat=(bag.meat||0)+H.v;bag.mk=(bag.mk||[]);bag.mk.push(H.n);GL.hunt=1;big('GOT THE '+H.n.toUpperCase()+'!',1500,'#8bc34a');
-     say(pick(['POOF! Feathers everywhere','Gotcha!','What a catch','The crowd goes wild'])+(H.n==='chicken'?'... a cloud of feathers and you have dinner!':H.n==='crab'?'... it tried to pinch you, but you got it!':'... wrestled it like a pro!')+' Take it to the CAMPFIRE to roast it (+'+H.v+' food).');
+     say(pick(['POOF! Feathers everywhere','Gotcha!','What a catch','The crowd goes wild'])+(H.n==='monkey'?'... a perfect bow shot and it tumbled out of the tree!':H.n==='chicken'?'... a cloud of feathers and you have dinner!':H.n==='crab'?'... it tried to pinch you, but you got it!':'... wrestled it like a pro!')+' Take it to the CAMPFIRE to roast it (+'+H.v+' food).');
      const w=alive().find(b=>!b.you&&!b.out&&b.P.g.visible&&Math.hypot(b.P.g.position.x-PL.x,b.P.g.position.z-PL.z)<10);if(w){bubble(w,pick(['WHOA! Did you see that?!','Dinner is served!','Okay, you are a hunter now.','Remind me never to be a '+H.n+'.']),3000);w.trust=Math.min(10,(w.trust||5)+.5)}
      setTimeout(()=>{o.caught=0;g.visible=true},90000)}
     else{o.flee=2.5;o.tx=g.position.x+(g.position.x-PL.x)*3;o.tz=g.position.z+(g.position.z-PL.z)*3;big(dive?'FACEPLANT!':'MISSED!',1100,'#ef5350');say(dive?pick(['You belly-flop into the sand. The '+H.n+' is laughing at you.','So close! Mouth full of sand.','The '+H.n+' sidesteps. Smooth.']):pick(['The spear sticks in the sand. The '+H.n+' runs off!','Whoosh... miss! Get closer.']))}
@@ -20132,7 +20164,7 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
    if(s.k==='loc'){locAct(s,dt);return}
    if(s.k==='stash'){holdT=0;const nb=bag.fish+bag.coco+(bag.meat||0);prm.textContent=nb?'Press E: campfire (drop off '+bag.fish+' fish, '+bag.coco+' coconuts, or cook)':'Press E: campfire (cook). Your bag is empty, go fish or climb a palm.';if(KB.eT&&!talkOpen)ccStash();return}
    if(s.k==='protected'){holdT=0;const nm={monkey:'monkey',tortoise:'giant tortoise',kangaroo:'kangaroo',elephant:'elephant',giraffe:'giraffe',turtle:'sea turtle',dolphin:'dolphin',ray:'stingray'}[s.o.k]||s.o.k;prm.textContent='That '+nm+' is protected wildlife. Host Kai would send you home! Hunt chickens, crabs, wild pigs, iguanas, goannas or coatis, or spear fish at the rocks.';return}
-   if(s.k==='hunt'){holdT=0;const H=CC_HUNT[s.o.k];if(game.huntBusy){prm.textContent='...';return}prm.textContent=s.d<2.4?'E: DIVE on the '+H.n+'!':'E: throw your bamboo spear at the '+H.n+' (or chase it and dive!)';if(KB.eT&&!talkOpen)ccHunt(s.o,s.d);return}
+   if(s.k==='hunt'){holdT=0;const H=CC_HUNT[s.o.k];if(game.huntBusy){prm.textContent='...';return}prm.textContent=H.bow?'E: shoot your bow at the '+H.n+(s.d>5?' (get closer for a better shot)':''):s.d<2.4?'E: DIVE on the '+H.n+'!':'E: throw your bamboo spear at the '+H.n+' (or chase it and dive!)';if(KB.eT&&!talkOpen)ccHunt(s.o,s.d);return}
    if(s.k==='raid'){holdT=0;const o=s.ot,on=CC_TRIBES[o].n;if(game.raidD===day){prm.textContent='You already raided '+on+' today. Get out before they see you!';return}prm.textContent='E: sneak-steal from '+on+' (food '+S.food[o]+' · firewood '+S.wood[o]+')';if(KB.eT&&!talkOpen&&!game.raidBusy)ccRaid(o);return}
    if(s.k==='talk'){holdT=0;prm.textContent='E: talk to '+s.p.n+(s.p.hook&&Date.now()-s.p.hook.t<30000?' · wants to talk!':'');if(KB.eT&&!talkOpen)talk(s.p);return}
    if(s.k==='fort'){const tr=merged?0:ME.tribe,n=S.fort[tr];
@@ -20465,8 +20497,9 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
    if(!alive_())return true;
    const runExile=await excursion('exile');if(!alive_())return true;
    reward='You ran out of daylight before finding it.';
-   if(runExile.won&&!ME.idol){ME.idol=1;reward='You found it: a HIDDEN IMMUNITY IDOL. Play it at Tribal Council before the votes are read.'}
-   else if(runExile.won&&!ME.power){ME.power='Double vote';reward='The cache held a scroll: an EXTRA VOTE you can use at Tribal Council.'}
+   if(runExile.won&&!ME.idol&&(ME.power||Math.random()<.65)){ME.idol=1;reward='You found it: a HIDDEN IMMUNITY IDOL. Play it at Tribal Council before the votes are read.'}
+   else if(runExile.won&&!ME.power){if(Math.random()<.5){ME.power='Double vote';reward='The cache held a scroll: an EXTRA VOTE you can use at Tribal Council.'}else{ME.power='Vote steal';reward='The cache held a scroll: STEAL A VOTE. At Tribal Council you can take someone\'s vote and use it yourself.'}}
+   else if(runExile.won){S.food[ME.tribe]=(+S.food[ME.tribe]||0)+4;reward='You already hold an idol AND an advantage, so the cache gave you a feast instead: four portions of food.'}
    else if(runExile.progress){S.food[ME.tribe]=(+S.food[ME.tribe]||0)+2;reward='No idol, but you found two portions of food hidden in an old cache.'}
   }
   record('Exile Island · '+reward);game.returnedDay=day;checkpoint();
@@ -20733,6 +20766,69 @@ function ccBrain(b,t){let r=null;try{r=ccSharp(b,t)}catch(e){r=null}if(r!=null)r
    // 7. rainbow over the falls
    {const cols=[0xff5252,0xffb300,0xffee58,0x66bb6a,0x42a5f5,0x7e57c2];cols.forEach((c,i)=>{const g=new T.Mesh(new T.TorusGeometry(7.5-i*.28,.14,6,40,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.42}));g.position.set(1.5,floor(1.5,-6)-.2,-6);g.rotation.y=.25;world.add(g)});
     DIG.push({x:1.5+7.1*Math.cos(.25),z:-6-7.1*Math.sin(.25),key:'rainbow',hint:'the rainbow over the waterfall',clue:'Where falling water paints the sky with color, follow the arc down to the spot where it touches land. No pot of gold there, but something better. Dig.'})}
+   /* v303: 20 more dig sites */
+   {const Y=(x,z)=>floor(x,z),P=(k,c,x,y,z,a,b,d,rx,ry,rz)=>part(world,k,c,x,y,z,a,b,d,rx||0,ry||0,rz||0),D=(x,z,key,hint,clue)=>DIG.push({x,z,key,hint,clue});
+   // 1 totem with three faces looking east
+   {const x=-8,z=-20,y=Y(x,z);[0xa1887f,0x8d6e63,0x6d4c41].forEach((c,i)=>{P('box',c,x,y+.8+i*1.3,z,1,1.2,1);P('box',0x212121,x+.52,y+1+i*1.3,z-.22,.05,.18,.18);P('box',0x212121,x+.52,y+1+i*1.3,z+.22,.05,.18,.18);P('box',0xd84315,x+.52,y+.6+i*1.3,z,.06,.12,.45)});P('box',0xffb300,x,y+4.5,z,2.4,.25,.4);obstacles.push([x,z,.9]);
+    D(x+3,z,'totem','the three-faced totem in the north','A totem of three faces keeps watch toward the rising sun. Walk three steps the way it stares, and dig.')}
+   // 2 hammock between palms
+   {const x=14,z=-16;leanPalm(x-2.2,z,.8,0,0,0);leanPalm(x+2.2,z,.8,0,0,0);const y=Y(x,z);for(let i=0;i<9;i++){const f=i/8,xx=x-2+f*4;P('box',0xffe082,xx,y+1.3-Math.sin(f*Math.PI)*.45,z,.5,.06,1)}
+    D(x,z,'hammock','the hammock between two palms','Someone strung a hammock between two palms and never came back. Dig right where they lay dreaming.')}
+   // 3 dry well, dig on west side
+   {const x=-16,z=-8,y=Y(x,z);for(let i=0;i<10;i++){const a=i/10*tau;P('box',0x9e9e9e,x+cos(a)*1,y+.45,z+sin(a)*1,.55,.9,.4,0,-a,0)}P('pole',wood,x-.9,y+1.4,z,.08,1.6,.08);P('pole',wood,x+.9,y+1.4,z,.08,1.6,.08);P('box',wood,x,y+2.2,z,2,.12,.12);P('box',0x795548,x,y+1.5,z,.3,.35,.3);obstacles.push([x,z,1.2]);
+    D(x-2.4,z,'well','the old stone well','The old well ran dry long ago. Do not dig inside it. Stand on the side where the sun sets, and dig.')}
+   // 4 giant clam
+   {const x=28,z=17,y=Y(x,z);P('ball',0xf8bbd0,x,y+.4,z,1.6,.5,1.3);P('ball',0xf48fb1,x-.3,y+1.1,z,1.6,.5,1.3,0,0,.6);P('ball',0xffffff,x+.2,y+.75,z,.35,.35,.35);
+    D(x,z,'clam','the giant clam shell in the east','A giant clam lies open, a pearl on its tongue. The pearl is not the prize. What is beneath the clam is.')}
+   // 5 upside-down canoe
+   {const x=-30,z=10,y=Y(x,z);P('ball',0x8d4e2a,x,y+.25,z,.9,.45,3.2);P('box',0xc62828,x,y+.62,z,.7,.06,2.6);
+    D(x,z,'canoe','the overturned canoe in the west','A canoe that will never paddle again lies belly up on the sand. Whatever it is guarding, it is right underneath.')}
+   // 6 anchor with chain
+   {const x=5,z=25,y=Y(x,z);P('pole',0x546e7a,x,y+1,z,.12,2,.12);P('box',0x546e7a,x,y+.25,z,1.4,.15,.15);P('tip',0x546e7a,x-.7,y+.45,z,.18,.4,.18);P('tip',0x546e7a,x+.7,y+.45,z,.18,.4,.18);P('ball',0x546e7a,x,y+2.1,z,.3,.3,.1);for(let i=1;i<9;i++)P('ball',0x78909c,x+i*.42,Y(x+i*.42,z)+.06,z,.16,.08,.1);
+    D(x+3.6,z,'anchor','the rusty anchor near the south beach','A rusty anchor dropped from a ship long gone. Follow its chain to the very last link, and dig.')}
+   // 7 lookout tower
+   {const x=24,z=-14,y=Y(x,z);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])P('pole',wood,x+a*1.1,y+2.2,z+b*1.1,.12,4.4,.12);P('box',0xa1887f,x,y+4.4,z,2.8,.2,2.8);P('tip',0x6d4c41,x,y+5.4,z,2.2,1.2,2.2);
+    D(x,z,'tower','the old lookout tower','Climb nothing. Walk under the old lookout tower, between its four wooden legs, and dig in the middle.')}
+   // 8 cold fire pit
+   {const x=-22,z=5,y=Y(x,z);for(let i=0;i<9;i++){const a=i/9*tau;P('ball',0x616161,x+cos(a)*.9,y+.15,z+sin(a)*.9,.32,.25,.3)}P('ball',0x212121,x,y+.05,z,.7,.06,.7);P('box',0x3e2723,x,y+.15,z,.9,.12,.12,0,.6,0);
+    D(x,z,'fire','the cold fire pit','A stranger\'s fire burned out here long ago. The ashes are cold, but they hide more than charcoal.')}
+   // 9 cave mouth
+   {const x=-10,z=-37,y=Y(x,z);P('ball',0x5d5551,x,y+1.8,z-1.6,4,3,2.6);P('ball',0x111111,x,y+1,z-.2,1.3,1.4,.4);
+    D(x,z+1.6,'cave','the dark cave in the north','The cave breathes cold air and the bats inside are grumpy. Do not go in. Dig right at its doorstep.')}
+   // 10 coconut scarecrow facing the sea (south)
+   {const x=-6,z=30,y=Y(x,z);P('pole',wood,x,y+1,z,.1,2,.1);P('box',wood,x,y+1.5,z,1.8,.1,.1);P('ball',0x6d4c41,x,y+2.3,z,.45,.45,.45);P('box',0x212121,x-.15,y+2.4,z+.42,.08,.08,.04);P('box',0x212121,x+.15,y+2.4,z+.42,.08,.08,.04);P('box',0xfdd835,x,y+1.2,z,.7,.8,.35);
+    D(x,z-2.2,'scarecrow','the coconut scarecrow near the start','A coconut scarecrow keeps an eye on the waves. Sneak up behind its back, two steps, and dig.')}
+   // 11 giant footprints out of the sea
+   {for(let i=0;i<7;i++){const x=-38+i*1.2,z=-10+(i%2?.6:-.6);P('ball',0x8d6e4a,x,Y(x,z)+.03,z,.55,.04,.3)}
+    D(-30,-10,'steps','the giant footprints in the west','Giant footprints march out of the sea and onto the sand. Follow them to where the giant stopped to rest.')}
+   // 12 singing bamboo
+   {const x=8,z=-24;leanPalm(x,z,1,0,0,0);const y=Y(x,z);for(let i=0;i<5;i++)P('pole',0xc0ca33,x+1+i*.2,y+4.5-i*.2,z+.5,.05,.8+i*.15,.05);
+    D(x,z,'chimes','the palm with bamboo wind chimes','Listen for the bamboo that sings in the wind. Dig at the foot of the tree that chimes.')}
+   // 13 three cairns, tallest wins
+   {const C=[[10,-35,3],[13,-33,5],[16,-35,2]];C.forEach(([x,z,n])=>{for(let i=0;i<n;i++)P('ball',0x9e9e9e,x,Y(x,z)+.2+i*.38,z,.55-i*.06,.22,.5-i*.05)});
+    D(13,-33,'cairn','the stone towers in the far north','Three little stone towers stand in a row. Only the tallest one tells the truth. Dig at its feet.')}
+   // 14 sundial, hand points north
+   {const x=-20,z=-34,y=Y(x,z);P('ball',0xbdbdbd,x,y+.3,z,1.4,.25,1.4);P('box',0x424242,x,y+.75,z-.4,.1,.7,.9,.6,0,0);
+    D(x,z+3,'sundial','the broken sundial','The broken sundial has one stone hand. Turn your back to where it points, take three steps, and dig.')}
+   // 15 banana grove with golden bunch
+   {const B=[[20,-31],[23,-32],[21,-34.5],[24,-35]];B.forEach(([x,z],i)=>{const y=Y(x,z);P('pole',0x7cb342,x,y+1.2,z,.18,2.4,.18);for(let k=0;k<4;k++)P('box',0x558b2f,x+cos(k*1.6)*.9,y+2.5,z+sin(k*1.6)*.9,1.6,.05,.5,0,-k*1.6,.4);P('ball',i===2?0xffd600:0x9ccc65,x+.2,y+1.9,z,.3,.45,.3)});
+    D(21,-34.5,'banana','the banana grove','In the banana grove, one bunch shines like gold while the rest stay green. Dig under the golden one.')}
+   // 16 tide pool with one blue starfish
+   {const x=-32,z=17,y=Y(x,z);P('ball',0x26c6da,x,y+.02,z,2.2,.05,1.6);[[1.6,-1.2,0xff7043],[-1.8,.6,0xff7043],[0,1.9,0xffb74d],[1.2,1.7,0xff7043],[-1.5,-1.6,0x1e88e5]].forEach(([a,b,c])=>{for(let k=0;k<5;k++)P('box',c,x+a+cos(k*1.256)*.15,y+.06,z+b+sin(k*1.256)*.15,.3,.04,.08,0,-k*1.256,0)});
+    D(x-1.5,z-1.6,'starfish','the tide pool on the west shore','Five starfish nap around a tide pool. Four are orange. The blue one is sleeping on a secret.')}
+   // 17 stone turtle crawling toward the volcano (north)
+   {const x=0,z=-28,y=Y(x,z);P('ball',0x6d8f5b,x,y+.45,z,1.4,.6,1.7);P('ball',0x7a9c68,x,y+.4,z-1.8,.45,.4,.55);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])P('ball',0x7a9c68,x+a*1.1,y+.15,z+b*1,.35,.15,.45);
+    D(x,z-4.2,'turtle','the stone turtle','A stone turtle crawls toward the volcano, slower than slow. Stand where it will be in three more steps, and dig.')}
+   // 18 lighthouse ruin
+   {const x=36,z=-14,y=Y(x,z);P('pole',0xeeeeee,x,y+2.2,z,.8,4.4,.8);for(let i=0;i<3;i++)P('pole',0xd32f2f,x,y+.8+i*1.3,z,.83,.35,.83);P('box',0x9e9e9e,x-1.4,y+.2,z+.8,.6,.4,.5);P('box',0x9e9e9e,x+1.2,y+.15,z-1,.5,.3,.6);obstacles.push([x,z,.9]);
+    D(x-2.5,z,'light','the ruined lighthouse','The lighthouse lost its light, but not its secret. Stand with your back to its door, facing the island, and dig at your feet.')}
+   // 19 hollow log, open end toward the falls
+   {const x=-6,z=-10,y=Y(x,z);P('pole',0x6d4c41,x,y+.4,z,.5,4,.5,0,0,Math.PI/2);P('ball',0x111111,x+2,y+.4,z,.05,.4,.4);obstacles.push([x,z,.8]);
+    D(x+3.2,z,'log','the hollow log','A hollow log lies on its side. One end is sealed, the other end is open toward the sound of the waterfall. Dig at the open end.')}
+   // 20 silly tiki sticking its tongue out (east)
+   {const x=16,z=12,y=Y(x,z);P('box',0x8d6e63,x,y+1.1,z,.9,2.2,.9);P('box',0xffeb3b,x+.47,y+1.7,z-.2,.05,.25,.2);P('box',0xffeb3b,x+.47,y+1.7,z+.2,.05,.25,.2);P('box',0xe91e63,x+.75,y+.95,z,.6,.06,.25);P('box',0x4e342e,x,y+2.35,z,1.2,.3,1.2);obstacles.push([x,z,.7]);
+    D(x+3,z,'tiki','the silly tiki in the east','A silly tiki sticks out its tongue at visitors. Follow the tongue three steps, and dig.')}
+   }
    // volcano in the far north + smoke
    {for(let k=0;k<5;k++)part(world,'tip',[0x3e2f2a,0x4a3a33,0x564239,0x3a2c27,0x2f2420][k],(k-2)*4,0,-40-k%2*3,9-k,16-k*1.5,8-k);part(world,'tip',0xff6d00,0,13.5,-40,1.6,2,1.6,0,0,Math.PI);
     for(let k=0;k<6;k++)part(world,'ball',0x6b6b6b,(k%2)*1.2,17+k*2.2,-40-k*.6,1.4+k*.5,1.1+k*.4,1.4+k*.5).material=new T.MeshLambertMaterial({color:0x777777,transparent:true,opacity:.55})}
@@ -20877,7 +20973,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
   const [,bar,cross,help,move,act,start]=hud.children,[score,task,leave]=bar.children;
   const muted=Array.from(UI.o.children).filter(o=>o!==UI.cv).map(o=>[o,o.style.visibility]);muted.forEach(([o])=>o.style.visibility='hidden');UI.hud.style.display='none';UI.o.append(hud);releaseKeys();stopLine();stopEffects();
   function stopEffects(){beat();pad.style.display='none'}
-  const held={},route=land&&DIG.length?shuffle(DIG).slice(0,3):shuffle(sites).slice(0,3),pos=eye.position;let stepT=0,digs=0;if(land)window.__ccExile={route,pos,get progress(){return progress},look:(y,p)=>{yaw=y;if(p!=null)pitch=p},dig:()=>press('use')};
+  const held={},route=land&&DIG.length?shuffle(DIG).slice(0,3):shuffle(sites).slice(0,3),pos=eye.position;let stepT=0,digs=0;if(land)window.__ccExile={all:DIG,route,pos,get progress(){return progress},look:(y,p)=>{yaw=y;if(p!=null)pitch=p},dig:()=>press('use')};
   let yaw=0,pitch=land?-.13:shoot?-.03:-.14,t=0,air=100,progress=0,depth=0,recovery=0,won=false,done=false,started=false;
   let now='',until=0,drag=null,penalty=0,tying=null,knots=[],shot=null,cool=0,stage=false,turn=0;
   let leap=0,travel=0,fromX=0;
@@ -21613,7 +21709,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
   }
   if(!alive_())return;
   if(!alive_())return;await tcQA(pool);if(!alive_())return;
-  let out=null,idolOn=null,sitd=false;const votes=[];
+  let out=null,idolOn=null;const votes=[];
   if(!NET&&merged&&pool.length===4&&pool.some(p=>p.imm)){
    out=await finalFour(pool,true);
   }else{
@@ -21625,7 +21721,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
   const seat=ME.P.g.position.clone();place(ME,6,-23,Math.PI);camT.p.set(4,2.3,-25);camT.l.set(6,1,-23);snap();
   /* your vote */const cand=pool.filter(p=>!p.you&&!p.imm);let myVote=null;
   if(pact&&(!cand.includes(pact.target)||!pool.includes(pact.b)))pact=null;
-  if(cand.length){const i=await ask(`<div class="ccT">Cast your vote</div><div class="ccS">${pact?'🤝 '+esc(pact.b.n)+' expects you to vote '+esc(pact.target.n)+'.':'Who do you want voted out?'} ${BOTS.some(b=>b.ally&&!b.out&&pool.includes(b))?'Allies at 6+ trust follow your lead.':''}</div>`,cand.map(p=>[esc(p.n)+(p.ally?' (ally)':''),p.ally?'#8d6e63':'#bf360c']).concat([[pact?'Keep my word':'Let the tribe decide','#a1887f']]).concat(!NET&&!ME.sitdUsed&&pool.length>=4?[['Shot in the Dark: give up your vote for a 1 in 6 chance to be safe','#263238']]:[]));if(i===cand.length+1){sitd=true;ME.sitdUsed=1;myVote=null;record('You played your Shot in the Dark')}else{myVote=cand[i]||null;if(!myVote)myVote=pact?pact.target:pick(cand)}}
+  if(cand.length){const i=await ask(`<div class="ccT">Cast your vote</div><div class="ccS">${pact?'🤝 '+esc(pact.b.n)+' expects you to vote '+esc(pact.target.n)+'.':'Who do you want voted out?'} ${BOTS.some(b=>b.ally&&!b.out&&pool.includes(b))?'Allies at 6+ trust follow your lead.':''}</div>`,cand.map(p=>[esc(p.n)+(p.ally?' (ally)':''),p.ally?'#8d6e63':'#bf360c']).concat([[pact?'Keep my word':'Let the tribe decide','#a1887f']]));myVote=cand[i]||null;if(!myVote)myVote=pact?pact.target:pick(cand)}
   if(myVote){await ask('<div style="background:#f9e0ad;color:#48291b;padding:18px;font:italic bold 28px Georgia;transform:rotate(-2deg)">'+esc(myVote.n)+'</div>',[['Fold and cast'],['Rewrite']]).then(async i=>{if(i===1)myVote=await choice('Write a name',cand)||myVote});
    if(myVote===witness&&stance===0){note(witness,'You voted against your public promise');witness.trust=bound(witness.trust-3)}
   }
@@ -21646,10 +21742,6 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
    if(k<opts.length){idolOn=opts[k];ME.idol=0;DIG.forEach(d=>{d.dug=0;d.m.visible=false});idolAt=(Math.random()*DIG.length)|0;ME.clue=0;idolMarkReset();sideUpd();big('IDOL PLAYED!',1800,'#ffca28');snd(392);snd(523,.15);snd(659,.3);const im=idolM.clone();im.position.set(0,1.1,-24);SC.add(im);setTimeout(()=>SC.remove(im),3500);await hostSay(`This IS a hidden immunity idol! Any votes cast for <b>${idolOn.you?'you':esc(idolOn.n)}</b> will not count.`,'Read the votes')}}
   if(NET&&NET.isAuth())idolOn=await NET.hIdol(pool,idolOn);if(!idolOn&&!(NET&&!NET.isAuth())){const tl=new Map();votes.forEach(v=>tl.set(v.on,(tl.get(v.on)||0)+1));const bh=pool.filter(p=>!p.you&&p.idol).sort((a,b)=>(tl.get(b)||0)-(tl.get(a)||0))[0];if(bh&&(tl.get(bh)||0)>=2){bh.idol=0;idolOn=bh;if(idolAt<0){idolAt=(Math.random()*DIG.length)|0;DIG.forEach(d=>{d.dug=0})}big(bh.n.toUpperCase()+' PLAYS AN IDOL!',2000,'#ffca28');snd(392);snd(523,.15);story(bh.n+' played a hidden idol at Tribal!');await hostSay(`${esc(bh.n)} stands up with a <b>Hidden Immunity Idol</b>! Any votes cast for ${esc(bh.n)} will not count. Ohhh, blindside!`,'Read the votes')}else if(bh){const b2=bh;if(b2.idolG&&!idolOn){}}}
   if(!alive_())return;
-  if(sitd&&!NET){await hostSay('You gave up your vote for a <b>Shot in the Dark</b>. One scroll in six says SAFE. Let us see what yours says.','Open the scroll');const safe=Math.random()<1/6;
-   const sc=document.createElement('div');sc.style.cssText='position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-3deg) scale(.2);background:linear-gradient(#f9e0ad,#e9c88a);border:3px solid #8d6e63;border-radius:10px;padding:26px 46px;font:900 min(52px,9vw) Georgia,serif;color:'+(safe?'#1b5e20':'#b71c1c')+';box-shadow:0 14px 40px rgba(0,0,0,.5);transition:transform .6s cubic-bezier(.2,1.6,.4,1);pointer-events:none;z-index:9';sc.textContent=safe?'SAFE':'NOT SAFE';UI.hud.appendChild(sc);requestAnimationFrame(()=>requestAnimationFrame(()=>sc.style.transform='translate(-50%,-50%) rotate(-3deg) scale(1)'));snd(safe?523:150);if(safe){snd(659,.15);snd(784,.3)}await wait(2200);sc.remove();
-   if(safe){story('Your Shot in the Dark came up SAFE!');try{gbTrophy.bump('ccSitd')}catch(e){}if(!idolOn)idolOn=ME;else{const keep=votes.filter(x=>x.on!==ME);if(keep.length){votes.length=0;votes.push(...keep)}}await hostSay('<b>SAFE!</b> Any votes cast for you tonight will not count. The tribe gasps.','Read the votes')}
-   else await hostSay('Not safe. Your vote is gone, and your fate is in the tribe\'s hands.','Read the votes')}
   if(NET){const i0=idolOn;idolOn=await NET.fIdol(pool,idolOn);if(!alive_())return;if(idolOn&&idolOn!==i0){big((idolOn.you?'YOU ARE':esc(idolOn.n).toUpperCase()+' IS')+' SAFE: IDOL PLAYED!',2200,'#ffca28');snd(392);snd(523,.15);await wait(1400)}}/* read votes */camT.p.set(1.5,2.6,-20.6);camT.l.set(0,1.1,-24.5);const shuffled=shuffle(votes);const tally=new Map();
   const vc=document.createElement('div');vc.style.cssText='position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-2deg);background:#fffde7;border:2px solid #d7ccc8;border-radius:8px;padding:18px 34px;font:italic 900 min(44px,8vw) "Comic Sans MS","Marker Felt",cursive;color:#3e2723;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;pointer-events:none';UI.hud.appendChild(vc);
   const tl=document.createElement('div');tl.style.cssText='position:absolute;left:12px;top:58px;background:rgba(62,39,35,.85);color:#fff;border-radius:12px;padding:8px 12px;font:900 13px Nunito;pointer-events:none';UI.hud.appendChild(tl);
