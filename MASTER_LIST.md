@@ -62,17 +62,17 @@ Every item has a number so you can point at it.
 ~~35. Clash Party: 2–8 friends play a mini-tournament of quick rounds across games, with a scoreboard between rounds.~~ **CUT**
 ~~36. 3D Trophy Room you can walk around, showing trophies, season logos and best moments.~~ **CUT**
 ~~37. Replay saver: auto-saves your best moment from each game for the trophy room.~~ **CUT**
-38. Friends list with recent players and quick invite.
-39. Same controls everywhere: WASD or arrows to move, E to act, Esc to pause, on-screen buttons on touch.
+~~38. Friends list with recent players and quick invite.~~ **CUT**
+~~39. Same controls everywhere: WASD or arrows to move, E to act, Esc to pause, on-screen buttons on touch.~~ **CUT**
 40. Pause menu in every game: Resume, How to play, Settings, Exit to home.
-41. Every game shows how to play once, short, with pictures, and never again unless you ask.
-42. Sound pass: a theme song per game, plus a big "CLASH!" sting when a match starts.
-43. Every popup has an X or tap-outside to close.
-44. Auto-save in every game so a refresh never wipes progress.
-45. Watchdog: if a game freezes for 10+ seconds, show "Something got stuck, tap to continue" and recover.
-46. Works on iPad and phone: buttons big enough, no text cut off.
-47. Load faster: only load a game's stuff when you open it.
-48. Clean up leftovers from the old base app (zoo, resort, network screens) that can still pop up.
+~~41. Every game shows how to play once, short, with pictures, and never again unless you ask.~~ **CUT**
+~~42. Sound pass: a theme song per game, plus a big "CLASH!" sting when a match starts.~~ **CUT**
+~~43. Every popup has an X or tap-outside to close.~~ **CUT**
+~~44. Auto-save in every game so a refresh never wipes progress.~~ **CUT**
+~~45. Watchdog: if a game freezes for 10+ seconds, show "Something got stuck, tap to continue" and recover.~~ **CUT**
+~~46. Works on iPad and phone: buttons big enough, no text cut off.~~ **CUT**
+~~47. Load faster: only load a game's stuff when you open it.~~ **CUT**
+~~48. Clean up leftovers from the old base app (zoo, resort, network screens) that can still pop up.~~ **CUT**
 
 ---
 
@@ -182,6 +182,85 @@ Every item has a number so you can point at it.
 133. Storms: rain, wind and lightning in the distance. Everyone huddles in the shelter.
 134. Season themes: Heroes vs Villains style, Blood vs Water style (renamed, original), All Stars of your old bot castaways.
 135. Saved season history: your past seasons and winners in the trophy room.
+
+### B10. AI castaways: their own lives, conversations and memory (50)
+249. Every castaway has a daily routine: wakes up, does a camp job, eats, hangs out, sleeps. You can find them doing it.
+250. Castaways have real conversations with each other, walking over, talking, then splitting up, and you can see it happen.
+251. Walk up close and you hear what they're saying (speech bubbles), or they go quiet when you get near if it's secret.
+252. Every castaway has a memory: what they saw, what they did, and what others told them.
+253. They remember what OTHER castaways told them, and repeat it to you ("Rio told me you want me gone").
+254. Gossip chains: A tells B, B tells C, and the story gets a little twisted each time.
+255. They remember everything you said to them across the whole season, not just the current chat.
+256. They remember what you DID: helped build, stole food, lied at Tribal, saved them with an idol.
+257. They remember what they saw with their own eyes (they saw you dig by the well, they saw you whisper with Omar).
+258. Each castaway has goals: win, make the jury, get revenge, protect their best friend.
+259. Each castaway has a strategy that changes as the game goes on.
+260. Each castaway has fears (being on the bottom, being blindsided) that change how they act.
+261. Personality stays consistent: the joker is always joking, the schemer always plotting, the sweet one always kind.
+262. Moods change through the day: hungry, tired, happy after a win, angry after a betrayal.
+263. Castaways form opinions of each other (trust, like, threat), separate from their opinion of you.
+264. Friendships between bots grow from spending time together.
+265. Feuds between bots start from arguments, stolen food or votes, and last until someone makes up.
+266. Bots make their own alliances with each other and name them.
+267. Bot alliances meet in secret spots; follow them and you can catch them.
+268. Bots betray each other on their own when it makes sense.
+269. Bots campaign before Tribal: they come to you and to others to pitch a vote.
+270. Bots lie to you sometimes, and a lie can be caught later if another bot tells you the truth.
+271. Bots keep secrets from you depending on trust.
+272. Bots ask each other for things ("help me get wood", "vote with me").
+273. Bots look for idols on their own and can actually find them.
+274. Bots who find an idol act differently (protective of their bag, sneaky), and you can notice.
+275. Bots play idols for themselves or allies at Tribal when they're scared.
+276. Bots react to what happened yesterday ("After last night's vote, I don't trust anyone").
+277. Bots talk about home, family (no real people) and their job, so they feel like real people.
+278. Bots have inside jokes with their friends that come back during the season.
+279. Bots do group stuff on their own: fishing trips, fire stories, dancing, chasing pigs.
+280. Bots comfort each other after a blindside and get mad together.
+281. Bots notice who doesn't work at camp and complain about them (including you).
+282. Bots notice who's always talking to who and get suspicious.
+283. Bots get jealous if their ally spends a lot of time with someone else.
+284. Bots apologize and make up after fights, sometimes.
+285. Bots have a favorite spot at camp they go to.
+286. Bots react to your fort, your coop and your food in their own words.
+287. Bots greet you differently depending on how they feel about you.
+288. Bots who leave go to the jury and talk about the game from the jury bench.
+289. Jurors remember who blindsided them and who treated them well.
+290. Bots write confessionals you can watch at the end of each day, showing what they really think.
+291. "Previously on" recap uses what the bots actually did.
+292. Bots react to Exile Island returns and question each other about it, not just you.
+293. Bots plan blindsides and you can catch hints beforehand if you pay attention.
+294. Bots can be convinced to flip by strong arguments, trust or a promise.
+295. Bots track promises between themselves too, and get mad when they're broken.
+296. Bots will ask YOU about other people ("What do you think of Pia?") and remember your answer.
+297. Bots can spread a rumor YOU started and it can come back to you.
+298. A Relationship Map in the menu shows who's friends, who's feuding and who's allied (what you know so far, not secrets).
+
+### B11. How the AI works so it's actually good (25)
+299. One shared memory system for all castaways: every event (talks, votes, actions, sightings) gets saved with who was there.
+300. Every castaway only knows what they saw or were told, so no one magically knows secrets.
+301. Memories fade: small things get forgotten, big things (betrayals, idols, saves) stick all season.
+302. Quick replies (no AI) use the memory too, so chat is smart even with free AI off.
+303. With free AI on, each castaway's prompt includes their personality, mood, goals, relationships and their recent memories.
+304. Free AI replies are short, in character and kid-safe, and never break the game (no made-up idols or votes).
+305. If free AI is slow (over 6 seconds) or fails, a smart quick reply answers instantly instead, and it never gets stuck.
+306. Bot-to-bot conversations happen in the background without slowing the game.
+307. Conversation topics come from real game state (the vote, food, the fort, the last challenge, idols).
+308. Chat understands combined messages and picks the most important part to answer.
+309. Chat understands slang and typos ("wyd", "u", "ur", "lets go hunt").
+310. Chat answers follow-up questions using the last few messages.
+311. Every reply is checked against a test list (all your screenshots plus hundreds more) before each update.
+312. No repeated lines: each castaway tracks what they've said recently.
+313. Actions from chat really happen in the game (they come hunt, they walk over, they vote how they promised or lie about it).
+314. Saves the bots' memories in the save file so a refresh doesn't erase the season.
+315. Fair difficulty: Easy bots trust faster, Hard bots are paranoid and strategic.
+316. Bots' decisions are explained in confessionals so you can learn how to play better.
+317. Performance: bot thinking is spread out over time so the game stays smooth on iPad.
+318. A debug "season log" I can read when you report something weird, so I can fix the exact cause.
+319. Bots never say the same thing as another bot at the same moment.
+320. Bots don't all crowd around you; they keep their own lives going.
+321. Big moments (betrayals, idol finds) create news that spreads through camp at a realistic speed.
+322. Online friends mode: AI castaways remember real players too.
+323. Kid-safe filter on everything said by the AI and by players.
 
 ---
 
