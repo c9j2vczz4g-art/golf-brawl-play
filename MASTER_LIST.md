@@ -274,6 +274,17 @@ Every item has a number so you can point at it.
 327. After holing out on the forcefield roof: you get the legendary sniper, epic shotgun and rifle from Splat Royale, with the same controls (1/2/3 switch, click shoot, right-click scope), plus a "Head down" button to jump back in your cart and run people over (cartoon bonk).
 328. Putting: the aim starts pointed straight at the cup (not off to the left).
 329. Read green shows slope arrows on the grass in the 3D view, and the Caddie button is always there when putting.
+330. Star Sneak: bots commit to a vote; a tie between players goes to the most suspicious one, so meetings rarely end with no one voted out.
+331. Reel Brawl: the Fishing Derby is the main button (race AI captains and friends, heaviest haul wins); free fishing is still there.
+332. No romance anywhere: castaway "showmance" pairs are now best buddies, and every romantic line is gone.
+333. Castaway hunting: free aim like Splat Royale (B or E near an animal). Mouse aims, click shoots, right-click zooms, 1 = bow, 2 = spear.
+334. Castaway votes: feeding the tribe and building count in your favor, and bringing food back cancels the "you were gone all day" penalty.
+335. Ask an ally who they are voting for: they name someone and vote that way, unless they secretly lied; liars confess when you are voted out.
+336. Free AI works on the website (one-time download, runs on your device). Chat answers come from the real game state (food, fort, beds, trust, danger). Tested with 317 messages.
+337. Castaway: no more duplicate MENU and no restart after 3.5 minutes of keyboard-only play.
+338. Car soccer: bots aim their hits (shoot at the goal, pass to you, clear away from their own net); stronger shot assist for you.
+339. Grand Prix: Easy / Hard / Insane difficulty.
+340. Controls: Caps Lock or Shift no longer stops WASD, and tapped buttons no longer keep keyboard focus.
 137. Swing meter feels smoother and better on iPad.
 138. Better aim line showing the bounce prediction for the first bounce.
 139. More chaos events, each with clear warnings.
