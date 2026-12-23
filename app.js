@@ -23846,6 +23846,3 @@ window.ccRealChal=function(kind,o){return new Promise(done=>{
 })};
 })();
 
-/* v305: the old Play list is gone; "play" always opens the Game Clash home */
-try{(()=>{const g0=window.go;if(typeof g0!=='function'||g0.__gc)return;const g1=function(n){if(n==='play'&&typeof gbHome==='function'){try{gbHome();return}catch(e){}}return g0.apply(this,arguments)};g1.__gc=1;window.go=g1})()}catch(e){}
-try{(()=>{const sp=document.getElementById('s-play');if(!sp||sp.__gcObs)return;sp.__gcObs=1;let busy=0;new MutationObserver(()=>{if(busy||!sp.classList.contains('on')||typeof gbHome!=='function')return;busy=1;setTimeout(()=>{try{if(sp.classList.contains('on'))gbHome()}catch(e){}busy=0},0)}).observe(sp,{attributes:true,attributeFilter:['class']})})()}catch(e){}
