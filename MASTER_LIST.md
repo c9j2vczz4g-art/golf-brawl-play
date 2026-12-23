@@ -319,8 +319,8 @@ Every item has a number so you can point at it.
 178. Two new Splat Royale maps (3 total), each with named drop spots like a real battle royale (our own names). Map 2, city map: a downtown with tall towers, a suburb neighborhood, a shopping strip, a factory yard and a lakeside dock town. Map 3, mountain map: a ski lodge on a snowy peak, a farm with a big barn, a desert gas-station town and a hilltop castle.
 179. Squads with friends.
 180. Spectate after getting splatted.
-181. Kill feed is cartoon ("splatted", "paint-bombed").
-~~182. Glider skins.~~ **CUT (too complicated)**
+181. Real battle royale kill feed in the corner: "Max eliminated Rio" with a weapon icon and distance for snipes.
+182. Glider skins (a few cool ones to pick from before you drop).
 183. Supply drop event.
 184. Mini map.
 185. Healing items are clearer.
