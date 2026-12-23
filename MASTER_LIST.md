@@ -109,14 +109,14 @@ Every item has a number so you can point at it.
 72. New cool animals that fit each map: Gabon gorilla family (watch only), Australia emu and wombat, Costa Rica sloth and toucan, Thailand water buffalo, Maldives whale shark you can swim near, Seychelles giant tortoise ride.
 73. Animals react to you: run away, hide, come back later.
 74. Fishing variety: different fish per map, bigger fish farther out.
-75. Cooking variety: roast, boil in a coconut, smoke over the fire, and each one shows a different look.
+~~75. Cooking variety: roast, boil in a coconut, smoke over the fire, and each one shows a different look.~~ **CUT**
 76. Eating gives a little animation, and tribe mood goes up.
-77. Food spoils if left too long (keeps food useful).
-78. Chicken coop upgrades: a bigger coop, a rooster, and chicks that grow into hens.
-79. Garden: plant bananas, taro or sweet potato near camp, water them, harvest later.
-80. Goat pen on maps that make sense, for milk.
-81. Fish trap you build in the water that catches fish over time.
-82. Rain catcher for water.
+~~77. Food spoils if left too long (keeps food useful).~~ **CUT**
+~~78. Chicken coop upgrades: a bigger coop, a rooster, and chicks that grow into hens.~~ **CUT**
+~~79. Garden: plant bananas, taro or sweet potato near camp, water them, harvest later.~~ **CUT**
+~~80. Goat pen on maps that make sense, for milk.~~ **CUT**
+~~81. Fish trap you build in the water that catches fish over time.~~ **CUT**
+~~82. Rain catcher for water.~~ **CUT**
 
 ### B4. Building
 83. More build pieces: rope bridge, treehouse platform, zipline, lookout, slide, gate, drawbridge, banner, storage chest, raft.
