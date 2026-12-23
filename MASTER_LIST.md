@@ -311,7 +311,7 @@ Every item has a number so you can point at it.
 ## E. Splat Royale (battle royale)
 171. The highlight play works for real: build a ramp, climb, sniper, switch to the paint shotgun, jump, glide and splat mid-air.
 172. Smoother building on iPad.
-173. Weapon wheel for quick switching.
+~~173. Weapon wheel for quick switching.~~ **CUT: keep 1, 2, 3 keys**
 174. Better loot drops and rarity colors.
 175. Storm circle with a clear warning and timer.
 176. Bots that build and fight smarter.
