@@ -301,7 +301,7 @@ Every item has a number so you can point at it.
 162. Timer warnings with music speed-up at 30 seconds.
 ~~163. Cozy Bake: more cake decorating tools (piping bag shapes, fondant, sprinkles).~~ **CUT**
 ~~164. Cozy Bake: showstopper round with a tall cake build.~~ **CUT (too complicated)**
-165. Kitchen disasters (cartoon): pan fire puffs, flour explosion.
+~~165. Kitchen disasters (cartoon): pan fire puffs, flour explosion.~~ **CUT**
 166. Duo mode polish.
 167. Judge scoring explained in one simple card.
 168. Tournament bracket view looks great.
