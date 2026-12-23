@@ -26,7 +26,7 @@
     let api; let readyRes; const ready = new Promise(r => readyRes = r);
 
     function becomeClient() {
-      const p = new Peer(rid()); R.peer = p; R.hub = false;
+      const p = new Peer(rid(),window.__PJ||{}); R.peer = p; R.hub = false;
       p.on('open', id => {
         R.me = id; R.list = { [id]: R.pres };
         const c = p.connect(hubId, { reliable: true }); R.hubConn = c;
@@ -56,7 +56,7 @@
       p.on('disconnected', () => { if (!R.closed) try { p.reconnect() } catch (e) {} });
     }
     function start() {
-      const p = new Peer(hubId);
+      const p = new Peer(hubId,window.__PJ||{});
       let decided = false;
       p.on('open', () => { decided = true; becomeHub(p); });
       p.on('error', e => {

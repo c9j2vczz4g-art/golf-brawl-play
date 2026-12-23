@@ -18906,7 +18906,8 @@ function fcpPvpMenuImpl(go){const nm=(FC9_LS('fcpName')||'').slice(0,18);const o
  const conn=async(code,host)=>{err.textContent='Connecting…';try{await fcpConnect(code,host,name());o.remove();fcpOpenUI()}catch(e){err.textContent=(e&&e.message)||'Could not connect.'}};
  o.querySelector('#fp_c').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[(Math.random()*A.length)|0];conn(c,true)};
  o.querySelector('#fp_j').onclick=()=>{const c=(o.querySelector('#fp_code').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){err.textContent='Enter the room code.';return}conn(c,false)};
- o.querySelector('#fp_x').onclick=()=>{o.remove();fc9Menu(go)}}
+ o.querySelector('#fp_x').onclick=()=>{o.remove();fc9Menu(go)};
+ if(window.__fcAuto){const A=window.__fcAuto;window.__fcAuto=null;let c=String(A.code).toUpperCase().replace(/[^A-Z0-9]/g,'');while(c.length<4)c+='X';setTimeout(()=>conn(c,!!A.host),A.host?100:1800)}}
 window.fc9PvpMenu=fcpPvpMenuImpl;
 function fcpOpenUI(){if(FCN.ui)FCN.ui.remove();const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#06263a,#02070c 75%);font-family:Nunito,system-ui;color:#fff;overflow:auto';o.innerHTML='<div id="fpu" style="width:min(820px,95vw);padding:12px"></div>';document.body.appendChild(o);FCN.ui=o;fcpRenderUI()}
 let fcpLastHTML='';
@@ -23479,7 +23480,7 @@ async function ccFriends(){
    if(!n){box.querySelector('#ccFm').textContent='Type your name first.';return}if(/^you$/i.test(n)){box.querySelector('#ccFm').textContent='Pick a real name (not "You").';return}if(c.length<3){box.querySelector('#ccFm').textContent='Type a room code (3+ letters) or tap New code.';return}
    nm=n;code=c;try{const s=JSON.parse(localStorage.getItem('pq_mp')||'{}');s.name=n;localStorage.setItem('pq_mp',JSON.stringify(s))}catch(e){}res(k)})});
  for(;;){
-  const hj=await pickHJ();if(!hj){close();return castawayClash()}
+  const hj=await (window.__ccAuto&&code.length>=3?(()=>{const a=window.__ccAuto;window.__ccAuto=null;if(!nm||/^you$/i.test(nm))nm='Player'+((Math.random()*90+10)|0);return Promise.resolve(a)})():pickHJ());if(!hj){close();return castawayClash()}
   box.innerHTML='<div style="font:900 20px Nunito">Connecting...</div>';
   let R=null,J=null;try{R=await window.claude.use('room');J=await R.join('castaway-'+code.toLowerCase())}catch(e){R=null}
   if(!J){box.innerHTML='<div style="font:900 18px Nunito">Could not connect.</div><div style="margin:8px 0">Check your internet and try again.</div>'+btn('OK','#ef6c00');await new Promise(r=>box.querySelector('[data-k]').onclick=r);continue}
@@ -24024,7 +24025,7 @@ window.gbIntro=gbIntro;
 {const MAP={axFC:'fc',axBR:'br',axRB:'rb',axCC:'cc',axRG:'rg',axKG:'kg',axSS:'ss'};
  document.addEventListener('click',e=>{if(gbPass||window.__gbNoIntro||!e.isTrusted&&!window.__gbIntroTest)return;const t=e.target&&e.target.closest&&e.target.closest('button,[data-gc]');if(!t)return;let key=MAP[t.id];if(!key&&t.dataset&&t.dataset.gc&&t.closest('#xBody'))key='golf';if(!key)return;
   e.preventDefault();e.stopImmediatePropagation();
-  const launch=()=>{try{window.gbLeadPick&&gbLeadPick(key,key==='golf'&&t.dataset?t.dataset.gc:'')}catch(e){}if(key==='br'){const L=gbLob();if(L.on&&L.peers.length){gbSrHost(L.peers.length);return}}gbPass=1;try{t.click()}finally{gbPass=0}};
+  const launch=()=>{try{window.gbLeadPick&&gbLeadPick(key,key==='golf'&&t.dataset?t.dataset.gc:'')}catch(e){}if((key==='cc'||key==='fc')&&window.gbPartyCoop&&window.gbPartyCoop(key,true,1))return;if(key==='br'){const L=gbLob();if(L.on&&L.peers.length){gbSrHost(L.peers.length);return}}gbPass=1;try{t.click()}finally{gbPass=0}};
   gbIntro(key,launch)},true)}
 /* ---------- Splat Royale friends match: host + invites ---------- */
 function gbSrHost(np){const seed=(Math.random()*2147483646|0)+1;GBX.go={g:'br',s:seed,n:GBX.uid+'-'+seed};try{window.PQMPF&&PQMPF.send()}catch(e){}window.__splatRoyale&&window.__splatRoyale({net:{seed,np,host:1}})}
@@ -24043,6 +24044,9 @@ window.gbRbTag=()=>{const L=gbLob();return L.on?{lc:L.code,tm:GBX.tm}:null};
 /* ---------- Party leader: whoever hosts the lobby picks the game, everyone follows ---------- */
 {const IDS={fc:'axFC',br:'axBR',rb:'axRB',cc:'axCC',rg:'axRG',kg:'axKG',ss:'axSS'};const SOLO={cc:1,ss:1,rg:1,kg:1,fc:1};
  window.gbIsLead=()=>{const L=gbLob();return !!(L.on&&GBX.lead&&GBX.lead===L.code)};
+ window.gbPartyCoop=(k,host,needLead)=>{try{const L=gbLob();if(!L.on||!L.code)return false;if(needLead&&(!L.peers.length||!gbIsLead()))return false;
+  if(k==='cc'){if(!window.ccFriends)return false;window.__ccAuto=host?'Host':'Join';window.ccFriends();return true}
+  if(k==='fc'){if(!window.gbLaunchDirect)return false;window.__fcAuto={host,code:String(L.code)};gbLaunchDirect('fc');let n=0;const iv=setInterval(()=>{const b=document.querySelector('#fm_p');if(b&&b.offsetParent){clearInterval(iv);b.click()}else if(++n>80){clearInterval(iv);window.__fcAuto=null}},250);return true}}catch(e){console.warn('coop',e)}return false};
  window.gbLeadPick=(key,gc)=>{try{if(!gbIsLead())return;GBX.pk={k:key,gc:gc||'',n:(Date.now()%1e9)|0};PQMPF.send()}catch(e){}};
  const leader=()=>{const L=gbLob();if(!L.on)return null;return L.peers.find(p=>p.gx&&p.gx.ld)||null};
  const raw=u=>{try{return (window.PQMP.peers||[]).find(p=>p.gx&&p.gx.u===u)}catch(e){return null}};
@@ -24055,6 +24059,7 @@ window.gbRbTag=()=>{const L=gbLob();return L.on?{lc:L.code,tm:GBX.tm}:null};
    const pk=ld.gx.pk;if(!pk||!pk.k||pk.n===seenN)return;
    if(pk.k==='br'){seenN=pk.n;return}/* Splat: the friends-match invite below auto-joins */
    if(pk.k==='golf'){const r=raw(ld.u);const ck=r&&r.ck;if(!ck||!window.__gbGoTo)return;seenN=pk.n;closeAll();note('Following '+ld.n+' to golf');setTimeout(()=>{try{__gbGoTo({ck,hi:r.hi|0})}catch(e){console.warn('follow golf',e)}},250);return}
+   if((pk.k==='cc'||pk.k==='fc')&&window.gbPartyCoop){seenN=pk.n;closeAll();note('Joining '+ld.n+' in '+(GB_GN[pk.k]||'the game')+'. Same game, together!',5000);setTimeout(()=>{try{window.gbPartyCoop(pk.k,false)}catch(e){console.warn('coop',e)}},1500);return}
    if(!IDS[pk.k]||!window.gbLaunchDirect)return;seenN=pk.n;closeAll();
    note(SOLO[pk.k]?ld.n+' picked '+(GB_GN[pk.k]||'a game')+'. Everyone plays their own round, then back to the party.':'Following '+ld.n+' into '+(GB_GN[pk.k]||'the game'),5500);
    setTimeout(()=>{try{gbLaunchDirect(pk.k)}catch(e){console.warn('follow',e)}},300)}catch(e){}},800)}
@@ -24370,7 +24375,7 @@ function gbHome(){GBH.view='home';let me='You',cv=null;try{golfDom();const r=doc
  H.querySelector('#gbHChar').onclick=()=>viaGolf('gbG');H.querySelector('#gbHLob').onclick=()=>viaGolf('gbL')}
 function viaGolf(id){golfDom();const b=document.getElementById(id);if(!b){gbHome();return}b.click();setTimeout(()=>{if(GBH.view==='home'&&document.getElementById('gbRow')&&!document.getElementById('axO')&&!document.querySelector('.modal.on'))gbHome()},0)}
 function launch(k){const g=GAMES.find(x=>x[0]===k);if(!g)return;if(k==='golf'){GBH.view='golf';golfHub();return}
- const go=()=>{try{window.gbLeadPick&&gbLeadPick(k,'')}catch(e){}if(k==='br'){try{const L=gbLob();if(L.on&&L.peers.length){golfDom();gbSrHost(L.peers.length);return}}catch(e){}}const was=window.__gbNoIntro;window.__gbNoIntro=1;try{viaGolf(g[6])}finally{window.__gbNoIntro=was}};
+ const go=()=>{try{window.gbLeadPick&&gbLeadPick(k,'')}catch(e){}if((k==='cc'||k==='fc')&&window.gbPartyCoop&&window.gbPartyCoop(k,true,1))return;if(k==='br'){try{const L=gbLob();if(L.on&&L.peers.length){golfDom();gbSrHost(L.peers.length);return}}catch(e){}}const was=window.__gbNoIntro;window.__gbNoIntro=1;try{viaGolf(g[6])}finally{window.__gbNoIntro=was}};
  if(k!=='tr'&&!window.__gbNoIntro&&typeof gbIntro==='function'){try{gbIntro(k,go);return}catch(e){console.warn('intro',e)}}go()}
 golfHub=function(){if(!GBH.bypass&&GBH.view==='home')return gbHome();if(!GBH.bypass)document.body.classList.remove('gbHomeOn');const r=orig.apply(this,arguments);if(!GBH.bypass){try{
  ['gbArc','gbMore'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
