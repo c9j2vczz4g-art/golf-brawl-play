@@ -21437,7 +21437,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
   const fn={fire:chFire,memory:chMemory,sprint:chSprint,puzzle:chPuzzle}[kind];
   return fn?fn(ps):circuit.some(c=>c[0]===kind)?beachRace(kind,ps):puzzleRace(kind,ps);
  }
- window.__ccDbg={conf:()=>confPreTribal(),prev:()=>previouslyOn(),after:r=>confAfterChal(r),timed:k=>timedEvent(k,alive()),exile:()=>exile(),letters:()=>{game.letters=0;return lettersHome(1)},tribal:()=>tribal(),dead:(pool,tied)=>deadlock(pool,tied,null,true),setDay:d=>{day=d},get game(){return game}};
+ window.__ccDbg={conf:()=>confPreTribal(),prev:()=>previouslyOn(),after:r=>confAfterChal(r),timed:k=>timedEvent(k,alive()),exile:()=>exile(),letters:()=>{game.letters=0;return lettersHome(1)},tribal:()=>tribal(),finale:()=>{const fb=BOTS.filter(b=>!b.you);fb.slice(3).forEach(b=>{if(!jury.includes(b))jury.push(b)});fb.slice(3).forEach(b=>b.out=1);return finale()},dead:(pool,tied)=>deadlock(pool,tied,null,true),setDay:d=>{day=d},get game(){return game}};
  const deal=a=>NET?NET.sh(a,5):shuffle(a);const CH_ORDER=(()=>{const nw=deal(window.CC_REAL||[]);return['Reef rescue',...nw.slice(0,24),'Final gauntlet']})();
 
  function teamTime(tr,tm){
@@ -21691,9 +21691,19 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
  /* ===== final ===== */
  const finale=async()=>{night();const fin=alive();topB.textContent='Final Tribal Council';fin.forEach((p,i)=>place(p,(i-1)*1.4,-19.5,Math.PI));jury.forEach((p,i)=>{p.P.g.visible=true;p.P.g.position.set(-5.2,0,-21.6+(i-(jury.length-1)/2)*1.2);p.P.g.rotation.y=Math.PI/2});place(HOST,0,-25,0);camT.p.set(5.6,3.1,-23.6);camT.l.set(-.4,1.3,-18.6);snap();
   await hostSay(`Final three: ${fin.map(p=>p.you?'<b>you</b>':esc(p.n)).join(', ')}. The jury of ${jury.length} will now vote for the winner of Castaway Clash.`,'Make your case');if(NET&&fin.some(p=>p.net))await hostSay('Two friends who arrived together, now fighting for the same title. Whatever happens tonight, remember: it is just a game. Mostly.','Let us do this');
-  for(const j of jury){focus(j);const issue=j.grudge?'Why did you turn on me?':j.ally?'Did you actually value our alliance?':'Why should I vote for you?';
-   const reply=await ask('<div class="ccT">'+j.n+' · '+issue+'</div><div class="ccS">'+(j.memory.at(-1)||'')+'</div>',[['Own the move'],['Credit our friendship'],['Point to immunity wins']]);
-   j.answer=reply===0?(j.grudge?2:.5):reply===1?(j.friend>=6?2:-1):ME.wins>=1?1.5:0;
+  for(const f of fin.filter(p=>!p.you)){focus(f);bubble(f,pick(['I played hard and I played fair. Mostly fair.','I caught fish, I built the shelter, and I never quit.','I made the moves nobody else had the guts to make.','I was everybody\'s friend, and that was my strategy.','Every vote I cast, I cast for a reason.']),3200);await wait(2600)}
+  const JQ={
+   grudge:[['You wrote my name down. Look me in the eye and tell me why.',[['"It was strategy, not personal. I am sorry it hurt."',2.2],['"You were the biggest threat left. I had to."',1],['"Honestly? I do not remember."',-2]]]],
+   ally:[['We were allies from day one. Was any of it real?',[['"Every single day. I would not be here without you."',2],['"It was real, and it was also smart."',1.2],['"It was just a game thing."',-1.5]]]],
+   brain:[['Name one move you made that nobody else in this game could have made.',[['"I flipped the vote without anyone noticing."',ME.wins>=1||ME.idol?1.5:1.8],['"I kept everyone thinking I was harmless."',1.4],['"Um... I ate the most rice?"',-1]]]],
+   sweet:[['Who did you help out here when nobody was watching?',[['"I gave food and kept people warm at night."',2],['"I helped my allies, and that is what mattered."',.6],['"Help? I was busy winning."',-1.8]]]],
+   wild:[['If this island was a theme park, which ride were you?',[['"The roller coaster. Up, down, screaming, but worth it."',2],['"The lazy river. Chill and steady."',.4],['"The snack bar."',1]]]],
+   joker:[['Tell me a joke. If I laugh, you get my vote. Maybe.',[['"Why did the coconut go to Tribal? It was feeling nuts."',1.6],['"My game. My game was the joke."',2],['"I do not do jokes."',-1.5]]]],
+   loyal:[['Did you ever break a promise out here?',[['"Once. I hated it. But I owned it."',1.6],['"Never. My word is my word."',ME.broke?-2:2],['"Promises are just words."',-2]]]],
+   schemer:[['Who was the real puppet master out here? Be honest.',[['"Me. I was pulling strings the whole time."',1.8],['"You were, and I learned from you."',1.4],['"There was no puppet master."',-.5]]]]};
+  for(const j of jury){focus(j);const pool_=j.grudge?JQ.grudge:j.ally?JQ.ally:JQ[j.per]||JQ.brain;const [q,ans]=pick(pool_);
+   const reply=await ask('<div class="ccT">'+esc(j.n)+' · Juror</div><div class="ccS" style="font-size:16px;font-style:italic">"'+q+'"</div>'+(j.memory.at(-1)?'<div class="ccS" style="opacity:.75">'+esc(j.n)+' remembers: '+esc(j.memory.at(-1))+'</div>':''),ans.map(a=>[a[0],'#5d4037']));
+   const sc=(ans[reply]||ans[0])[1];j.answer=sc;bubble(j,sc>=1.8?pick(['...okay. That was a GOOD answer.','Wow. Respect.','*nods slowly*']):sc>=1?pick(['Hm. Fair.','I can live with that.']):sc>=0?pick(['Meh.','I expected more.']):pick(['*rolls eyes*','Seriously?!','Wow. Okay then.']),2600);snd(sc>=1?660:220);await wait(1400)
   }
   const pitch=await ask(`<div class="ccT">Your final speech</div><div class="ccS">What do you tell the jury?</div>`,[['"I played with my heart and kept my word."','#6d4c41'],['"I won challenges and made the big moves."','#bf360c'],['"I was nice to everyone. Every single day."','#2e7d32']],30000);
   const myScore=j=>j.trust*.6+j.friend*.2+j.loyal*.1+j.answer-j.grudge*.5+ME.wins*(pitch===1?1.4:.9)+(j.ally?3:0)+(pitch===0&&j.ally?1.5:0)+(pitch===2?1:0)+rnd(-1.5,1.5);
