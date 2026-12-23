@@ -271,6 +271,9 @@ Every item has a number so you can point at it.
 
 ## C. Golf Brawl
 136. Make the Quit round button go to the Game Clash home or the golf lobby. You pick.
+327. After holing out on the forcefield roof: you get the legendary sniper, epic shotgun and rifle from Splat Royale, with the same controls (1/2/3 switch, click shoot, right-click scope), plus a "Head down" button to jump back in your cart and run people over (cartoon bonk).
+328. Putting: the aim starts pointed straight at the cup (not off to the left).
+329. Read green shows slope arrows on the grass in the 3D view, and the Caddie button is always there when putting.
 137. Swing meter feels smoother and better on iPad.
 138. Better aim line showing the bounce prediction for the first bounce.
 139. More chaos events, each with clear warnings.
