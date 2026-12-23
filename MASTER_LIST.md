@@ -180,7 +180,7 @@ Every item has a number so you can point at it.
 131. A new Borneo jungle map (for the orangutan).
 132. Night phase: stars, fire, sneaking, and quieter idol hunting.
 133. Storms: rain, wind and lightning in the distance. Everyone huddles in the shelter.
-134. Season themes: Heroes vs Villains style, Blood vs Water style (renamed, original), All Stars of your old bot castaways.
+~~134. Season themes: Heroes vs Villains style, Blood vs Water style (renamed, original), All Stars of your old bot castaways.~~ **CUT**
 135. Saved season history: your past seasons and winners in the trophy room.
 
 ### B10. AI castaways: their own lives, conversations and memory (50)
