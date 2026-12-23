@@ -338,7 +338,7 @@ Every item has a number so you can point at it.
 195. Ball cam toggle.
 ~~196. Training mode (aerials, saves).~~ **CUT (too complicated)**
 197. Fair friends mode.
-198. Different arenas.
+~~198. Different arenas.~~ **CUT**
 
 ## G. Grand Prix (racing)
 199. Time trials with a ghost of your best lap.
