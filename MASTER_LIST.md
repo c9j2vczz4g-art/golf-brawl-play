@@ -74,6 +74,11 @@ Every item has a number so you can point at it.
 ~~47. Load faster: only load a game's stuff when you open it.~~ **CUT**
 ~~48. Clean up leftovers from the old base app (zoo, resort, network screens) that can still pop up.~~ **CUT**
 
+### A5. Feedback from players
+324. Suggestion box on the home screen and in every pause menu: players type an idea or a bug and hit Send. Short, with a kid-safe filter.
+325. Star rating (1–5) for Game Clash and for each game, asked once after a game ends (never more than once a day, easy to skip).
+326. A private page only you can open, showing every suggestion and rating, newest first, with the average stars per game.
+
 ---
 
 ## B. Castaway Clash (Survivor-style)
