@@ -18,7 +18,7 @@ function connectOne(slot){if(typeof mqtt==='undefined'||!mqtt.connect){console.w
  let cl;try{cl=mqtt.connect(url,{clientId:'gc_'+ME_ID+'_'+slot+'_'+((Math.random()*1e4)|0),clean:true,reconnectPeriod:0,connectTimeout:8000,keepalive:20})}catch(e){setTimeout(()=>connectOne(slot),3000);return}
  S.cl=cl;let opened=false;
  cl.on('connect',()=>{opened=true;S.ok=true;S.fails=0;C.subs.forEach((n,t)=>{try{cl.subscribe(t)}catch(e){}});C.ls.forEach(f=>{try{f(true)}catch(e){}})});
- cl.on('message',(t,buf)=>{let d=null;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&d.u&&seenId(d.u))return;C.ls.forEach(f=>{try{f(null,t,d)}catch(e){console.warn('room',e)}})});
+ cl.on('message',(t,buf)=>{let d=null;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&d.u&&seenId(d.u))return;try{const X=window.__mqRx||(window.__mqRx={n:0,by:{}});X.n++;if(d&&d.i)X.by[d.i]=(X.by[d.i]||0)+1}catch(e){}C.ls.forEach(f=>{try{f(null,t,d)}catch(e){console.warn('room',e)}})});
  const drop=()=>{if(S.cl!==cl)return;S.ok=false;S.cl=null;try{cl.end(true)}catch(e){}if(!opened)S.fails++;if(!anyOk())C.ls.forEach(f=>{try{f(false)}catch(e){}});setTimeout(()=>connectOne(slot),opened?800:Math.min(15000,1000*S.fails))};
  cl.on('close',drop);cl.on('error',()=>{});cl.on('offline',drop)}
 let started=false;function connect(){if(started)return;started=true;BROKERS.forEach((_,i)=>connectOne(i))}
@@ -44,7 +44,7 @@ function mkRoom(name){
  C.ls.add(L);sub(P+'p');sub(P+'e');connect();if(anyOk())setTimeout(()=>{setConn(true);sendPres(true)},0);
  let lastSent=0;
  function sendPres(now){if(R.closed)return;if(R.pq&&!now)return;const go=()=>{R.pq=0;lastSent=Date.now();pub(P+'p',{i:me,p:R.mine})};if(now){clearTimeout(R.pq);go();return}const wait=Math.max(0,120-(Date.now()-lastSent));R.pq=setTimeout(go,wait)}
- const hb=setInterval(()=>{if(R.closed)return;if(anyOk())pub(P+'p',{i:me,p:R.mine});const now=Date.now();let ch=false;R.members.forEach((m,id)=>{if(now-m.t>9000){R.members.delete(id);ch=true}});if(ch)fire()},2500);
+ const hb=setInterval(()=>{if(R.closed)return;if(anyOk())pub(P+'p',{i:me,p:R.mine});const now=Date.now();let ch=false;R.members.forEach((m,id)=>{if(now-m.t>20000){R.members.delete(id);ch=true}});if(ch)fire()},2500);
  const api={name,
   presence(patch){if(!patch||typeof patch!=='object')return Promise.reject({code:'invalid_argument',message:'patch'});const m=Object.assign({},R.mine);for(const k in patch){if(patch[k]===null)delete m[k];else m[k]=patch[k]}
    try{if(JSON.stringify(m).length>8192)return Promise.reject({code:'invalid_argument',message:'presence too big'})}catch(e){return Promise.reject({code:'invalid_argument',message:'json'})}
