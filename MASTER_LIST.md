@@ -348,11 +348,11 @@ Every item has a number so you can point at it.
 203. Start-line countdown with lights.
 204. Photo finish replay.
 205. More tracks (beach, snow, jungle, city night).
-206. Bots with different personalities.
+~~206. Bots with different personalities.~~ **CUT**
 ~~207. Pit stop mini-game.~~ **CUT (too complicated)**
 208. Lap and position HUD is clean.
 209. Friends race fixes.
-210. Shortcuts on tracks.
+~~210. Shortcuts on tracks.~~ **CUT**
 
 ## H. Reel Brawl (fishing)
 211. Legendary fish weekend: a giant fish everyone hunts.
