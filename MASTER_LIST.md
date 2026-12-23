@@ -48,7 +48,7 @@ Every item has a number so you can point at it.
 23. "Continue" card: jump straight back into the last game you played.
 24. Daily Clash card: one game a day with a twist, plus a shared leaderboard.
 25. Your character (one avatar) shown big on the home screen, wearing your unlocked stuff.
-26. Clash Coins counter on the home screen.
+~~26. Clash Coins counter on the home screen.~~ **CUT**
 27. Cleaner layout: fewer buttons, bigger cards, nothing overlapping on phone or iPad.
 28. "What's new" popup after an update: 3 lines max, closes with one tap.
 29. Make the Settings button work everywhere: volume, music, intro skip, calm mode, controls.
@@ -56,12 +56,12 @@ Every item has a number so you can point at it.
 
 ### A4. Across all games
 31. One avatar you build once and use in every game.
-32. Clash Coins earned in every game.
-33. Shop for outfits, hats, emotes and victory dances (cosmetic only, no paying real money).
-34. Season Pass with free levels that unlock cosmetics as you play.
-35. Clash Party: 2–8 friends play a mini-tournament of quick rounds across games, with a scoreboard between rounds.
-36. 3D Trophy Room you can walk around, showing trophies, season logos and best moments.
-37. Replay saver: auto-saves your best moment from each game for the trophy room.
+~~32. Clash Coins earned in every game.~~ **CUT**
+~~33. Shop for outfits, hats, emotes and victory dances (cosmetic only, no paying real money).~~ **CUT**
+~~34. Season Pass with free levels that unlock cosmetics as you play.~~ **CUT**
+~~35. Clash Party: 2–8 friends play a mini-tournament of quick rounds across games, with a scoreboard between rounds.~~ **CUT**
+~~36. 3D Trophy Room you can walk around, showing trophies, season logos and best moments.~~ **CUT**
+~~37. Replay saver: auto-saves your best moment from each game for the trophy room.~~ **CUT**
 38. Friends list with recent players and quick invite.
 39. Same controls everywhere: WASD or arrows to move, E to act, Esc to pause, on-screen buttons on touch.
 40. Pause menu in every game: Resume, How to play, Settings, Exit to home.
@@ -307,12 +307,12 @@ Every item has a number so you can point at it.
 
 ## K. My own extra ideas
 238. Photo mode in every 3D game (pause, move the camera, save the picture).
-239. Daily login gift (small coins).
+~~239. Daily login gift (small coins).~~ **CUT**
 240. Holiday events: snow on maps in winter, spooky in October (cartoon).
 241. Achievements across games ("Win in 5 different games").
 242. Rival system: a bot rival who shows up across games and trash-talks (cartoon).
 243. Announcer voice captions in big moments across games.
-244. A "Game Clash TV" channel on the home screen playing your saved highlights.
+~~244. A "Game Clash TV" channel on the home screen playing your saved highlights.~~ **CUT**
 245. Kid-safe chat for friends (preset phrases plus a filter).
 246. Accessibility: bigger text option, color-blind friendly colors, reduce flashing.
 247. Performance mode for older iPads.
