@@ -316,7 +316,7 @@ Every item has a number so you can point at it.
 175. Storm circle with a clear warning and timer.
 176. Bots that build and fight smarter.
 177. Victory dance and a "Last One Standing" screen.
-178. More named drop spots like a real battle royale map (our own names): a downtown with tall towers to fight on, a suburb neighborhood, a shopping strip, a factory yard, a farm with a big barn, a ski lodge on a snowy mountain peak, a desert gas-station town, a lakeside dock town and a hilltop castle.
+178. Two new Splat Royale maps (3 total), each with named drop spots like a real battle royale (our own names). Map 2, city map: a downtown with tall towers, a suburb neighborhood, a shopping strip, a factory yard and a lakeside dock town. Map 3, mountain map: a ski lodge on a snowy peak, a farm with a big barn, a desert gas-station town and a hilltop castle.
 179. Squads with friends.
 180. Spectate after getting splatted.
 181. Kill feed is cartoon ("splatted", "paint-bombed").
