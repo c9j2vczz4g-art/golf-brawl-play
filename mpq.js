@@ -1,0 +1,68 @@
+/* Game Clash web edition: code-based online play without accounts.
+   Provides window.claude.use('room') through a public MQTT relay over secure websockets,
+   so players only need to reach the internet (no direct computer-to-computer link). */
+(function(){
+if(window.claude&&window.claude.use)return;
+const BROKERS=window.__MQ_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+const NS='gameclash9/';
+const rid=()=>Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
+const later=f=>Promise.resolve().then(f);
+const safe=s=>String(s).toLowerCase().replace(/[^a-z0-9_-]/g,'-').slice(0,48);
+const ME_ID=rid();
+/* ---- one shared relay connection ---- */
+const C={cl:null,ok:false,bi:0,subs:new Map(),ls:new Set(),q:[]};
+function connect(){if(typeof mqtt==='undefined'||!mqtt.connect){console.warn('mqtt missing');return}
+ const url=BROKERS[C.bi%BROKERS.length];let opened=false;
+ const cl=mqtt.connect(url,{clientId:'gc_'+ME_ID+'_'+((Math.random()*1e4)|0),clean:true,reconnectPeriod:0,connectTimeout:7000,keepalive:20});C.cl=cl;
+ cl.on('connect',()=>{opened=true;C.ok=true;C.subs.forEach((n,t)=>{try{cl.subscribe(t)}catch(e){}});const q=C.q;C.q=[];q.forEach(([t,m])=>{try{cl.publish(t,m)}catch(e){}});C.ls.forEach(f=>{try{f(true)}catch(e){}})});
+ cl.on('message',(t,buf)=>{let d=null;try{d=JSON.parse(buf.toString())}catch(e){return}C.ls.forEach(f=>{try{f(null,t,d)}catch(e){console.warn('room',e)}})});
+ const drop=()=>{if(C.cl!==cl)return;C.ok=false;C.ls.forEach(f=>{try{f(false)}catch(e){}});try{cl.end(true)}catch(e){}C.cl=null;if(!opened)C.bi++;setTimeout(connect,opened?800:300)};
+ cl.on('close',drop);cl.on('error',()=>{});cl.on('offline',drop)}
+const sub=t=>{C.subs.set(t,(C.subs.get(t)||0)+1);if(C.ok)try{C.cl.subscribe(t)}catch(e){}};
+const unsub=t=>{const n=(C.subs.get(t)||1)-1;if(n<=0){C.subs.delete(t);if(C.ok)try{C.cl.unsubscribe(t)}catch(e){}}else C.subs.set(t,n)};
+const pub=(t,o)=>{const m=JSON.stringify(o);if(C.ok)try{C.cl.publish(t,m)}catch(e){}else{C.q.push([t,m]);if(C.q.length>50)C.q.shift()}};
+
+function mkRoom(name){
+ const P=NS+safe(name)+'/';const me=ME_ID+'-'+rid().slice(0,4);
+ const R={me,mine:{},myAt:Date.now(),members:new Map(),subs:new Set(),first:new Set(),topics:{},csubs:new Set(),closed:false,lastSnap:new Map(),pq:0,connected:false};
+ let snap=Object.freeze([]),sched=false;
+ const build=()=>{const arr=[];R.members.forEach((m,id)=>arr.push(Object.freeze({peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:m.p,updatedAt:m.t})));arr.push(Object.freeze({peer:me,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:R.mine,updatedAt:R.myAt}));return Object.freeze(arr)};
+ const fire=()=>{if(sched)return;sched=true;setTimeout(()=>{sched=false;if(R.closed)return;const prev=R.lastSnap,next=new Map();snap=build();snap.forEach(p=>next.set(p.peer,p));
+   const joined=[],left=[],updated=[];next.forEach((p,id)=>{const o=prev.get(id);if(!o)joined.push(p);else if(o.presence!==p.presence)updated.push(p)});prev.forEach((p,id)=>{if(!next.has(id))left.push(p)});R.lastSnap=next;
+   R.subs.forEach(h=>{const ch=R.first.has(h)?{peers:snap,joined,left,updated}:{peers:snap,joined:snap.slice(),left:[],updated:[]};R.first.add(h);try{h(ch)}catch(e){console.warn('room',e)}})},16)};
+ const deliver=(from,topic,data)=>{const L=R.topics[topic];if(!L)return;const msg={topic,data,peer:from,by:null,isMe:from===me,sameTab:from===me,kind:'viewer',guest:false};L.forEach(h=>{try{h(msg)}catch(e){console.warn('room',e)}})};
+ const setConn=c=>{if(R.connected===c)return;R.connected=c;R.csubs.forEach(f=>{try{f(c)}catch(e){}})};
+ const L=(c,t,d)=>{if(R.closed)return;if(c===true){setConn(true);sendPres(true);return}if(c===false){setConn(false);return}
+  if(!t||!d||typeof d!=='object'||t.indexOf(P)!==0)return;const rest=t.slice(P.length);
+  if(rest==='p'){const id=d.i;if(typeof id!=='string'||id===me)return;if(d.x){if(R.members.delete(id))fire();return}const p=d.p&&typeof d.p==='object'?d.p:{};const o=R.members.get(id);const js=JSON.stringify(p);
+   if(o&&o.js===js){o.t=Date.now();return}R.members.set(id,{p:Object.freeze(p),js,t:Date.now()});fire();if(!o)sendPres(true)}
+  else if(rest==='e'){if(typeof d.k==='string')deliver(typeof d.f==='string'?d.f:'?',d.k,d.d)}};
+ C.ls.add(L);sub(P+'p');sub(P+'e');if(!C.cl)connect();else if(C.ok)setTimeout(()=>{setConn(true);sendPres(true)},0);
+ let lastSent=0;
+ function sendPres(now){if(R.closed)return;if(R.pq&&!now)return;const go=()=>{R.pq=0;lastSent=Date.now();pub(P+'p',{i:me,p:R.mine})};if(now){clearTimeout(R.pq);go();return}const wait=Math.max(0,120-(Date.now()-lastSent));R.pq=setTimeout(go,wait)}
+ const hb=setInterval(()=>{if(R.closed)return;if(C.ok)pub(P+'p',{i:me,p:R.mine});const now=Date.now();let ch=false;R.members.forEach((m,id)=>{if(now-m.t>9000){R.members.delete(id);ch=true}});if(ch)fire()},2500);
+ const api={name,
+  presence(patch){if(!patch||typeof patch!=='object')return Promise.reject({code:'invalid_argument',message:'patch'});const m=Object.assign({},R.mine);for(const k in patch){if(patch[k]===null)delete m[k];else m[k]=patch[k]}
+   try{if(JSON.stringify(m).length>8192)return Promise.reject({code:'invalid_argument',message:'presence too big'})}catch(e){return Promise.reject({code:'invalid_argument',message:'json'})}
+   R.mine=Object.freeze(JSON.parse(JSON.stringify(m)));R.myAt=Date.now();fire();sendPres();return Promise.resolve()},
+  emit(topic,data){if(R.closed)return Promise.resolve();pub(P+'e',{f:me,k:String(topic),d:data});return Promise.resolve()},
+  on(topic,h){(R.topics[topic]||(R.topics[topic]=new Set())).add(h);return()=>{R.topics[topic]&&R.topics[topic].delete(h)}},
+  peers(){return snap},
+  onPeers(h){R.subs.add(h);later(()=>{if(R.subs.has(h))fire()});return()=>{R.subs.delete(h)}},
+  connected(){return R.connected},
+  onConnection(h){R.csubs.add(h);later(()=>{try{h(R.connected)}catch(e){}});return()=>R.csubs.delete(h)},
+  leave(){if(R.closed)return Promise.resolve();pub(P+'p',{i:me,x:1});R.closed=true;clearInterval(hb);clearTimeout(R.pq);C.ls.delete(L);unsub(P+'p');unsub(P+'e');R.subs.clear();R.csubs.clear();R.topics={};if(LOB.rooms[name]===api)delete LOB.rooms[name];return Promise.resolve()},
+  canSendToClaudeSession(){return Promise.resolve('off')},
+  sendToClaudeSession(){return Promise.reject({code:'claude_unavailable',message:'off'})}};
+ fire();addEventListener('pagehide',()=>{try{pub(P+'p',{i:me,x:1})}catch(e){}});
+ return api}
+
+const LOB={lobby:null,rooms:{}};
+function roomNS(){if(LOB.lobby)return LOB.lobby;const base=mkRoom('lobby');
+ base.join=name=>{if(typeof name==='string')name=name.toLowerCase();if(typeof name!=='string'||!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(name))return Promise.reject({code:'invalid_argument',message:'room name'});
+  if(LOB.rooms[name])return Promise.resolve(LOB.rooms[name]);const r=mkRoom(name);LOB.rooms[name]=r;
+  return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res(r)}};r.onConnection(c=>{if(c)fin()});setTimeout(fin,2500)})};
+ LOB.lobby=base;return base}
+window.claude={use(n){if(n==='room')return Promise.resolve(typeof mqtt!=='undefined'?roomNS():null);return Promise.resolve(null)}};
+window.__GB_WEB=1;window.__GB_RELAY=1;
+})();
