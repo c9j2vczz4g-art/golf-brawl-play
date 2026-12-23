@@ -46,8 +46,8 @@ Every item has a number so you can point at it.
 21. Every way out of every game lands on the black home screen. The old "Games" list is gone for good.
 22. Game cards play a short silent preview clip when you hover or tap them.
 23. "Continue" card: jump straight back into the last game you played.
-24. Daily Clash card: one game a day with a twist, plus a shared leaderboard.
-25. Your character (one avatar) shown big on the home screen, wearing your unlocked stuff.
+~~24. Daily Clash card: one game a day with a twist, plus a shared leaderboard.~~ **CUT (too complicated)**
+~~25. Your character (one avatar) shown big on the home screen, wearing your unlocked stuff.~~ **CUT (too complicated)**
 ~~26. Clash Coins counter on the home screen.~~ **CUT**
 27. Cleaner layout: fewer buttons, bigger cards, nothing overlapping on phone or iPad.
 28. "What's new" popup after an update: 3 lines max, closes with one tap.
@@ -111,7 +111,7 @@ Every item has a number so you can point at it.
 69. Monkeys live up in the trees on maps that have them, swing between trees, and come down sometimes.
 70. Shooting a monkey from the tree with the bow knocks it down (cartoon BONK).
 71. Orangutan on a Borneo-style jungle map (Palawan, or a new Borneo map). It sits in trees, steals your bananas, and is not huntable (it's the cool showpiece animal). Tell me if you'd rather it be huntable.
-72. New cool animals that fit each map: Gabon gorilla family (watch only), Australia emu and wombat, Costa Rica sloth and toucan, Thailand water buffalo, Maldives whale shark you can swim near, Seychelles giant tortoise ride.
+~~72. New cool animals that fit each map: Gabon gorilla family (watch only), Australia emu and wombat, Costa Rica sloth and toucan, Thailand water buffalo, Maldives whale shark you can swim near, Seychelles giant tortoise ride.~~ **CUT (too complicated)**
 73. Animals react to you: run away, hide, come back later.
 74. Fishing variety: different fish per map, bigger fish farther out.
 ~~75. Cooking variety: roast, boil in a coconut, smoke over the fire, and each one shows a different look.~~ **CUT**
@@ -151,11 +151,11 @@ Every item has a number so you can point at it.
 
 ### B6. Idols, advantages, Exile
 105. More idol hiding spots around camp (tree hollows, under the shelter, buried by the well).
-106. Fake idols you craft from shells and sticks in build mode to bluff people.
-107. Idol nullifier advantage.
-108. Extra vote advantage.
-109. Steal-a-reward advantage.
-110. "Safety without power" advantage (leave Tribal safely, but you lose your vote).
+~~106. Fake idols you craft from shells and sticks in build mode to bluff people.~~ **CUT (too complicated)**
+~~107. Idol nullifier advantage.~~ **CUT (too complicated)**
+~~108. Extra vote advantage.~~ **CUT (too complicated)**
+~~109. Steal-a-reward advantage.~~ **CUT (too complicated)**
+~~110. "Safety without power" advantage (leave Tribal safely, but you lose your vote).~~ **CUT (too complicated)**
 111. Exile Island: more spots that use varied actions, new riddles each season, and Exile gets a night version with torches.
 112. Questioning Exile people gets more detailed lies and truths.
 113. Idol plays at Tribal get a big dramatic cinematic.
@@ -165,7 +165,7 @@ Every item has a number so you can point at it.
 115. Challenges are winnable but fair. Bots have different skill levels.
 116. Reward challenges: picnic, letters, spa day, BBQ.
 117. Loved ones visit challenge: a family member races with you (no real people).
-118. Choose who sits out on your tribe.
+~~118. Choose who sits out on your tribe.~~ **CUT (too complicated)**
 119. Tribe swap twist mid-season.
 120. Host Kai commentary during challenges.
 
@@ -186,7 +186,7 @@ Every item has a number so you can point at it.
 132. Night phase: stars, fire, sneaking, and quieter idol hunting.
 133. Storms: rain, wind and lightning in the distance. Everyone huddles in the shelter.
 ~~134. Season themes: Heroes vs Villains style, Blood vs Water style (renamed, original), All Stars of your old bot castaways.~~ **CUT**
-135. Saved season history: your past seasons and winners in the trophy room.
+~~135. Saved season history: your past seasons and winners in the trophy room.~~ **CUT (too complicated)**
 
 ### B10. AI castaways: their own lives, conversations and memory (50)
 249. Every castaway has a daily routine: wakes up, does a camp job, eats, hangs out, sleeps. You can find them doing it.
@@ -238,7 +238,7 @@ Every item has a number so you can point at it.
 295. Bots track promises between themselves too, and get mad when they're broken.
 296. Bots will ask YOU about other people ("What do you think of Pia?") and remember your answer.
 297. Bots can spread a rumor YOU started and it can come back to you.
-298. A Relationship Map in the menu shows who's friends, who's feuding and who's allied (what you know so far, not secrets).
+~~298. A Relationship Map in the menu shows who's friends, who's feuding and who's allied (what you know so far, not secrets).~~ **CUT (too complicated)**
 
 ### B11. How the AI works so it's actually good (25)
 299. One shared memory system for all castaways: every event (talks, votes, actions, sightings) gets saved with who was there.
@@ -264,7 +264,7 @@ Every item has a number so you can point at it.
 319. Bots never say the same thing as another bot at the same moment.
 320. Bots don't all crowd around you; they keep their own lives going.
 321. Big moments (betrayals, idol finds) create news that spreads through camp at a realistic speed.
-322. Online friends mode: AI castaways remember real players too.
+~~322. Online friends mode: AI castaways remember real players too.~~ **CUT (too complicated)**
 323. Kid-safe filter on everything said by the AI and by players.
 
 ---
@@ -275,18 +275,18 @@ Every item has a number so you can point at it.
 138. Better aim line showing the bounce prediction for the first bounce.
 139. More chaos events, each with clear warnings.
 140. More 3D courses, with existing courses kept intact.
-141. Course designer: build a hole and send it to a friend.
-142. Golfer customization (hats, shirts, clubs).
+~~141. Course designer: build a hole and send it to a friend.~~ **CUT (too complicated)**
+~~142. Golfer customization (hats, shirts, clubs).~~ **CUT (too complicated)**
 143. Better camera after the hit: follows the ball, then shows where it landed.
 144. Hole-in-one cinematic.
-145. Ball trail effects to unlock.
-146. Weekly tournament against bots with a leaderboard.
+~~145. Ball trail effects to unlock.~~ **CUT (too complicated)**
+~~146. Weekly tournament against bots with a leaderboard.~~ **CUT (too complicated)**
 147. Better putting: green slope arrows.
 148. Brawl moves are clearer (when you can shove, what happens).
 149. Golf carts that are fun to drive, with jumps.
-150. Practice range.
+~~150. Practice range.~~ **CUT (too complicated)**
 151. Commentary lines for great and terrible shots.
-152. Stats screen after the round.
+~~152. Stats screen after the round.~~ **CUT (too complicated)**
 153. Friends lobby works smoothly with a join code.
 
 ## D. Flavor Clash (cooking) and Cozy Bake (baking)
@@ -297,10 +297,10 @@ Every item has a number so you can point at it.
 158. Clearer station instructions on screen.
 159. Judges react with more variety (no repeated lines).
 160. Better plating camera.
-161. Dish photo gallery saved to the trophy room.
+~~161. Dish photo gallery saved to the trophy room.~~ **CUT (too complicated)**
 162. Timer warnings with music speed-up at 30 seconds.
 ~~163. Cozy Bake: more cake decorating tools (piping bag shapes, fondant, sprinkles).~~ **CUT**
-164. Cozy Bake: showstopper round with a tall cake build.
+~~164. Cozy Bake: showstopper round with a tall cake build.~~ **CUT (too complicated)**
 165. Kitchen disasters (cartoon): pan fire puffs, flour explosion.
 166. Duo mode polish.
 167. Judge scoring explained in one simple card.
@@ -320,7 +320,7 @@ Every item has a number so you can point at it.
 179. Squads with friends.
 180. Spectate after getting splatted.
 181. Kill feed is cartoon ("splatted", "paint-bombed").
-182. Glider skins.
+~~182. Glider skins.~~ **CUT (too complicated)**
 183. Supply drop event.
 184. Mini map.
 185. Healing items are clearer.
@@ -328,15 +328,15 @@ Every item has a number so you can point at it.
 
 ## F. Rocket Golf (car soccer with a mega golf ball)
 187. Goal replay with slow-mo from a cool angle.
-188. "INSANE GOAL" moments get detected and saved.
+~~188. "INSANE GOAL" moments get detected and saved.~~ **CUT (too complicated)**
 189. Better wall driving camera.
 190. Boost pads that are easier to see.
-191. Car customization (paint, wheels, toppers).
+~~191. Car customization (paint, wheels, toppers).~~ **CUT (too complicated)**
 192. Bots that rotate and defend.
 193. Overtime with a golden goal.
 194. Kickoff countdown.
 195. Ball cam toggle.
-196. Training mode (aerials, saves).
+~~196. Training mode (aerials, saves).~~ **CUT (too complicated)**
 197. Fair friends mode.
 198. Different arenas.
 
@@ -349,24 +349,24 @@ Every item has a number so you can point at it.
 204. Photo finish replay.
 205. More tracks (beach, snow, jungle, city night).
 206. Bots with different personalities.
-207. Pit stop mini-game.
+~~207. Pit stop mini-game.~~ **CUT (too complicated)**
 208. Lap and position HUD is clean.
 209. Friends race fixes.
 210. Shortcuts on tracks.
 
 ## H. Reel Brawl (fishing)
 211. Legendary fish weekend: a giant fish everyone hunts.
-212. Fish encyclopedia that fills as you catch.
+~~212. Fish encyclopedia that fills as you catch.~~ **CUT (too complicated)**
 213. Better reeling feel (tension bar).
-214. Boat upgrades.
+~~214. Boat upgrades.~~ **CUT (too complicated)**
 215. Calmer ocean visuals (less clutter).
 216. Raids are clear (what you can do on enemy boats).
 217. Map of where your designed fish are (polish).
-218. Weather and time of day affect fish.
-219. Fish tank display in the trophy room.
+~~218. Weather and time of day affect fish.~~ **CUT (too complicated)**
+~~219. Fish tank display in the trophy room.~~ **CUT (too complicated)**
 220. Fish designer polish.
 221. Bots that fish and raid smartly.
-222. Fishing tournaments.
+~~222. Fishing tournaments.~~ **CUT (too complicated)**
 
 ## I. Star Sneak (space social deduction)
 223. More tasks with mini-games.
@@ -374,7 +374,7 @@ Every item has a number so you can point at it.
 225. Bots that accuse based on real clues.
 226. Sabotages (lights, doors, reactor).
 227. Better ship map.
-228. Cosmetic suits and hats.
+~~228. Cosmetic suits and hats.~~ **CUT (too complicated)**
 229. Ghost mode after being tagged out (cartoon).
 230. Friends lobby polish.
 231. End reveal screen.
@@ -390,14 +390,14 @@ Every item has a number so you can point at it.
 ---
 
 ## K. My own extra ideas
-238. Photo mode in every 3D game (pause, move the camera, save the picture).
+~~238. Photo mode in every 3D game (pause, move the camera, save the picture).~~ **CUT (too complicated)**
 ~~239. Daily login gift (small coins).~~ **CUT**
-240. Holiday events: snow on maps in winter, spooky in October (cartoon).
-241. Achievements across games ("Win in 5 different games").
-242. Rival system: a bot rival who shows up across games and trash-talks (cartoon).
+~~240. Holiday events: snow on maps in winter, spooky in October (cartoon).~~ **CUT (too complicated)**
+~~241. Achievements across games ("Win in 5 different games").~~ **CUT (too complicated)**
+~~242. Rival system: a bot rival who shows up across games and trash-talks (cartoon).~~ **CUT (too complicated)**
 243. Announcer voice captions in big moments across games.
 ~~244. A "Game Clash TV" channel on the home screen playing your saved highlights.~~ **CUT**
-245. Kid-safe chat for friends (preset phrases plus a filter).
+~~245. Kid-safe chat for friends (preset phrases plus a filter).~~ **CUT (too complicated)**
 246. Accessibility: bigger text option, color-blind friendly colors, reduce flashing.
 247. Performance mode for older iPads.
 248. Credits screen: "Made by Michael McDonald".
