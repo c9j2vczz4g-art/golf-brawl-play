@@ -380,12 +380,12 @@ Every item has a number so you can point at it.
 231. End reveal screen.
 232. Chat in meetings with smarter bot replies.
 
-## J. Trophies, Sky Obby, Dodgeball
-233. Trophy list shows how to get each trophy.
-234. Trophies pop with a sound and a small banner (not covering the screen).
-235. Sky Obby: more stages, checkpoints, fair jumps.
-236. Dodgeball: better catching, team colors, a ref.
-237. Both reachable from the home screen.
+## ~~J. Trophies, Sky Obby, Dodgeball~~ (CUT: these games are not going in)
+~~233. Trophy list shows how to get each trophy.~~ **CUT**
+~~234. Trophies pop with a sound and a small banner (not covering the screen).~~ **CUT**
+~~235. Sky Obby: more stages, checkpoints, fair jumps.~~ **CUT**
+~~236. Dodgeball: better catching, team colors, a ref.~~ **CUT**
+~~237. Both reachable from the home screen.~~ **CUT**
 
 ---
 
