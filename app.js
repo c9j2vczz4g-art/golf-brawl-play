@@ -16403,7 +16403,7 @@ function splatRoyale(opts){const NET=opts&&opts.net&&opts.net.seed?opts.net:null
   function rbReboot(c,v){const Q=c.q;Q.alive=true;Q.down=false;Q.hp=100;Q.rv=0;Q._rbSeen=0;delete Q.place;Q.x=v.x+rnd(-2,2);Q.z=v.z+rnd(-2,2);Q.y=v.y+55;Q.vy=0;Q.glide=true;try{Q.umb.visible=true}catch(e){}Q.tx=v.x+rnd(-15,15);Q.tz=v.z+rnd(-15,15);if(!Q.g.parent)SC.add(Q.g);Q.g.visible=true;v.cd=60;
    try{feed(`${c.held.me?'<b style="color:#fdd835">You</b>':c.held.name} rebooted ${Q.me?'<b style="color:#fdd835">you</b>':Q.name}`)}catch(e){}try{poof(new V(v.x,v.y+3,v.z))}catch(e){}
    if(Q.me){SPEC=null;try{if(specEl){specEl.remove();specEl=null}}catch(e){}msg('🚐 REBOOTED! You launched out of the van — glide back in!','#1565c0')}else if(c.held.me)msg('🚐 '+Q.name+' is BACK! They launched out of the van','#1565c0')}
-  function rbTick(dt){if(!DUO||G.over)return;if(!RB)rbInit();window.__rbDbg=()=>RB;const me_=me;
+  function rbTick(dt){if(!(DUO||(NET&&PS.some(z=>z.net&&z.team===me.team)))||G.over)return;if(!RB)rbInit();window.__rbDbg=()=>RB;const me_=me;
    PS.forEach(Q=>{if(Q.alive||Q._rbSeen||Q.onBus)return;Q._rbSeen=1;const M=mateOf(Q);if(!M)return;const x=Q.x,z=Q.z;RB.cards.push({q:Q,x,z,t:0,held:null,g:rbCardMesh(x,z)});
     if(Q.me)msg('🪪 Your REBOOT CARD dropped! If '+M.name+' grabs it and takes it to a REBOOT VAN, you come back','#1565c0');else if(Q.team===me_.team)msg('🪪 '+Q.name+' dropped a REBOOT CARD (blue beam). Grab it, then take it to a REBOOT VAN!','#1565c0')});
    RB.vans.forEach(v=>{if(v.cd>0)v.cd-=dt;v.beam.visible=v.cd<=0;v.beam.material.opacity=.16+Math.sin(G.t*3)*.06});
@@ -16411,7 +16411,7 @@ function splatRoyale(opts){const NET=opts&&opts.net&&opts.net.seed?opts.net:null
     if(!c.held){if(c.g){c.g.rotation.y+=dt*2;c.g.position.y=HT(c.x,c.z)+1.2+Math.sin(G.t*3)*.2}if(c.t>90){if(c.g)SC.remove(c.g);RB.cards.splice(i,1);if(c.q.team===me_.team)msg('🪪 '+c.q.name+'\'s reboot card expired','#757575');continue}
      if(!M.down&&Math.hypot(M.x-c.x,M.z-c.z)<2.4){c.held=M;if(c.g)SC.remove(c.g);c.g=null;if(M.me)msg('🪪 Got '+c.q.name+'\'s REBOOT CARD! Go to a REBOOT VAN (blue beam) and HOLD H','#1565c0')}}
     else{const H_=c.held;if(H_!==M||!H_.alive||H_.down){c.held=null;c.x=H_.x;c.z=H_.z;c.g=rbCardMesh(c.x,c.z);continue}const v=rbNearVan(H_);const near=v&&Math.hypot(v.x-H_.x,v.z-H_.z)<4.5;
-     if(near&&(H_.me?(KY.h||TB.heal):true)){v.p+=dt;if(v.p>=4){v.p=0;rbReboot(c,v);RB.cards.splice(i,1);continue}}else if(v)v.p=Math.max(0,v.p-dt)}}
+     if(near&&(H_.me?(KY.h||TB.heal):H_.net?!!(H_.ns&&H_.ns.hh):true)){v.p+=dt;if(v.p>=4){v.p=0;rbReboot(c,v);RB.cards.splice(i,1);continue}}else if(v)v.p=Math.max(0,v.p-dt)}}
    let el=RB.el;if(!el){el=RB.el=document.createElement('div');el.style.cssText='position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:6;background:#0d47a1e6;color:#fff;font:900 15px Nunito;border:2px solid #40c4ff;border-radius:12px;padding:6px 14px;pointer-events:none;display:none;white-space:nowrap';H.appendChild(el)}
    const mine=RB.cards.find(c=>c.held===me_);let tx='';if(mine){const v=rbNearVan(me_);if(v&&Math.hypot(v.x-me_.x,v.z-me_.z)<4.5)tx=(TOUCH_SR?'HOLD ➕':'HOLD H')+' to REBOOT '+mine.q.name+' · '+Math.round(Math.min(1,v.p/4)*100)+'%';else tx='🪪 Carrying '+mine.q.name+'\'s card · find a REBOOT VAN (blue beam)'}else if(!me_.alive&&RB.cards.some(c=>c.q===me_))tx='🪪 Waiting for your buddy to reboot you...';
    if(WD.noCars)tx=tx.replace(/VAN/g,'BOOTH');el.style.display=tx?'block':'none';if(tx&&el.textContent!==tx)el.textContent=tx}
@@ -16600,9 +16600,9 @@ let last=performance.now();const fwd=new V(),rgt=new V();nextPhase();ST.t=-25;
     P.ns=s;P.nsT=now});
    Object.values(NETP).forEach(P=>{if(P.alive&&now-(P.nsT||0)>7000){P.alive=false;P.place=PS.filter(z=>z.alive).length+1;feed('👋 '+nEsc(P.name)+' left the match');SC.remove(P.g);winCheck();return}
     const s=P.ns;if(!s||!s.d)return;const v=+s.d[window.GBX.uid]||0;if(v>P.dIn){const dl=v-P.dIn;P.dIn=v;if(me.alive&&!G.over&&P.team!==me.team&&!me.onBus){hurt(me,dl,P,new V(me.x,me.y+1.2,me.z),false);flash()}}});
-   netT-=dt;if(netT<=0){netT=.08;window.GBX.sr={m:NET.seed,x:+me.x.toFixed(2),y:+me.y.toFixed(2),z:+me.z.toFixed(2),yw:+yaw.toFixed(2),hp:Math.max(0,Math.round(me.hp)),ob:me.onBus?1:0,gl:me.glide?1:0,al:me.alive?1:0,w:me.w,kb:me.kbU||'',fc:NETF,fd:NETFD,bu:BUS.on?+BUS.u.toFixed(3):2,st:+ST.t.toFixed(1),d:Object.assign({},NETD),k:me.kills|0}}};
-  const netP=(P,dt)=>{const s=P.ns;if(!P.alive||!s)return;
-   if(!s.al){P.alive=false;P.hp=0;P.place=PS.filter(z=>z.alive).length+1;const byMe=s.kb===window.GBX.uid;if(byMe){me.kills++;msg('💥 SPLAT!','#c62828')}feed((byMe?'<b style="color:#fdd835">You</b> splatted ':'💥 ')+'<b>'+nEsc(P.name)+'</b>'+(byMe?'':' got splatted'));poof(new V(P.x,P.y+1,P.z));SC.remove(P.g);winCheck();return}
+   netT-=dt;if(netT<=0){netT=.08;window.GBX.sr={m:NET.seed,x:+me.x.toFixed(2),y:+me.y.toFixed(2),z:+me.z.toFixed(2),yw:+yaw.toFixed(2),hp:Math.max(0,Math.round(me.hp)),ob:me.onBus?1:0,gl:me.glide?1:0,al:me.alive?1:0,hh:(KY.h||TB.heal)?1:0,w:me.w,kb:me.kbU||'',fc:NETF,fd:NETFD,bu:BUS.on?+BUS.u.toFixed(3):2,st:+ST.t.toFixed(1),d:Object.assign({},NETD),k:me.kills|0}}};
+  const netP=(P,dt)=>{const s=P.ns;if(!s)return;if(!P.alive){if(s.al&&P.deadAt&&performance.now()-P.deadAt>2500){P.alive=true;P.deadAt=0;P.hp=+s.hp||100;delete P.place;if(!P.g.parent)SC.add(P.g);P.g.visible=true}else return}
+   if(!s.al){P.alive=false;P.deadAt=performance.now();P.hp=0;P.place=PS.filter(z=>z.alive).length+1;const byMe=s.kb===window.GBX.uid;if(byMe){me.kills++;msg('💥 SPLAT!','#c62828')}feed((byMe?'<b style="color:#fdd835">You</b> splatted ':'💥 ')+'<b>'+nEsc(P.name)+'</b>'+(byMe?'':' got splatted'));poof(new V(P.x,P.y+1,P.z));SC.remove(P.g);winCheck();return}
    P.onBus=!!s.ob;P.glide=!!s.gl;P.hp=+s.hp||0;
    if(P.onBus){P.x=BUS.g.position.x;P.z=BUS.g.position.z;P.y=BUS.g.position.y-3;P.g.visible=false;return}
    P.g.visible=true;const ox=P.x,oz=P.z,k=Math.min(1,dt*10),tx=+s.x||0,ty=+s.y||0,tz=+s.z||0;if(Math.hypot(tx-P.x,tz-P.z)>25){P.x=tx;P.y=ty;P.z=tz}else{P.x+=(tx-P.x)*k;P.y+=(ty-P.y)*k;P.z+=(tz-P.z)*k}
@@ -20411,6 +20411,10 @@ function castawayClash(resume=null,watch=false){window.__ccClose?.();let islandA
   spots.forEach(s=>{if(s.k==='fort'||s.k==='bush')return;const d={coco:['🥥 COCONUTS','#2e7d32',6.4],wood:['🪓 FIREWOOD','#6d4c41',2.6],fish:['🎣 SPEAR FISHING','#0277bd',3.0],stash:['🔥 CAMPFIRE · DROP FOOD','#bf360c',2.4],hide:['🤝 ALLIANCE HIDEOUT','#1565c0',3.0]}[s.k];if(!d)return;mkSign(d[0],d[1],s.x,d[2],s.z)});
   const fortSign=(()=>{const w=fortW(myF);return mkSign('🏗️ BUILD FORT','#e65100',w.x,6.4,w.z).sp})();
   const digSigns=DIG.map(d=>{const o=mkSign('⛏️ DIG?','#8d6e63',d.x,1.5,d.z,.62);o.d=d;o.sp.visible=false;return o});
+   try{spots.forEach(s=>{if(s.k==='bush')mkSign('IDOL CLUES? HOLD E','#6a1b9a',s.x,2.3,s.z,.62)});
+    const clueRing=new T.Mesh(new T.RingGeometry(3.4,4.1,40),new T.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}));clueRing.rotation.x=-Math.PI/2;clueRing.visible=false;SC.add(clueRing);
+    const clueSign=mkSign('IDOL CLUE AREA: DIG HERE','#f9a825',0,3.2,0,.75);clueSign.sp.visible=false;
+    const ci=setInterval(()=>{try{if(!run||!SC.parent&&!document.getElementById('axO')&&!document.querySelector('canvas')){clearInterval(ci);return}const on=!!ME.clue&&idolAt>=0&&!ME.idol&&DIG[idolAt];clueRing.visible=clueSign.sp.visible=!!on;if(on){const d=DIG[idolAt];clueRing.position.set(d.x+.8,.06,d.z-.6);clueSign.sp.position.set(d.x+.8,3.2,d.z-.6);clueSign.y=3.2;const k=.85+.15*Math.sin(performance.now()/250);clueRing.scale.set(k,k,k)}}catch(e){}},120)}catch(e){console.warn('clue marks',e)}
   goals.style.display='block';goals.querySelector('.ccHelp').onclick=async()=>{if(talkOpen||!roam)return;talkOpen=true;roam=false;await ask(helpHTML(),[['Got it!','#2e7d32']],90000);talkOpen=false;roam=true};
   const gdArr=new T.Mesh(new T.ConeGeometry(.6,1.2,16),new T.MeshBasicMaterial({color:0xffd600,depthTest:false,transparent:true}));gdArr.rotation.x=Math.PI;gdArr.renderOrder=31;SC.add(gdArr);
   const gdRing=new T.Mesh(new T.RingGeometry(1.2,1.55,36),new T.MeshBasicMaterial({color:0xffd600,transparent:true,opacity:.8,side:2,depthWrite:false}));gdRing.rotation.x=-Math.PI/2;SC.add(gdRing);
@@ -24589,7 +24593,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
    const ref=isRef();
    if(ph==='w'||ph==='i'||ph==='c'){tP+=ref?dt:0;if(!ref&&ph!=='w')tP+=dt*0}
    if(ref){if(ph==='w'){const os=NET?RUN.filter(r=>r.p.net&&NET.conn(r.key)):[];const ok=os.every(r=>fresh(r));if(ok||tP>7){const was=ph;ph='i';tP=0;onPhase(was)}}
-    else if(ph==='i'&&tP>=(D.intro||4.5)){ph='c';tP=0;onPhase('i')}
+    else if(ph==='i'&&tP>=Math.max(6,D.intro||4.5)){ph='c';tP=0;onPhase('i')}
     else if(ph==='c'&&tP>=3){ph='g';t=0;onPhase('c')}
     else if(ph==='g'){t+=dt;try{D.ref&&D.ref(C,dt)}catch(e){if(errs++<3)console.warn('ccx ref',e)}
      lanes.forEach((L,i)=>{let p=0;try{p=D.prog(C,L)}catch(e){}pres[i]=p});const mx=Math.max(...pres);SH.cu=pres.map(p=>team?lim((mx-p)*.35,0,.12):0);
@@ -24598,7 +24602,7 @@ if(race&&window.__ccExRivals)window.__ccExRivals.forEach((q,i)=>{try{const m=q.p
     else if(ph==='e')tE+=dt}
    else{if(ph==='c'||ph==='i')tP+=dt;if(ph==='g')t+=dt;if(ph==='e')tE+=dt}
    if(ph==='c'){const n=3-Math.floor(tP);bigE.textContent=n>0?String(n):'GO!';if(n!==update.lc){update.lc=n;if(n>0)snd(440,0,.15,'square',.05)}}
-   if(ph==='i'&&!update.said){update.said=1;kaiSay(D.kai0||('Survivors ready? This is '+D.name+'!'),true);if(D.how)showHint(D.how)}
+   if(ph==='i'&&!update.said){update.said=1;kaiSay(D.kai0||('Survivors ready? This is '+D.name+'!'),true);try{const host=hintE.parentElement,es=x=>String(x||'').replace(/[<>&]/g,''),rc=document.createElement('div');rc.className='ccxRules';rc.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,90%);background:rgba(255,248,230,.97);color:#3e2723;border:4px solid #ff8f00;border-radius:22px;padding:18px 22px;font-family:Nunito,system-ui;text-align:center;z-index:30;box-shadow:0 12px 40px #0008;pointer-events:auto;cursor:pointer';rc.innerHTML='<div style="font:900 13px Nunito;letter-spacing:3px;color:#ef6c00">TODAY\'S CHALLENGE</div><div style="font:900 30px Nunito;margin:4px 0 10px">'+es(D.name)+'</div><div style="font:800 17px Nunito;margin-bottom:10px"><b>Goal:</b> '+es(D.kai0||'Win for your tribe!')+'</div>'+(D.how?'<div style="font:700 15px Nunito;margin-bottom:10px"><b>How:</b> '+es(D.how)+'</div>':'')+(D.keys?'<div style="display:inline-block;background:#3e2723;color:#fff;border-radius:10px;padding:6px 12px;font:800 14px Nunito">Controls: '+es(D.keys)+'</div>':'')+'<div style="font:700 12px Nunito;opacity:.6;margin-top:10px">Tap to close</div>';rc.onclick=()=>rc.remove();host.appendChild(rc);setTimeout(()=>{try{rc.remove()}catch(e){}},6000)}catch(e){}}
    /* runners */
    const mine=ME_R;const I0={wx:0,wz:0,jump:0,e:0,eh:0};
    const ix=((held.r?1:0)-(held.l?1:0))+joy.x,iz=((held.u?1:0)-(held.d?1:0))-joy.y;
