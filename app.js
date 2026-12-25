@@ -12216,29 +12216,29 @@ const ROSTER=[
  {id:'m_v3_glowgreenbanana',n:"Glow-Green Banana",t:'Neon Peel',sp:'person',b:'#7cff3a',d:'#33cc00',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3glow',fs:'#7cff3a',leg:'#33cc00',sho:'#33cc00',hd:'#7cff3a'},
  {id:'m_v3_pharaohbanana',n:"Pharaoh Banana",t:'Peel of the Nile',sp:'person',b:'#ffc83d',d:'#d99a00',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3phar',fs:'#ffc83d',leg:'#d99a00',sho:'#d99a00',hd:'#ffc83d'},
  {id:'m_v3_capybara',n:"Capybara",t:'Chill Mode',sp:'person',b:'#9a6b45',d:'#5d3b22',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3capy',fs:'#9a6b45',leg:'#5d3b22',sho:'#5d3b22',hd:'#9a6b45'},
- {id:'m_v3_yuzubathcapy',n:"Yuzu Bath Capybara",t:'Spa Day',sp:'person',b:'#8e6340',d:'#5a3920',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3yuzu',fs:'#8e6340',leg:'#5a3920',sho:'#5a3920',hd:'#8e6340'},
+ 
  {id:'m_v3_tacticalraccoon',n:"Tactical Raccoon",t:'Trash Ops',sp:'person',b:'#8a8f98',d:'#3a3d44',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3racc',fs:'#8a8f98',leg:'#3a3d44',sho:'#3a3d44',hd:'#3a3d44'},
  {id:'m_v3_suitpigeon',n:"Suit-and-Tie Pigeon",t:'Board Meeting',sp:'person',b:'#8e9aaf',d:'#34363e',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3pige',fs:'#34363e',leg:'#d98c8c',sho:'#e57373',hd:'#8e9aaf'},
  {id:'m_v3_greatwooddragon',n:"Great Wood Dragon",t:'Oakwing',sp:'person',b:'#6d4c2e',d:'#5aa832',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3wdrag',fs:'#6d4c2e',leg:'#6d4c2e',sho:'#4a3220',hd:'#6d4c2e'},
  {id:'m_v3_ashenonishogun',n:"Ashen Oni Shogun",t:'Ember Warlord',sp:'person',b:'#16141a',d:'#b3121f',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3oni',fs:'#16141a',leg:'#16141a',sho:'#16141a',hd:'#16141a'},
  
  {id:'m_v3_marshmallowsailor',n:"Marshmallow Sailor",t:'Captain Puff',sp:'person',b:'#fffdf7',d:'#1f3a93',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3mallow',fs:'#fffdf7',leg:'#fffdf7',sho:'#1f3a93',hd:'#fffdf7'},
- {id:'m_v3_stickfigure',n:"Stick Figure",t:'Line Guy',sp:'person',b:'#111111',d:'#111111',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3stick',fs:'#111111',leg:'#111111',sho:'#111111',hd:'#111111'},
- {id:'m_v3_missingtexture',n:"Missing Texture",t:'File Not Found',sp:'person',b:'#ff00dc',d:'#000000',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3miss',fs:'#ff00dc',leg:'#000000',sho:'#000000',hd:'#ff00dc'},
+ 
+ 
  {id:'m_v3_astrallotusmonk',n:"Astral Lotus Monk",t:'Star Calm',sp:'person',b:'#6ec6ff',d:'#1e5aa8',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3lotus',fs:'#6ec6ff',leg:'#6ec6ff',sho:'#6ec6ff',hd:'#6ec6ff'},
  {id:'m_v3_mossstonegolem',n:"Moss Stone Golem",t:'Blossom Boulder',sp:'person',b:'#8f9196',d:'#6a6d73',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3golem',fs:'#8f9196',leg:'#6a6d73',sho:'#6a6d73',hd:'#8f9196'},
- {id:'m_v3_waffleknight',n:"Waffle Knight",t:'Sir Syrup',sp:'person',b:'#e0a246',d:'#fff176',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3waff',fs:'#e0a246',leg:'#e0a246',sho:'#b87425',hd:'#e0a246'},
+ 
  {id:'m_v3_celestialjadeemperor',n:"Celestial Jade Emperor",t:'Orb Keeper',sp:'person',b:'#f1c9a0',d:'#00a86b',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3jade',fs:'#f7f5ee',leg:'#f7f5ee',sho:'#00a86b',hd:'#f1c9a0'},
  {id:'m_v3_shadowknight',n:"Shadow Knight",t:'Smoke Warden',sp:'person',b:'#1a1a22',d:'#2c2c38',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3shad',fs:'#1a1a22',leg:'#2c2c38',sho:'#2c2c38',hd:'#1a1a22'},
  {id:'m_v3_nebulaskeleton',n:"Nebula Skeleton",t:'Cosmo Bones',sp:'person',b:'#f3efe2',d:'#6a1b9a',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3neb',fs:'#6a1b9a',leg:'#6a1b9a',sho:'#f3efe2',hd:'#f3efe2'},
  {id:'m_v3_goldenringfrog',n:"Golden Ring Frog",t:'Ring Hopper',sp:'person',b:'#43a047',d:'#2e7d32',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3frog',fs:'#43a047',leg:'#43a047',sho:'#43a047',hd:'#43a047'},
- {id:'m_v3_retrolowpoly',n:"Retro Low-Poly",t:'Polygon Pete',sp:'person',b:'#f2b880',d:'#7b2cbf',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3retro',fs:'#00a6a6',leg:'#7b2cbf',sho:'#ffbe0b',hd:'#f2b880'},
  
- {id:'m_v3_tentacletracksuit',n:"Tentacle Tracksuit Guy",t:'Wiggle Drip',sp:'person',b:'#7cb342',d:'#5e35b1',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3tent',fs:'#5e35b1',leg:'#5e35b1',sho:'#ffffff',hd:'#7cb342'},
- {id:'m_v3_liquidmirrorbot',n:"Liquid Mirror Bot",t:'Shine Unit',sp:'person',b:'#cfd8dc',d:'#5b6470',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3mirror',fs:'#cfd8dc',leg:'#cfd8dc',sho:'#cfd8dc',hd:'#cfd8dc'},
+ 
+ 
+ 
  {id:'m_v3_pinkspikekaiju',n:"Pink-Spike Kaiju",t:'Stompy Jr',sp:'person',b:'#5f7a61',d:'#ff4fb8',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3kaiju',fs:'#5f7a61',leg:'#5f7a61',sho:'#3f5a41',hd:'#5f7a61'},
  {id:'m_v3_chromesurfer',n:"Chrome Surfer",t:'Star Rider',sp:'person',b:'#cfd8dc',d:'#5b6470',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3surf',fs:'#cfd8dc',leg:'#cfd8dc',sho:'#cfd8dc',hd:'#cfd8dc'},
- {id:'m_v3_spikyfurball',n:"Spiky Furball",t:'Prickles',sp:'person',b:'#4a2c5e',d:'#2e1a3c',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv3furb',fs:'#4a2c5e',leg:'#2e1a3c',sho:'#2e1a3c',hd:'#2e1a3c'},
+ 
  {id:'m_vapor',n:"Lord Vapor",t:'Dark Side Dad',sp:'person',b:'#e0b48c',d:'#151515',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mvvapor',fs:'#151515',leg:'#151515',sho:'#111111',hd:'#151515'},
  {id:'m_minion',n:"Minnion",t:'Banana Henchman',sp:'person',b:'#ffeb3b',d:'#1565c0',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mvminion',fs:'#1565c0',leg:'#1565c0',sho:'#212121',hd:'#212121'},
  {id:'m_sponge',n:"SpongeBro",t:'Fry Cook',sp:'person',b:'#fdd835',d:'#795548',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mvsponge',fs:'#ffffff',leg:'#795548',sho:'#111111'},
