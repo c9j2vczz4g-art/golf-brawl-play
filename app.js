@@ -31486,7 +31486,7 @@ window.skylineSwing=skylineSwing;
 
 /* ---------- v203: home screen game picker — Golf is one game card among the others ---------- */
 (()=>{const GBH={view:'home',bypass:0};window.GBH=GBH;
-window.__gcDevG=['sw','vr'];const GAMES=[['golf','⛳','Golf Brawl','Speed golf, chaos holes & 3D courses','#22a35a','#0c4d2a',null],
+window.__gcDevG=['vr'];const GAMES=[['golf','⛳','Golf Brawl','Speed golf, chaos holes & 3D courses','#22a35a','#0c4d2a',null],
  ['fc','🔥','Flavor Clash','Cooking battle with savage judges','#f4511e','#7a1f00','axFC'],
  ['br','🎯','Splat Royale','Drop in, loot, last team standing','#8e24aa','#2e0b45','axBR'],
  ['ss','🚀','Star Sneak','Find the Saboteur on the station','#3949ab','#10173f','axSS'],
@@ -31495,7 +31495,7 @@ window.__gcDevG=['sw','vr'];const GAMES=[['golf','⛳','Golf Brawl','Speed golf,
  ['rg','⚽','Rocket Golf','Car-soccer with a mega ball','#fb8c00','#6b3300','axRG'],
  ['kg','🏎️','Grand Prix','Build your car, then race','#e53935','#560c0c','axKG'],
  ['vr','','Vine Runner','DEV PREVIEW: swing the jungle, bring Kito home','#2e7d32','#0b3d1a','axVR'],
- ['sw','','Skyline Swing','DEV PREVIEW: swing the city, bust robots','#00897b','#3a1446','axSW'],
+ ['sw','','Skyline Swing','Swing the city, bust robots','#00897b','#3a1446','axSW'],
  ['tr','🏆','Trophies','Your trophy room','#fbc02d','#6b4f00','gbTrB']];
 const orig=golfHub;
 function golfDom(){GBH.bypass=1;try{orig()}finally{GBH.bypass=0}}
