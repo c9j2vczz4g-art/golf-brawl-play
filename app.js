@@ -12349,10 +12349,41 @@ const hud130=golfHUD;golfHUD=function(c,W,H){hud130.apply(this,arguments);try{if
 /* ---------- picker UI: golfer + ball colour ---------- */
 function gbDraw(cv,R){try{if(window.__gb3Thumb&&window.__gb3Thumb(cv,R))return}catch(e){}const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);try{pqRig(c,[cv.width*.4,cv.height-8],cv.height*.5,0,R.shirt?R:Object.assign({},R,{shirt:S.golfShirt||'#d93b45'}),{st:'aim',sw:0,mv:0,pow:0,club:1})}catch(e){}}
 function gbBallDot(col,sz){const g=`radial-gradient(circle at 35% 30%,#fff,${col} 55%,${mixC(col,'#000000',.35)})`;return`<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:50%;background:${g};border:2px solid #1d2433;vertical-align:middle"></span>`}
-function gbPickGolfer(){const shirts=['#d93b45','#2a6fdb','#1e9e5a','#f2b631','#7b2cbf','#111827','#ff7ab6','#ffffff'];
+function gbPickGolfer(){
+ const previous=$('gbRos'),top=previous&&$('modal').classList.contains('on')?previous.scrollTop:0;
+ previous?.stopThumbs?.();
+ const shirts=['#d93b45','#2a6fdb','#1e9e5a','#f2b631','#7b2cbf','#111827','#ff7ab6','#ffffff'];
  modal(`<h3>🧢 Pick your golfer</h3><div id="gbRos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:52vh;overflow:auto">${ROSTER.slice().sort((a,b)=>Number(b.id.startsWith("m_v4_drop_"))-Number(a.id.startsWith("m_v4_drop_"))).map(r=>`<button data-r="${r.id}" style="border:3px solid ${S.gb.char===r.id?'#2fbf71':'#d6dbe6'};border-radius:14px;background:#f4f8ff;padding:4px 2px;cursor:pointer"><canvas width="110" height="110" data-c="${r.id}" style="width:100%;height:auto;display:block"></canvas><b style="font-size:13px">${r.n}</b><br><span class="small mute">${r.t}</span></button>`).join('')}</div>
  <p class="small" style="margin:10px 0 4px">Shirt colour</p><div style="display:flex;gap:6px;flex-wrap:wrap">${shirts.map(sc=>`<button data-sc="${sc}" aria-label="shirt ${sc}" style="width:30px;height:30px;border-radius:50%;padding:0;background:${sc};border:${(S.golfShirt||'#d93b45')===sc?'4px solid #2fbf71':'2px solid #999'}"></button>`).join('')}</div><div class="row2"><button class="btn-go" id="gbOk">Done</button></div>`);
- const paint=()=>document.querySelectorAll('#gbRos canvas').forEach(cv=>{const r=ROSTER.find(x=>x.id===cv.dataset.c);gbDraw(cv,r)});paint();
+ // Only render nearby character models. A single GPU readback can take a whole frame on mobile.
+ const grid=$('gbRos'),overlay=$('modal'),pending=new Set(),roster=new Map(ROSTER.map(r=>[r.id,r]));
+ grid.scrollTop=top;
+ let frame=0,observer,stopped=false;
+ const open=()=>grid.isConnected&&overlay.classList.contains('on');
+ const cleanup=new MutationObserver(()=>{if(!open())grid.stopThumbs()});
+ grid.stopThumbs=()=>{
+  stopped=true;cancelAnimationFrame(frame);pending.clear();observer?.disconnect();cleanup.disconnect();
+  if(window.__gb3Q?.length)window.__gb3Q=window.__gb3Q.filter(([cv])=>!grid.contains(cv))
+ };
+ cleanup.observe($('sheet'),{childList:true});
+ cleanup.observe(overlay,{attributes:true,attributeFilter:['class']});
+ const paint=()=>{
+  frame=0;if(stopped||!open())return;
+  const cv=pending.values().next().value;if(!cv)return;
+  pending.delete(cv);observer?.unobserve(cv);
+  gbDraw(cv,roster.get(cv.dataset.c));
+  if(pending.size)frame=requestAnimationFrame(paint)
+ };
+ if(window.IntersectionObserver){
+  observer=new IntersectionObserver(entries=>{
+   if(stopped)return;
+   for(const e of entries)if(e.isIntersecting)pending.add(e.target);else pending.delete(e.target);
+   if(!frame&&pending.size)frame=requestAnimationFrame(paint)
+  },{root:grid,rootMargin:'64px 0px'});
+  grid.querySelectorAll('canvas').forEach(cv=>observer.observe(cv))
+ }else{
+  grid.querySelectorAll('canvas').forEach(cv=>pending.add(cv));frame=requestAnimationFrame(paint)
+ }
  document.querySelectorAll('#gbRos [data-r]').forEach(b=>b.onclick=()=>{S.gb.char=b.dataset.r;
  const golfer=ROSTER.find(r=>r.id===S.gb.char);
  if(golfer.shirt)S.golfShirt=golfer.shirt;
