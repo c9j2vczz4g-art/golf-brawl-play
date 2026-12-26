@@ -12275,6 +12275,18 @@ const ROSTER=[
  {id:'m_chewy',n:"Chewy",t:'Space Wookie',sp:'person',b:'#6d4c41',d:'#5d4037',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mvchewy',fs:'#5d4037',leg:'#5d4037',sho:'#4e342e',hd:'#6d4c41'},
  {id:'rudy',n:"Cap'n Rudy",t:'Pirate',sp:'person',b:'#e0a878',d:'#2a1a0e',k:'#f4c898',v:'pirate'}];
  ROSTER.push(
+  {id:'m_v4_drop_blitz',n:'Blitz Darkpeel',t:'Thunder rods',sp:'person',b:'#161839',d:'#3e66dc',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropblitz',fs:'#161839',leg:'#3e66dc',sho:'#3e66dc',hd:'#161839'},
+  {id:'m_v4_drop_legion',n:'Legion Darkpeel',t:'Crimson crest',sp:'person',b:'#291022',d:'#e72542',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droplegion',fs:'#291022',leg:'#e72542',sho:'#e72542',hd:'#291022'},
+  {id:'m_v4_drop_rune',n:'Rune Darkpeel',t:'Mystic stones',sp:'person',b:'#101f33',d:'#8076eb',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droprune',fs:'#101f33',leg:'#8076eb',sho:'#8076eb',hd:'#101f33'},
+  {id:'m_v4_drop_cowboy',n:'Sheriff Peel',t:'Gold star',sp:'person',b:'#ffb234',d:'#8c3924',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropcowboy',fs:'#ffb234',leg:'#8c3924',sho:'#8c3924',hd:'#ffb234'},
+  {id:'m_v4_drop_corsair',n:'Captain Peel',t:'Black flag',sp:'person',b:'#ffa12f',d:'#232032',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropcorsair',fs:'#ffa12f',leg:'#232032',sho:'#232032',hd:'#ffa12f'},
+  {id:'m_v4_drop_latte',n:'Boba Peel',t:'Pearl milk tea',sp:'person',b:'#efc08e',d:'#633938',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droplatte',fs:'#efc08e',leg:'#633938',sho:'#633938',hd:'#efc08e'},
+  {id:'m_v4_drop_sky',n:'Propeller Peel',t:'Rotor cap',sp:'person',b:'#50e8da',d:'#18548b',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropsky',fs:'#50e8da',leg:'#18548b',sho:'#18548b',hd:'#50e8da'},
+  {id:'m_v4_drop_cook',n:'Chef Banana',t:'Kitchen king',sp:'person',b:'#ffd342',d:'#fcfaf4',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropcook',fs:'#ffd342',leg:'#fcfaf4',sho:'#fcfaf4',hd:'#ffd342'},
+  {id:'m_v4_drop_hare',n:'Hopscotch',t:'Bouncy ears',sp:'person',b:'#f1eafd',d:'#7461be',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4drophare',fs:'#f1eafd',leg:'#7461be',sho:'#7461be',hd:'#f1eafd'},
+  {id:'m_v4_drop_fennec',n:'Fizz Fennec',t:'Desert runner',sp:'person',b:'#fe9b37',d:'#653134',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropfennec',fs:'#fe9b37',leg:'#653134',sho:'#653134',hd:'#fe9b37'},
+  {id:'m_v4_drop_prickle',n:'Prickle',t:'Cactus bloom',sp:'person',b:'#38b864',d:'#20504f',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropprickle',fs:'#38b864',leg:'#20504f',sho:'#20504f',hd:'#38b864'},
+  {id:'m_v4_drop_trumpet',n:'Tuba',t:'Big ears',sp:'person',b:'#89acdb',d:'#48488b',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droptrumpet',fs:'#89acdb',leg:'#48488b',sho:'#48488b',hd:'#89acdb'},
   {id:'m_v4_drop_eclipse',n:'Eclipse Darkpeel',t:'Solar halo',sp:'person',b:'#241426',d:'#ff8520',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropeclipse',fs:'#241426',leg:'#ff8520',sho:'#ff8520',hd:'#241426'},
   {id:'m_v4_drop_rift',n:'Rift Darkpeel',t:'Void wings',sp:'person',b:'#191335',d:'#892aff',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droprift',fs:'#191335',leg:'#892aff',sho:'#892aff',hd:'#191335'},
   {id:'m_v4_drop_shard',n:'Prism Darkpeel',t:'Crystal quills',sp:'person',b:'#0e2733',d:'#109e92',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropshard',fs:'#0e2733',leg:'#109e92',sho:'#109e92',hd:'#0e2733'},
@@ -14566,6 +14578,18 @@ legs.push({leg,shin,paw,s,front})
     // Peel collection. All style data is keyed by fx so compact multiplayer rigs work too.
     if(k.startsWith('mv4drop')){
      const style=k.slice(7),[base,trim,light]={
+      blitz:[0x161839,0x3e66dc,0xffe442],
+      legion:[0x291022,0xe72542,0xff816b],
+      rune:[0x101f33,0x8076eb,0xb5fff9],
+      cowboy:[0xffb234,0x8c3924,0xffdd38],
+      corsair:[0xffa12f,0x232032,0xdf2538],
+      latte:[0xefc08e,0x633938,0xfb5ea1],
+      sky:[0x50e8da,0x18548b,0xffe23c],
+      cook:[0xffd342,0xfcfaf4,0xec333f],
+      hare:[0xf1eafd,0x7461be,0xff9fb9],
+      fennec:[0xfe9b37,0x653134,0xfff5cb],
+      prickle:[0x38b864,0x20504f,0xff7bba],
+      trumpet:[0x89acdb,0x48488b,0xebb5ef],
       eclipse:[0x241426,0xff8520,0xffeb78],
       rift:[0x191335,0x892aff,0xfc56ed],
       shard:[0x0e2733,0x109e92,0x58ffe8],
@@ -14587,7 +14611,7 @@ legs.push({leg,shin,paw,s,front})
      }[style];
      const B=FL(base),D=FL(trim),G=BM(light),dot=(g,x,y,z,r,m)=>P(g,0,x,y,z,r,r,r,m);
      ARMS(B);LEGS(D);
-     if(['axolotl','moth','puff','bot','panda','shroom','bat','crab'].includes(style)){
+     if(['axolotl','moth','puff','bot','panda','shroom','bat','crab','hare','fennec','prickle','trumpet'].includes(style)){
       body0.material=D;
       const fur=L3(base),cream=L3(0xffeac4);
       P(torso,0,.155,TY,0,.17,.19,.22,fur);
@@ -14603,6 +14627,35 @@ legs.push({leg,shin,paw,s,front})
       P(head,0,0,0,0,.305,.265,.34,fur);
       P(head,0,.115,-.11,0,.205,.15,.27,cream);
       for(const a of [-1,1]){
+       if(style==='hare'){
+        const ear=gp(head,-.025,.18,a*.118);fins.push(ear);
+        P(ear,0,0,.14,0,.072,.189,.085,fur);P(ear,0,.044,.15,0,.036,.134,.052,G);
+        if(a===1){dot(head,.316,-.025,0,.027,G);for(const j of [-1,1])P(torso,0,.261,.421,j*.061,.04,.059,.069,G)}
+       }
+       if(style==='fennec'){
+        const ear=gp(head,-.048,.137,a*.199);fins.push(ear);
+        CN(ear,D,0,.123,0,.146,.399,0,a*.43);
+        CN(ear,fur,.042,.108,0,.131,.346,0,a*.43);
+        CN(ear,G,.081,.086,0,.097,.224,0,a*.43);
+        if(a===1)dot(head,.325,-.027,0,.038,D);
+        CN(head,cream,.105,-.084,a*.277,.087,.218,0,a*1.65)
+       }
+       if(style==='prickle'){
+        P(head,0,0,-.046,.359*a,.084,.084,.103,fur);
+        P(head,0,0,.039,.41*a,.065,.135,.065,fur);
+        for(let j=0;j<3;j++)CN(head,cream,0,.212-j*.069,a*(.217+.052*j),.023,.096,0,a*(.83+.3*j));
+        if(a===1){
+         const petals=gp(head,.044,.265,.022);fins.push(petals);
+         for(let j=0;j<6;j++){const w=j*PI/3;P(petals,0,0,.076*Math.sin(w),.076*Math.cos(w),.043,.047,.067,G).rotation.x=-w}
+         dot(petals,.049,0,0,.056,L3(0xffde2f))
+        }
+       }
+       if(style==='trumpet'){
+        const ear=gp(head,-.064,.035,a*.23);fins.push(ear);
+        P(ear,0,0,0,a*.118,.085,.238,.182,fur);P(ear,0,.046,0,a*.126,.054,.174,.139,G);
+        if(a===1)for(let i=0;i<6;i++)dot(head,.312+i*.025,-.038-.045*i+.009*Math.max(0,i-3)**3,0,.066-i*.004,fur);
+        CN(head,cream,.314,-.115,.094*a,.038,.141,PI)
+       }
        if(style==='panda'){
         dot(head,0,.195,a*.232,.106,D);
         P(head,0,.245,.039,a*.13,.056,.115,.099,D).rotation.x=.35*a;
@@ -14653,13 +14706,39 @@ legs.push({leg,shin,paw,s,front})
        dot(head,.259,-.064,a*.168,.032,L3(0xff6680))
       }
       const eyes=eyz(head,.273,.034,.121,1.34,0x221627);smile(head,.32,-.065,.058,0x552441);
-      tick=t=>{blink(eyes,t,1.34);fins.forEach((o,i)=>o.rotation[style==='moth'||style==='bat'?'y':'x']=Math.sin(t*(style==='moth'?7:3))*(style==='shroom'?.105:.36)*(i?1:-1))};return 1
+      tick=t=>{blink(eyes,t,1.34);fins.forEach((o,i)=>o.rotation[style==='moth'||style==='bat'?'y':'x']=Math.sin(t*(style==='moth'?7:3))*(['shroom','fennec'].includes(style)?.105:.36)*(i?1:-1))};return 1
      }
-     const dark=['ember','polar','venom','eclipse','rift','shard'].includes(style);
+     const dark=['ember','polar','venom','eclipse','rift','shard','blitz','legion','rune'].includes(style);
      NANA(i=>style==='bee'&&[2,4,7].includes(i)||style==='melon'&&i<3?D:style==='tide'&&i%3===0||style==='volt'&&i===3?D:B,D,dark||style==='royal');
      const spark=SPK(torso,6,light,.415,.61,.029);
      let anim=()=>{};
      if(dark){
+      if(style==='blitz'){
+       for(const a of [-1,1]){
+        const rod=[[0,.85,a*.283],[0,1.073,a*.448],[0,1.053,a*.337],[0,1.278,a*.476]];
+        for(let i=1;i<rod.length;i++)link(torso,light,rod[i-1],rod[i],.034,.031).material=G;
+        P(torso,0,.024,.857,.305*a,.089,.102,.081,D)
+       }
+      }
+      if(style==='legion'){
+       const gold=FL(0xf4af44);
+       Cy(torso,gold,-.006,1.048,0,.259,.314,.171);
+       for(let i=-4;i<=4;i++){
+        const a=i*.335;
+        Bx(torso,0,.247*Math.sin(a),1.068+.247*Math.cos(a),0,.081,.165,.082,D).rotation.z=-a
+       }
+       for(const a of [-1,1])Bx(torso,0,.177,.836,a*.216,.122,.253,.061,gold).rotation.y=-.29*a
+      }
+      if(style==='rune'){
+       const sigil=gp(torso,-.086,.652,0);
+       for(let j=0;j<8;j++){
+        const t=j*PI/4,y=.52*Math.sin(t),z=.52*Math.cos(t);
+        OC(sigil,D,0,y,z,.097).scale.y=1.25;
+        OC(sigil,G,.062,y,z,.046)
+       }
+       TO(sigil,G,0,0,0,.52,.009).rotation.y=PI/2;
+       anim=t=>sigil.rotation.x=t*.48
+      }
       if(style==='eclipse'){
        TO(torso,G,-.136,1.026,0,.37,.027).rotation.y=PI/2;
        for(let i=0;i<12;i++){const a=i*PI/6;OC(torso,D,-.136,1.026+.41*Math.cos(a),.41*Math.sin(a),.039)}
@@ -14685,14 +14764,58 @@ legs.push({leg,shin,paw,s,front})
       for(const a of [-1,1]){
        const h=style==='venom'?.28:.24;
        if(style==='polar')OC(torso,G,-.036,1.17,a*.14,.106).scale.y=1.85;
-       else if(style!=='eclipse')CN(torso,D,-.03,1.18,a*.172,.079,h,0,a*.51);
+       else if(!['eclipse','legion','blitz'].includes(style))CN(torso,D,-.03,1.18,a*.172,.079,h,0,a*.51);
        P(torso,0,NF(.85)-.035,.85,a*.102,.05,.066,.059,halo);
        P(torso,0,NF(.85)-.018,.85,a*.102,.03,.043,.037,G)
       }
       smile(torso,NF(.74)+.032,.74,.064,light);
-      anim=t=>halo.opacity=.32+.24*Math.sin(3*t)
+      const motion=anim;anim=t=>{motion(t);halo.opacity=.32+.24*Math.sin(3*t)}
      }else{
       const eyes=eyz(torso,NF(.84)-.045,.84,.1,1.25,0x20142e);smile(torso,NF(.73)+.031,.73,.061,0x28172c);anim=t=>blink(eyes,t,1.25);
+      if(style==='cowboy'){
+       Cy(torso,D,0,1.045,0,.411,.411,.045);
+       Cy(torso,D,0,1.16,0,.183,.258,.236);
+       Cy(torso,L3(0x441f17),0,1.107,0,.245,.265,.079);
+       dot(torso,.271,1.102,0,.042,G);
+       TO(torso,L3(0xed3636),.04,.607,0,.361,.038).rotation.x=PI/2;
+       for(let i=0;i<5;i++){
+        const a=i*2*PI/5;CN(torso,G,.386,.449+.052*Math.cos(a),.052*Math.sin(a),.049,.139,0,a)
+       }
+      }
+      if(style==='corsair'){
+       const patch=L3(0x171626);
+       Cy(torso,G,0,1.027,0,.267,.292,.083);
+       Cy(torso,D,0,1.146,0,.31,.245,.184,6).rotation.y=PI/2;
+       P(torso,0,.334,.84,.101,.067,.079,.082,patch);
+       link(torso,0x171626,[.351,.857,.119],[.187,1.043,.186],.017,.017);
+       dot(torso,.295,1.14,0,.048,L3(0xfff8d0));
+       TO(torso,FL(0xffca22),0,.742,-.331,.062,.017).rotation.y=PI/2
+      }
+      if(style==='latte'){
+       Cy(torso,D,-.021,1.074,0,.261,.267,.063);
+       Cy(torso,G,-.028,1.232,.083,.045,.045,.31).rotation.x=.29;
+       for(let j=0;j<13;j++){
+        const y=.274+.104*(j%2),u=y/1.22,a=j*2.4;
+        dot(torso,NX(u)+NR(u)*Math.cos(a),y,NR(u)*Math.sin(a),.052,D)
+       }
+       for(const a of [-1,1])P(torso,0,.337,.746,a*.135,.027,.029,.049,G)
+      }
+      if(style==='sky'){
+       P(torso,0,0,1.048,0,.281,.163,.279,D);
+       P(torso,0,.191,1.008,0,.204,.032,.273,G);
+       Cy(torso,D,-.03,1.28,0,.026,.026,.194);
+       const rotor=gp(torso,-.03,1.366,0);
+       dot(rotor,0,0,0,.049,L3(0xff3255));
+       for(const a of [-1,1])P(rotor,0,0,0,.178*a,.073,.028,.168,G);
+       anim=t=>{blink(eyes,t,1.25);rotor.rotation.y=t*8}
+      }
+      if(style==='cook'){
+       Cy(torso,D,0,1.109,0,.24,.255,.171);
+       for(let i=-1;i<=1;i++)P(torso,0,-.01,1.248-.04*Math.abs(i),i*.168,.223,.142,.134,D);
+       TO(torso,G,.037,.602,0,.358,.04).rotation.x=PI/2;
+       P(torso,0,.328,.387,0,.087,.169,.184,D);
+       for(const a of [-1,1])P(torso,0,.383,.747,a*.061,.023,.021,.073,L3(0x291929)).rotation.x=.213*a
+      }
       if(style==='ronin'){
        Cy(torso,D,.004,.989,0,.26,.306,.116);
        OC(torso,G,NF(.987)+.032,.99,0,.062);
