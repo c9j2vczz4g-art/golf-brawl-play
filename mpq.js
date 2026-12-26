@@ -3,7 +3,37 @@
    so players only need to reach the internet (no direct computer-to-computer link). */
 (function(){
 if(window.claude&&window.claude.use)return;
-const BROKERS=window.__MQ_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+const BROKERS=window.__MQ_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081','peer:'];
+/* ---- 'peer:' relay: a PeerJS (port 443) stand-in broker, so play still works on networks that block the MQTT ports.
+   One player per room becomes the hub and relays; if the hub leaves, the others re-elect one. ---- */
+function peerClient(){
+ const H={},subs=new Set(),rooms={};let dead=false;
+ const on=(e,f)=>{(H[e]||(H[e]=[])).push(f);return cl};const fire=(e,...a)=>(H[e]||[]).forEach(f=>{try{f(...a)}catch(x){}});
+ const roomOf=t=>{const p=String(t).split('/');return p.length>2?p[1]:null};
+ const local=(t,m)=>{if(subs.has(t))fire('message',t,{toString:()=>m})};
+ function open(rn){if(rooms[rn]||dead)return rooms[rn];const hubId='gcmq9-'+rn.replace(/[^a-zA-Z0-9_-]/g,'-');
+  const Rm=rooms[rn]={hub:false,peer:null,conns:{},hc:null,q:[],t:0};
+  const bc=(m,ex)=>{for(const k in Rm.conns){const c=Rm.conns[k];if(c.open&&k!==ex)try{c.send(m)}catch(x){}}};Rm.bc=bc;
+  const restart=()=>{if(dead)return;clearTimeout(Rm.t);try{Rm.peer&&Rm.peer.destroy()}catch(x){}Rm.peer=null;Rm.hc=null;Rm.hub=false;Rm.conns={};Rm.t=setTimeout(start,300+Math.random()*1200)};
+  const client=()=>{const p=new Peer(window.__PJ||{});Rm.peer=p;
+   p.on('open',()=>{const c=p.connect(hubId,{reliable:true});const to=setTimeout(()=>{if(!c.open)restart()},9000);
+    c.on('open',()=>{clearTimeout(to);Rm.hc=c;const q=Rm.q;Rm.q=[];q.forEach(m=>{try{c.send(m)}catch(x){}})});
+    c.on('data',m=>{if(m&&m.t)local(m.t,m.m)});c.on('close',restart);c.on('error',restart)});
+   p.on('error',e=>{if(!e||e.type!=='browser-incompatible')restart()});p.on('disconnected',()=>{try{p.reconnect()}catch(x){}})};
+  function start(){if(dead||typeof Peer==='undefined')return;let decided=false;const p=new Peer(hubId,window.__PJ||{});Rm.peer=p;
+   p.on('open',()=>{decided=true;Rm.hub=true;const q=Rm.q;Rm.q=[];q.forEach(m=>bc(m));
+    p.on('connection',c=>{c.on('open',()=>{Rm.conns[c.peer]=c});c.on('data',m=>{if(m&&m.t){local(m.t,m.m);bc(m,c.peer)}});const drop=()=>{delete Rm.conns[c.peer]};c.on('close',drop);c.on('error',drop)})});
+   p.on('error',e=>{if(decided){if(e&&(e.type==='network'||e.type==='server-error'))restart();return}decided=true;try{p.destroy()}catch(x){}if(e&&e.type==='unavailable-id')client();else{Rm.t=setTimeout(start,3000)}});
+   p.on('disconnected',()=>{try{p.reconnect()}catch(x){}})}
+  start();return Rm}
+ const cl={on,
+  subscribe(t){subs.add(t);const r=roomOf(t);if(r)open(r);return cl},
+  unsubscribe(t){subs.delete(t);return cl},
+  publish(t,m){const r=roomOf(t);if(!r)return cl;const Rm=open(r);if(!Rm)return cl;const msg={t,m:String(m)};
+   if(Rm.hub)Rm.bc(msg);else if(Rm.hc&&Rm.hc.open){try{Rm.hc.send(msg)}catch(x){}}else{Rm.q.push(msg);if(Rm.q.length>60)Rm.q.shift()}return cl},
+  end(){dead=true;for(const k in rooms){try{rooms[k].peer&&rooms[k].peer.destroy()}catch(x){}}return cl}};
+ setTimeout(()=>{if(typeof Peer!=='undefined')fire('connect');else{fire('error',new Error('no peerjs'));fire('close')}},0);
+ return cl}
 const NS='gameclash9/';
 const rid=()=>Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
 const later=f=>Promise.resolve().then(f);
@@ -15,7 +45,7 @@ const anyOk=()=>C.cls.some(x=>x&&x.ok);
 function seenId(u){if(!u)return false;if(C.seen.has(u))return true;C.seen.set(u,Date.now());if(C.seen.size>4000){const cut=Date.now()-20000;C.seen.forEach((t,k)=>{if(t<cut)C.seen.delete(k)})}return false}
 function connectOne(slot){if(typeof mqtt==='undefined'||!mqtt.connect){console.warn('mqtt missing');return}
  const url=BROKERS[slot];const S=C.cls[slot]||(C.cls[slot]={ok:false,cl:null,fails:0});
- let cl;try{cl=mqtt.connect(url,{clientId:'gc_'+ME_ID+'_'+slot+'_'+((Math.random()*1e4)|0),clean:true,reconnectPeriod:0,connectTimeout:8000,keepalive:20})}catch(e){setTimeout(()=>connectOne(slot),3000);return}
+ let cl;try{cl=url==='peer:'?peerClient():mqtt.connect(url,{clientId:'gc_'+ME_ID+'_'+slot+'_'+((Math.random()*1e4)|0),clean:true,reconnectPeriod:0,connectTimeout:8000,keepalive:20})}catch(e){setTimeout(()=>connectOne(slot),3000);return}
  S.cl=cl;let opened=false;
  cl.on('connect',()=>{opened=true;S.ok=true;S.fails=0;C.subs.forEach((n,t)=>{try{cl.subscribe(t)}catch(e){}});C.ls.forEach(f=>{try{f(true)}catch(e){}})});
  cl.on('message',(t,buf)=>{let d=null;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&d.u&&seenId(d.u))return;try{const X=window.__mqRx||(window.__mqRx={n:0,by:{}});X.n++;if(d&&d.i)X.by[d.i]=(X.by[d.i]||0)+1}catch(e){}C.ls.forEach(f=>{try{f(null,t,d)}catch(e){console.warn('room',e)}})});
