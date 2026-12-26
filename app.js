@@ -12274,6 +12274,20 @@ const ROSTER=[
  {id:'m_sponge',n:"SpongeBro",t:'Fry Cook',sp:'person',b:'#fdd835',d:'#795548',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mvsponge',fs:'#ffffff',leg:'#795548',sho:'#111111'},
  {id:'m_chewy',n:"Chewy",t:'Space Wookie',sp:'person',b:'#6d4c41',d:'#5d4037',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mvchewy',fs:'#5d4037',leg:'#5d4037',sho:'#4e342e',hd:'#6d4c41'},
  {id:'rudy',n:"Cap'n Rudy",t:'Pirate',sp:'person',b:'#e0a878',d:'#2a1a0e',k:'#f4c898',v:'pirate'}];
+ ROSTER.push(
+  {id:'m_v4_drop_ember',n:'Ember Darkpeel',t:'Lava cracks',sp:'person',b:'#251822',d:'#e9370d',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropember',fs:'#251822',leg:'#e9370d',sho:'#e9370d',hd:'#251822'},
+  {id:'m_v4_drop_polar',n:'Polar Darkpeel',t:'Ice crystals',sp:'person',b:'#133370',d:'#6fcfff',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droppolar',fs:'#133370',leg:'#6fcfff',sho:'#6fcfff',hd:'#133370'},
+  {id:'m_v4_drop_venom',n:'Venom Darkpeel',t:'Toxic glow',sp:'person',b:'#17222c',d:'#4eb716',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropvenom',fs:'#17222c',leg:'#4eb716',sho:'#4eb716',hd:'#17222c'},
+  {id:'m_v4_drop_royal',n:'Royal Banana',t:'Gold crown',sp:'person',b:'#481776',d:'#e99913',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droproyal',fs:'#481776',leg:'#e99913',sho:'#e99913',hd:'#481776'},
+  {id:'m_v4_drop_tide',n:'Riptide Peel',t:'Reef diver',sp:'person',b:'#0489b1',d:'#003368',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droptide',fs:'#0489b1',leg:'#003368',sho:'#003368',hd:'#0489b1'},
+  {id:'m_v4_drop_berry',n:'Berry Banana',t:'Strawberry split',sp:'person',b:'#e73468',d:'#6c184b',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropberry',fs:'#e73468',leg:'#6c184b',sho:'#6c184b',hd:'#e73468'},
+  {id:'m_v4_drop_orbit',n:'Orbit Peel',t:'Little planet',sp:'person',b:'#241744',d:'#754bf4',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droporbit',fs:'#241744',leg:'#754bf4',sho:'#754bf4',hd:'#241744'},
+  {id:'m_v4_drop_volt',n:'DJ Peel',t:'Bass boost',sp:'person',b:'#fdb61d',d:'#212643',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropvolt',fs:'#fdb61d',leg:'#212643',sho:'#212643',hd:'#fdb61d'},
+  {id:'m_v4_drop_axolotl',n:'Axel Axolotl',t:'Coral fins',sp:'person',b:'#ff87ad',d:'#a13f86',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropaxolotl',fs:'#ff87ad',leg:'#a13f86',sho:'#a13f86',hd:'#ff87ad'},
+  {id:'m_v4_drop_moth',n:'Luna Moth',t:'Night wings',sp:'person',b:'#383455',d:'#8734af',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropmoth',fs:'#383455',leg:'#8734af',sho:'#8734af',hd:'#383455'},
+  {id:'m_v4_drop_puff',n:'Pip Puffer',t:'Spiky swimmer',sp:'person',b:'#f1991d',d:'#b84813',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4droppuff',fs:'#f1991d',leg:'#b84813',sho:'#b84813',hd:'#f1991d'},
+  {id:'m_v4_drop_bot',n:'Beat Box',t:'Pocket speaker',sp:'person',b:'#116c86',d:'#142039',k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fx:'mv4dropbot',fs:'#116c86',leg:'#142039',sho:'#142039',hd:'#116c86'},
+ );
  const tourGolfers=[
   ['Kit Vale','Power hitter','#b65324','#efc498','#763a21','short',1.06],
   ['June Park','Precision','#137b77','#d79a68','#322632','long',.95],
@@ -12312,7 +12326,7 @@ const hud130=golfHUD;golfHUD=function(c,W,H){hud130.apply(this,arguments);try{if
 function gbDraw(cv,R){try{if(window.__gb3Thumb&&window.__gb3Thumb(cv,R))return}catch(e){}const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);try{pqRig(c,[cv.width*.4,cv.height-8],cv.height*.5,0,R.shirt?R:Object.assign({},R,{shirt:S.golfShirt||'#d93b45'}),{st:'aim',sw:0,mv:0,pow:0,club:1})}catch(e){}}
 function gbBallDot(col,sz){const g=`radial-gradient(circle at 35% 30%,#fff,${col} 55%,${mixC(col,'#000000',.35)})`;return`<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:50%;background:${g};border:2px solid #1d2433;vertical-align:middle"></span>`}
 function gbPickGolfer(){const shirts=['#d93b45','#2a6fdb','#1e9e5a','#f2b631','#7b2cbf','#111827','#ff7ab6','#ffffff'];
- modal(`<h3>🧢 Pick your golfer</h3><div id="gbRos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:52vh;overflow:auto">${ROSTER.map(r=>`<button data-r="${r.id}" style="border:3px solid ${S.gb.char===r.id?'#2fbf71':'#d6dbe6'};border-radius:14px;background:#f4f8ff;padding:4px 2px;cursor:pointer"><canvas width="110" height="110" data-c="${r.id}" style="width:100%;height:auto;display:block"></canvas><b style="font-size:13px">${r.n}</b><br><span class="small mute">${r.t}</span></button>`).join('')}</div>
+ modal(`<h3>🧢 Pick your golfer</h3><div id="gbRos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:52vh;overflow:auto">${ROSTER.slice().sort((a,b)=>Number(b.id.startsWith("m_v4_drop_"))-Number(a.id.startsWith("m_v4_drop_"))).map(r=>`<button data-r="${r.id}" style="border:3px solid ${S.gb.char===r.id?'#2fbf71':'#d6dbe6'};border-radius:14px;background:#f4f8ff;padding:4px 2px;cursor:pointer"><canvas width="110" height="110" data-c="${r.id}" style="width:100%;height:auto;display:block"></canvas><b style="font-size:13px">${r.n}</b><br><span class="small mute">${r.t}</span></button>`).join('')}</div>
  <p class="small" style="margin:10px 0 4px">Shirt colour</p><div style="display:flex;gap:6px;flex-wrap:wrap">${shirts.map(sc=>`<button data-sc="${sc}" aria-label="shirt ${sc}" style="width:30px;height:30px;border-radius:50%;padding:0;background:${sc};border:${(S.golfShirt||'#d93b45')===sc?'4px solid #2fbf71':'2px solid #999'}"></button>`).join('')}</div><div class="row2"><button class="btn-go" id="gbOk">Done</button></div>`);
  const paint=()=>document.querySelectorAll('#gbRos canvas').forEach(cv=>{const r=ROSTER.find(x=>x.id===cv.dataset.c);gbDraw(cv,r)});paint();
  document.querySelectorAll('#gbRos [data-r]').forEach(b=>b.onclick=()=>{S.gb.char=b.dataset.r;
@@ -14537,6 +14551,105 @@ legs.push({leg,shin,paw,s,front})
     const NANA=(mk,top,ico)=>{body0.visible=false;const S=[];for(let i=0;i<10;i++){const u=i/9,m=mk(i);S.push(ico?IC(torso,m,NX(u),u*1.22,0,NR(u),.2,NR(u),1):P(torso,0,NX(u),u*1.22,0,NR(u),.18,NR(u),m))}
      Cy(torso,top,NX(1)-.01,1.3,0,.035,.05,.16,8);P(torso,0,NX(0),-.05,0,.05,.04,.05,top);return S};
     const NFACE=(pc,mc,y)=>{y=y||.84;const x=NF(y);const ey=eyz(torso,x-.045,y,.1,1.25,pc);smile(torso,x-.03,y-.11,.07,mc||0x5d2a1a);return ey};
+    // Peel collection. All style data is keyed by fx so compact multiplayer rigs work too.
+    if(k.startsWith('mv4drop')){
+     const style=k.slice(7),[base,trim,light]={
+      ember:[0x251822,0xe9370d,0xffaa19],polar:[0x133370,0x6fcfff,0xbfffff],
+      venom:[0x17222c,0x4eb716,0xbbff1e],royal:[0x481776,0xe99913,0xffef78],
+      tide:[0x0489b1,0x003368,0x46ffdf],berry:[0xe73468,0x6c184b,0xffdec4],
+      orbit:[0x241744,0x754bf4,0xff81e4],volt:[0xfdb61d,0x212643,0x29ebff],
+      axolotl:[0xff87ad,0xa13f86,0xffddab],moth:[0x383455,0x8734af,0x86fff8],
+      puff:[0xf1991d,0xb84813,0xffedb6],bot:[0x116c86,0x142039,0x6affbe]
+     }[style];
+     const B=FL(base),D=FL(trim),G=BM(light),dot=(g,x,y,z,r,m)=>P(g,0,x,y,z,r,r,r,m);
+     ARMS(B);LEGS(D);
+     if(['axolotl','moth','puff','bot'].includes(style)){
+      body0.material=D;
+      const fur=L3(base),cream=L3(0xffeac4);
+      P(torso,0,.155,TY,0,.17,.19,.22,fur);
+      const fins=[];
+      if(style==='bot'){
+       Bx(head,0,0,0,0,.48,.45,.56,B);Bx(head,0,.248,0,0,.05,.31,.48,D);
+       const bars=[];
+       for(let j=-3;j<=3;j++)bars.push(Bx(head,0,.28,-.05,j*.054,.015,.08,.033,G));
+       Cy(head,D,0,.29,0,.014,.014,.16);dot(head,0,.39,0,.054,G);
+       for(const a of [-1,1]){P(head,0,0,0,a*.3,.128,.128,.06,D);P(head,0,0,0,a*.35,.085,.085,.018,G)}
+       tick=t=>bars.forEach((o,j)=>o.scale.y=.04+.15*Math.abs(Math.sin(t*4+j)));return 1
+      }
+      P(head,0,0,0,0,.305,.265,.34,fur);
+      P(head,0,.115,-.11,0,.205,.15,.27,cream);
+      for(const a of [-1,1]){
+       if(style==='axolotl'){
+        const f=gp(head,0,.01,.24*a);fins.push(f);
+        for(const j of [-1,0,1]){const y=.17*j,z=a*(j?.18:.23);link(f,0xe02f6f,[0,0,0],[0,y,z],.037,.023);dot(f,0,y,z,.055,G)}
+       }
+       if(style==='moth'){
+        link(head,0x171028,[0,.18,.1*a],[0,.36,.21*a],.018,.012);dot(head,0,.36,.21*a,.044,G);
+        const f=gp(torso,-.18,.38,a*.13);fins.push(f);
+        for(const j of [1,-1]){P(f,0,0,.15*j,a*.26,.074,.2,j>0?.29:.23,D);P(f,0,.05,.15*j,a*.31,.042,.108,.124,G);dot(f,.08,.15*j,a*.31,.064,B)}
+       }
+       if(style==='puff'){
+        const f=gp(head,0,-.07,a*.28);fins.push(f);P(f,0,0,0,a*.12,.08,.06,.145,D);
+        for(let i=0;i<5;i++){const u=i*.59+.38;CN(head,D,0,Math.sin(u)*.265,a*Math.cos(u)*.32,.055,.13,0,a*(PI/2-u))}
+       }
+       dot(head,.259,-.064,a*.168,.032,L3(0xff6680))
+      }
+      const eyes=eyz(head,.273,.034,.121,1.34,0x221627);smile(head,.32,-.065,.058,0x552441);
+      tick=t=>{blink(eyes,t,1.34);fins.forEach((o,i)=>o.rotation[style==='moth'?'y':'x']=Math.sin(t*(style==='moth'?7:3))*.36*(i?1:-1))};return 1
+     }
+     const dark=['ember','polar','venom'].includes(style);
+     NANA(i=>style==='tide'&&i%3===0||style==='volt'&&i===3?D:B,D,dark||style==='royal');
+     const spark=SPK(torso,6,light,.415,.61,.029);
+     let anim=()=>{};
+     if(dark){
+      const halo=GL(light,.3);
+      for(let j=0;j<5;j++){
+       const a=j*1.256+.12;
+       let prev;
+       for(let i=0;i<=6;i++){
+        const y=.18+i*.08+.033*Math.cos(j*2),u=y/1.22,b=a+.13*(i%2?1:-1),r=NR(u)+.023;
+        const q=[NX(u)+r*Math.cos(b),y,r*Math.sin(b)];
+        if(prev)for(const m of [G,halo])link(torso,0,prev,q,m===G?.012:.027,m===G?.012:.027).material=m;
+        prev=q
+       }
+      }
+      for(const a of [-1,1]){
+       const h=style==='venom'?.28:.24;
+       if(style==='polar')OC(torso,G,-.036,1.17,a*.14,.106).scale.y=1.85;
+       else CN(torso,D,-.03,1.18,a*.172,.079,h,0,a*.51);
+       P(torso,0,NF(.85)-.035,.85,a*.102,.05,.066,.059,halo);
+       P(torso,0,NF(.85)-.018,.85,a*.102,.03,.043,.037,G)
+      }
+      smile(torso,NF(.74)+.032,.74,.064,light);
+      anim=t=>halo.opacity=.32+.24*Math.sin(3*t)
+     }else{
+      const eyes=eyz(torso,NF(.84)-.045,.84,.1,1.25,0x20142e);smile(torso,NF(.73)+.031,.73,.061,0x28172c);anim=t=>blink(eyes,t,1.25);
+      if(style==='royal'){
+       Cy(torso,D,-.026,1.156,0,.225,.196,.105);
+       for(let j=0;j<7;j++){const u=j*PI*2/7,x=-.026+.18*Math.cos(u),z=.18*Math.sin(u);CN(torso,D,x,1.25,z,.078,.154);dot(torso,x,1.336,z,.033,G)}
+       OC(torso,G,NF(.47),.47,0,.094)
+      }
+      if(style==='berry'){
+       for(let j=0;j<6;j++){const a=j*PI/3;P(torso,0,.13*Math.cos(a),1.15,.13*Math.sin(a),.124,.048,.12,L3(0x47b856))}
+       for(let j=0;j<18;j++){const u=.17+.13*(j%3),a=j*2.4,r=NR(u);P(torso,0,NX(u)+r*Math.cos(a),u*1.22,r*Math.sin(a),.023,.036,.023,G)}
+      }
+      if(style==='orbit'){
+       const g=gp(torso,.02,.38,0);g.rotation.z=.35;
+       for(const r of [.48,.54])TO(g,r>.5?G:D,0,0,0,r,.015).rotation.x=PI/2;
+       const moon=dot(g,.52,0,0,.077,G);anim=t=>{blink(eyes,t,1.25);moon.position.set(.52*Math.cos(t*2),0,.52*Math.sin(t*2))}
+      }
+      if(style==='tide'){
+       for(const a of [-1,1]){TO(torso,D,NF(.84)+.047,.84,a*.107,.103,.024).rotation.y=PI/2;P(torso,0,NF(.84)+.049,.84,a*.107,.019,.09,.09,GL(light,.32))}
+       Cy(torso,D,.04,1,.3,.023,.023,.37);Cy(torso,G,.04,1.19,.3,.04,.04,.065)
+      }
+      if(style==='volt'){
+       const hoop=TO(torso,D,.02,.85,0,.326,.031,PI);hoop.rotation.y=PI/2;
+       for(const a of [-1,1]){P(torso,0,.02,.85,a*.31,.122,.142,.079,D);P(torso,0,.02,.85,a*.376,.077,.095,.021,G)}
+       for(const [a,b] of [[.52,.39],[.39,.26]])link(torso,0,[NF(a),a,-.045],[NF(b),b,.045],.027,.027).material=G
+      }
+     }
+     tick=t=>{twk(spark,t);anim(t)};return 1
+    }
     if(k==='mv3dia'||k==='mv3pdia'){const pk=k==='mv3pdia',CR=FL(pk?0xff9fd0:0x7fd6ff,pk?0x4a0f2e:0x0a3460),CD=FL(pk?0xd81b72:0x1565c0,pk?0x3a0020:0x001a40);
      NANA(i=>i%3===1?CD:CR,CD,1);ARMS(CR);LEGS(CD);const ey=NFACE(pk?0x880e4f:0x0d47a1,pk?0x880e4f:0x0d3a7a);
      const sk=SPK(torso,8,0xffffff,.48,.6,.04),sk2=SPK(torso,5,pk?0xffd6ec:0xd8f4ff,.36,.95,.025);
