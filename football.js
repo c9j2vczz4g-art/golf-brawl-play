@@ -1353,7 +1353,7 @@ function hxCatchMove(S,r,m){const g=S.g,B=S.B,t=m.t,ty=m.dir;let f=1;
  if(f<1){r.x-=r.vx*DT*(1-f);r.z-=r.vz*DT*(1-f)}}
 
 /* ---------- end of every step: classify tackles, catches, TDs, celebrations, alignment, timers ---------- */
-function hitsStep(S,IN){const g=S.g,pl=g.play;if(g.slo>0)g.slo=Math.max(0,g.slo-DT);if(!pl)return;
+function hitsStep(S,IN){const g=S.g,pl=g.play;if(g.slo>0)g.slo=Math.max(0,g.slo-DT);hxWatchdog(S);if(!pl)return;
  if(g.ph==='pre'&&pl.k!=='ko'&&pl.oP&&pl.oP.k!=='punt'&&pl.oP.k!=='fg')for(const c of S.cfg.hum){if(c.bot||c.pid<0)continue;const inp=IN[c.id],ev=inp&&inp.ev;if(!ev||!ev.aln)continue;const q=S.P[c.pid];if(q&&q.tm===pl.d&&HX_DL.test(q.role))hxAlign(S,q,ev.aln)}
  /* the celebration penalty is marked off on the kickoff */
  if(g.ph==='pre'&&pl.k==='ko'&&g.celeP!=null&&!pl.celeDone){const t=g.celeP;g.celeP=null;pl.celeDone=1;if(pl.o===t&&pl.los===35){setupKick(S,'ko',t,20);g.play.celeDone=1;evt(S,'cpenK',{t});say(S,'They will kick off from the 20 after that celebration penalty.')}}
@@ -1513,6 +1513,20 @@ function hitsPose(m,p,dt,T){const k=p.mk,t=p.mt||0,d=p.md|0;const S1=Math.sin,u=
   const r=Math.hypot(gp.axes[2]||0,gp.axes[3]||0);if(r>0.85&&prevR<0.4)E().hit=1;prevR=r;
   [14,15].forEach((bi,i)=>{const b=!!(gp.buttons[bi]&&gp.buttons[bi].pressed);if(b&&!prevD[i]&&dlPre())E().aln=i?1:-1;prevD[i]=b})};requestAnimationFrame(poll)})();
 function hitsHint(mp,pre){if(!mp||!HX_DL.test(mp.role))return '';return pre?' &middot; <b>&larr;/&rarr;</b> shift your alignment':'<br><b>Rush:</b> Space spin &middot; Q swim &middot; E rip &middot; F bull &middot; X club &middot; Shift speed'}
+
+/* ---------- watchdog (host sim only): never stuck on a screen ----------
+   A phase that should advance by itself (live, dead, replay, try, qend, half, a CPU snap, a call with both picks in)
+   but has not changed for too long is forced back to a sane state: the next play call. Menus that wait for the
+   player (choosing a play, snapping, kicking) are left alone; online the existing play-clock auto-pick covers them. */
+const HX_WD={live:50,dead:20,replay:20,try:20,qend:20,half:30,pre:20,call:20};
+function hxWatchdog(S){const g=S.g,pl=g.play;const W=S.hxWd||(S.hxWd={});const sig=g.ph+'|'+(g.cn|0)+'|'+(pl?pl.los+':'+(pl.snap|0):'');
+ if(W.sig!==sig){W.sig=sig;W.t=S.t;return}const lim=HX_WD[g.ph];if(!lim||S.t-W.t<lim)return;
+ if(g.ph==='pre'){const o=pl&&pl.o;const humSnap=pl&&isHum(S,o);const humKick=g.km&&g.km.hum;const humKo=pl&&pl.k==='ko'&&isHum(S,pl.o);if(humSnap||humKick||humKo)return}
+ if(g.ph==='call'&&!(g.pick[0]&&g.pick[1]))return;
+ W.sig='';W.n=(W.n||0)+1;const was=g.ph;g.slo=0;g.celeP=null;
+ try{if(g.ph==='live')endPlay(S,'tackle');else if(g.ph==='try')chooseTry(S,1);else if(g.ph==='qend')nextQuarter(S);else if(g.ph==='half')afterHalf(S);else if(g.ph==='dead'||g.ph==='replay'){g.ph='dead';g.phT=99;afterPlay(S)}else startCall(S)}catch(e){try{startCall(S)}catch(x){}}
+ if(g.ph===was&&was!=='live')try{startCall(S)}catch(x){}
+ evt(S,'wd',{ph:was});try{console.warn('Saturday Rivals watchdog: forced the game out of a stuck "'+was+'" phase')}catch(x){}}
 /* ================= UI / GAME SHELL ================= */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CSS=`#srv{position:absolute;inset:0;font-family:Nunito,system-ui,sans-serif;color:#fff;pointer-events:none;user-select:none;-webkit-user-select:none}
