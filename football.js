@@ -233,7 +233,7 @@ function assignBlocks(S,first){const g=S.g,pl=g.play,o=pl.o,d=pl.d;const bl=[],t
  for(const pass of [0,1])for(const [s,b,qi] of pairs){if(b.bt>=0)continue;if(pass===0&&(taken[qi]||0)>=1)continue;if(pass===0&&s>12)continue;b.bt=qi;taken[qi]=(taken[qi]||0)+1}}
 /* ---------- helpers ---------- */
 function carrier(S){const B=S.B;return B.st==='held'&&B.c>=0?S.P[B.c]:null}
-function steer(p,tx,tz,sf,arr){const dx=tx-p.x,dz=tz-p.z,d=hyp(dx,dz);if(d<0.05){p.dvx=p.dvz=0;return d}const v=maxSp(p)*(sf==null?1:sf)*(arr&&d<arr?d/arr:1);p.dvx=dx/d*v;p.dvz=dz/d*v;return d}
+function steer(p,tx,tz,sf,arr){/* targets past the end line or sideline: settle at the boundary instead of sliding along the wall */{let cl=0;if(tz>59.3){tz=59.3;cl=1}else if(tz<-59.3){tz=-59.3;cl=1}if(tx>HW-0.4){tx=HW-0.4;cl=1}else if(tx<-HW+0.4){tx=-HW+0.4;cl=1}if(cl&&!arr)arr=2.5}const dx=tx-p.x,dz=tz-p.z,d=hyp(dx,dz);if(d<0.05){p.dvx=p.dvz=0;return d}const v=maxSp(p)*(sf==null?1:sf)*(arr&&d<arr?d/arr:1);p.dvx=dx/d*v;p.dvz=dz/d*v;return d}
 function maxSp(p){return p.r.spd*(0.72+0.28*p.stam)*(p.hb?0.9:1)}
 function intercept(p,c,cap){const rx=c.x-p.x,rz=c.z-p.z,s=maxSp(p)*0.98;const a=c.vx*c.vx+c.vz*c.vz-s*s,b=2*(rx*c.vx+rz*c.vz),cc=rx*rx+rz*rz;let t;
  if(Math.abs(a)<1e-4)t=-cc/(b||-1);else{const disc=b*b-4*a*cc;if(disc<0)t=Math.sqrt(cc)/s;else{const t1=(-b-Math.sqrt(disc))/(2*a),t2=(-b+Math.sqrt(disc))/(2*a);t=Math.min(t1>0?t1:1e9,t2>0?t2:1e9);if(t>1e8)t=Math.sqrt(cc)/s}}
@@ -555,6 +555,7 @@ function physics(S,IN,pre){const g=S.g,pl=g.play;for(const p of S.P)p.hIn=0;
      if(g.play.k==='run'&&g.play.oP.run&&b.tm===g.play.o){const hp=g.play.oP.run.p;const hL=hp[hp.length-1][0];const qL=fromW(S,b.tm,g.play.los,g.hash,p.x,p.z).L;const sg=qL>=hL?1:-1;p.dvx+=-A*sg*1.3}}
    p.sh+=DT*(p.shR||0.6);if(p.sh>1.6)shed(S,p)}
   const ac=13*p.r.acc*(p.mv&&p.mv.k==='juke'?2:1);let ex=p.dvx-p.vx,ez=p.dvz-p.vz;const el=hyp(ex,ez),mx=ac*DT;if(el>mx){ex*=mx/el;ez*=mx/el}p.vx+=ex;p.vz+=ez;
+  /* near the end line / sideline: players without the ball brake smoothly instead of running into the wall */if(Math.abs(p.z)>58.6&&p.z*p.vz>0&&S.B.c!==p.i){const k=clamp((60-Math.abs(p.z))/1.4,0,1);p.vz*=k*k;if(p.dvz*p.z>0)p.dvz=p.vz}if(Math.abs(p.x)>HW-1&&p.x*p.vx>0&&S.B.c!==p.i){const k=clamp((HW+0.3-Math.abs(p.x))/1.3,0,1);p.vx*=k*k}
   p.x+=p.vx*DT;p.z+=p.vz*DT;ezWall(p);
   const sp=hyp(p.vx,p.vz);if(p.fq!=null&&sp<1){p.f=angLerp(p.f,p.fq,0.15)}else if(sp>0.6)p.f=angLerp(p.f,Math.atan2(p.vx,p.vz),0.25);p.fq=null;
   p.an+=sp*DT*1.7;p.tkc=Math.max(0,p.tkc-DT);for(const k in p.cool){p.cool[k]-=DT;if(p.cool[k]<=0)delete p.cool[k]}}
@@ -798,6 +799,7 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
   else if(g.ph==='end'||g.ph==='half'||g.ph==='qend'&&0){p=new V(-60,26,Math.sin(tAcc*0.1)*30);l=new V(0,0,0);k=0.02}
   else if(pl.k==='ko'||pl.oP&&pl.oP.k==='punt'&&(pl.kicked||g.ph==='live')){/* kicks: behind the receiving side once the ball is up */const tgt=car||B;const Ar=car?g.A[car.tm]:-A;if(g.ph==='pre'){if(view.side===o||view.me<0){p=new V(hx,7,losZ-A*13);l=new V(hx,0,losZ+A*25)}else{const kr=P[(1-o)*11+9]||{x:0,z:losZ+A*60};p=new V(kr.x*0.5,8,kr.z+A*14);l=new V(kr.x*0.5,0,kr.z-A*30)}}else{p=new V(tgt.x*0.6,9,tgt.z-Ar*14);l=new V(tgt.x*0.8,0.5,tgt.z+Ar*8)}k=0.06}
   else if(g.ph==='call'){const Av=view.side===o?A:-A;p=new V(hx,13,losZ-Av*20);l=new V(hx,0,losZ+Av*8);k=0.05}
+  else if(view.side!==o&&view.me>=0&&P[view.me]&&P[view.me].tm!==o&&(g.ph==='pre'||g.ph==='live'||g.ph==='dead')){/* defense: aerial chase cam ~10 yd behind YOUR player at all times */const dm=P[view.me];const tg=car||(B&&B.st==='air'?{x:B.tx!=null?B.tx:B.x,z:B.tz!=null?B.tz:B.z}:null);let lx=dm.x,lz=dm.z-A*8;if(tg){const w=0.22;lx=lerp(lx,tg.x,w);lz=lerp(lz,tg.z,w)}const cz=Math.max(-68,Math.min(68,dm.z+A*10));p=new V(dm.x*0.9,9.5,cz);l=new V(lx,0.6,lz);k=0.14}
   else{const off=view.side===o;
    if(g.ph==='live'&&car&&(pl.res||runMode2(pl,car))){const Ac=g.A[car.tm];const vx=car.vx||0,vz=car.vz||0;const back=off||car.tm===view.side?11:14;p=new V(car.x*0.85-vx*0.15,off||car.tm===view.side?6.2:9,car.z-Ac*back-vz*0.25);l=new V(car.x,1.2,car.z+Ac*7);k=0.1}
    else if(g.ph==='live'&&B&&B.st==='air'&&B.kind==='pass'){const Av=off?A:-A;p=new V(lerp(hx,B.tx,0.4),off?7:10,lerp(losZ-Av*12,B.tz-Av*16,0.45));l=new V(B.x,1,lerp(B.z,B.tz,0.6));k=0.06}
@@ -1696,7 +1698,7 @@ function bnCompile(name){const P=BN_PIECES[name];const bars=P.bars.split(' ');co
 function mkBand(o){/* o.ctx() -> AudioContext or null ; o.ctx can also be a fixed (Offline)AudioContext */
  const getA=typeof o.ctx==='function'?o.ctx:()=>o.ctx;let A=null,NB=null,mix=null,musG=null,duckG=null,crowdG=null,bed=null,bedLfo=null,comp=null,rev=null;
  const C={};const st={mode:'',piece:'',duck:1,music:o.music!==false,stings:0,lastSting:'',notes:0,running:false,swells:0,chants:0};
- let sess=null;const dying=[];let sting=null,want={name:'',duck:1},timer=0,dead=false,crowdBase=0.05;
+ let sess=null,crowdV=null;const dying=[];let sting=null,want={name:'',duck:1},timer=0,dead=false;st.crowdVol=o.crowdVol!=null?o.crowdVol:0.25;const CK=0.25;/* shell levels are given at the reference volume CK */let crowdBase=0.05/CK;
  const piece=n=>C[n]||(C[n]=bnCompile(n));
  function init(){if(A)return true;const a=getA();if(!a||dead)return false;A=a;
   NB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -1706,7 +1708,7 @@ function mkBand(o){/* o.ctx() -> AudioContext or null ; o.ctx can also be a fixe
   /* stadium reverb: short generated impulse on a send */
   try{const n=Math.floor(A.sampleRate*1.3),ir=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*(i<A.sampleRate*0.02?0.3:1)}
    rev=A.createConvolver();rev.buffer=ir;const sg=A.createGain();sg.gain.value=0.22;musG.connect(sg);sg.connect(rev);rev.connect(duckG)}catch(e){rev=null}
-  crowdG=A.createGain();crowdG.gain.value=0.0001;crowdG.connect(mix);
+  crowdG=A.createGain();crowdG.gain.value=0.0001;crowdV=A.createGain();crowdV.gain.value=st.crowdVol;crowdG.connect(crowdV);crowdV.connect(mix);
   return true}
  function startBed(){if(!A||bed||o.noBed)return;try{const s=A.createBufferSource();s.buffer=NB;s.loop=true;const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=0.45;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
   const g=A.createGain();g.gain.value=1;const l=A.createOscillator();l.frequency.value=0.17;const lg=A.createGain();lg.gain.value=0.25;l.connect(lg);lg.connect(g.gain);
@@ -1763,12 +1765,13 @@ function mkBand(o){/* o.ctx() -> AudioContext or null ; o.ctx can also be a fixe
    st.running=A.state==='running'},
   sting(name){if(!A||dead||!st.music)return;const pri={fd:1,fg:2,td:3}[name]||1;if(sting&&sting.pri>=pri&&A.currentTime<sting.end-0.3)return;
    const now=A.currentTime;if(st.duck<0.99){st.duck=1;st.duckPrev=1;try{duckG.gain.cancelScheduledValues(now);duckG.gain.setTargetAtTime(1,now,0.05)}catch(e){}}if(sting){fade(sting,0.05);sting=null}if(sess){fade(sess,0.06);sess=null}sting=newSess(name,now+0.04);sting.pri=pri;st.stings++;st.lastSting=name;st.piece=name;sched()},
-  crowd(level,hold){if(!A||!crowdG||dead)return;st.swells++;const t=A.currentTime;const g=crowdG.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(Math.max(0.0001,g.value),t);g.linearRampToValueAtTime(crowdBase+level,t+0.35);g.setTargetAtTime(crowdBase,t+0.35+(hold||1.2),1.1)}catch(e){}},
-  setBase(b){if(Math.abs(b-crowdBase)<0.003||!crowdG)return;crowdBase=b;try{crowdG.gain.setTargetAtTime(b,A.currentTime,0.6)}catch(e){}},
+  crowd(level,hold){if(!A||!crowdG||dead)return;st.swells++;const t=A.currentTime;const g=crowdG.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(Math.max(0.0001,g.value),t);g.linearRampToValueAtTime(crowdBase+level/CK,t+0.35);g.setTargetAtTime(crowdBase,t+0.35+(hold||1.2),1.1)}catch(e){}},
+  setBase(b){b/=CK;if(Math.abs(b-crowdBase)<0.01||!crowdG)return;crowdBase=b;try{crowdG.gain.setTargetAtTime(b,A.currentTime,0.6)}catch(e){}},
+  setCrowdVol(v){st.crowdVol=clamp(+v||0,0,1);try{crowdV&&crowdV.gain.setTargetAtTime(st.crowdVol,A.currentTime,0.2)}catch(e){}},
   setMusic(on){st.music=!!on;if(!A)return;try{musG.gain.setTargetAtTime(on?0.35:0,A.currentTime,0.15)}catch(e){}if(!on){fade(sess);sess=null;if(sting){fade(sting);sting=null}st.piece=''}},
   sched,ctx:()=>A,
   dispose(){if(dead)return;dead=true;clearInterval(timer);timer=0;try{bed&&(bed.s.stop(),bed.l.stop())}catch(e){}bed=null;[sess,sting,...dying].forEach(s=>{try{s&&s.g.disconnect()}catch(e){}});sess=sting=null;dying.length=0;
-   try{musG&&musG.disconnect();duckG&&duckG.disconnect();crowdG&&crowdG.disconnect();mix&&mix.disconnect();comp&&comp.disconnect();rev&&rev.disconnect()}catch(e){}st.running=false}};
+   try{musG&&musG.disconnect();duckG&&duckG.disconnect();crowdG&&crowdG.disconnect();crowdV&&crowdV.disconnect();mix&&mix.disconnect();comp&&comp.disconnect();rev&&rev.disconnect()}catch(e){}st.running=false}};
  return api}
 /* ===== Announce booth: two fictional announcers on speechSynthesis, one line at a time, short queue, never blocks ===== */
 const BOOTH=[{n:'Hank Delgado',sh:'HANK',role:'Play-by-play',rate:1.12,pitch:1.02},{n:'Ray "Bulldozer" Bodine',sh:'RAY',role:'Color',rate:1.0,pitch:0.72}];
@@ -2021,7 +2024,7 @@ function saturdayRivals(opts){opts=opts||{};if(SRV_LIVE){try{SRV_LIVE.kill()}cat
   /* play clock */const pc=$('srPc');if(g.ph==='pre'&&pl.k!=='ko'&&pl.o===me.tm&&!cpuOnly&&!(g.km&&g.km.ph!=='aim')){const left=Math.max(0,Math.ceil(25-g.phT));pc.style.display='block';pc.textContent='Play clock '+left;pc.style.color=left<=5?'#ff8a80':'#fff'}else pc.style.display='none';
   /* receiver icons */const rl=pl.rcv||[];const showR=!cpuOnly&&g.ph==='live'&&pl.k==='pass'&&!pl.thrown&&!pl.scr&&st.B.st==='held'&&st.B.c===me.pid&&st.P[me.pid]&&st.P[me.pid].role==='QB';
   const box=$('srRcvs');while(rcvEls.length<5){const b=document.createElement('button');b.className='srRcv';const i=rcvEls.length;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();thrHold={r:i,t:performance.now()}});const up=e=>{e.preventDefault();release(i)};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);box.appendChild(b);rcvEls.push(b)}
-  for(let i=0;i<5;i++){const b=rcvEls[i];const p=showR&&rl[i]!=null?st.P[rl[i]]:null;if(!p){b.style.display='none';continue}const s=view.toScreen(p.x,2.9,p.z);if(!s.on){b.style.display='none';continue}b.style.display='flex';b.style.left=s.x+'px';b.style.top=s.y+'px';b.textContent=String(i+1);
+  rcvEls.pin=[];for(let i=0;i<5;i++){const b=rcvEls[i];const p=showR&&rl[i]!=null?st.P[rl[i]]:null;if(!p){b.style.display='none';continue}const s=view.toScreen(p.x,2.9,p.z);if(!s.on){b.style.display='none';continue}b.style.display='flex';{/* off-screen receiver: pin the badge to the screen edge so it can still be tapped */const W=innerWidth,H=innerHeight,ex=Math.min(W-26,Math.max(26,s.x));let ey=Math.min(H-26,Math.max(70,s.y));if(ex!==s.x||ey!==s.y){const pin=rcvEls.pin;for(let k=0;k<4&&pin.some(q=>Math.abs(q[0]-ex)<44&&Math.abs(q[1]-ey)<44);k++)ey=ey+46>H-26?ey-46:ey+46;pin.push([ex,ey])}b.style.left=ex+'px';b.style.top=ey+'px';b.style.opacity=ex!==s.x||ey!==s.y?'0.85':''}b.textContent=String(i+1);
    let sep=99;for(let j=0;j<11;j++){const q=st.P[pl.d*11+j];if(q.st)continue;sep=Math.min(sep,hyp(q.x-p.x,q.z-p.z))}b.className='srRcv '+(sep>3?'open':sep>1.6?'cov':'tight');b.style.transform=thrHold&&thrHold.r===i?'scale(1.25)':''}
   /* kick meter */const km=g.km;const kmE=$('srKm');if(km&&km.hum&&g.ph==='pre'&&pl.o===me.tm&&!cpuOnly&&km.ph!=='go'){kmE.style.display='block';$('srKmP').style.width=(km.pw*100)+'%';$('srKmA').style.left=(50+clamp(km.ac,-1,1)*50)+'%';$('srKmL').textContent=km.ph==='aim'?(touch?'Aim with the stick, then tap KICK':'Aim with A / D, then press Space'):km.ph==='pow'?'Set the POWER':'Set the ACCURACY (stop in the green)'}else kmE.style.display='none';
   /* stamina */const sta=$('srSta');const mp=me.pid>=0&&!cpuOnly?st.P[me.pid]:null;if(mp&&g.ph==='live'&&mp.stam!=null&&mp.stam<0.99){const s=view.toScreen(mp.x,-0.2,mp.z);sta.style.display='block';sta.style.left=s.x+'px';sta.style.top=(s.y+14)+'px';sta.firstChild.style.width=(mp.stam*100)+'%'}else sta.style.display='none';
@@ -2116,22 +2119,36 @@ const DR_SLOT={QB:['QB'],RB:['RB'],WR:['X','Z','S'],TE:['TE'],OL:['LT','RT'],DL:
 const DR_DEPTH={LG:'OL',C:'OL',RG:'OL',DTL:'DL',DTR:'DL',LBW:'LB',LBS:'LB',SS:'S',P:'K'};
 const DR_ROLEPOS={QB:'QB',RB:'RB',X:'WR',Z:'WR',S:'WR',TE:'TE',LT:'OL',LG:'OL',C:'OL',RG:'OL',RT:'OL',DEL:'DL',DTL:'DL',DTR:'DL',DER:'DL',LBW:'LB',LBM:'LB',LBS:'LB',CBL:'CB',CBR:'CB',FS:'S',SS:'S',K:'K',P:'K'};
 const DR_BENCH={QB:'QB',RB:'RB',WR:'X',TE:'TE',OL:'LG',DL:'DTL',LB:'LBW',CB:'CBL',S:'SS'};
-const DR_FN=['Dante','Malik','Tyson','Brody','Caleb','Jalen','Marcus','Trey','Devon','Isaiah','Colt','Zeke','Rashad','Bo','Quincy','Landon','Darius','Keegan','Tavian','Rowan','Jaxon','Andre','Kendall','Micah','Reggie','Silas','Tobias','Xavier','Amari','Bryce','Corbin','Desmond','Emmett','Gideon','Hollis','Javon','Kobe','Lamar','Nico','Omar','Percy','Ronnie','Shane','Theo','Wade'];
-const DR_LN=['Rivers','Holloway','Kingsley','Barrow','Whitfield','Crane','Dalton','Fairchild','Granger','Hargrove','Ivey','Jessup','Kessler','Langford','Mercer','Northcutt','Oakes','Pruitt','Quarles','Redd','Stroud','Thornton','Underhill','Vance','Waverly','Yancey','Ashby','Blackwell','Calloway','Dupree','Ellery','Fontaine','Gaines','Hightower','Ingram','Jolly','Keel','Lockett','Mabry','Nettles','Overby','Pettway','Rucker','Sallee','Tolliver','Upchurch','Vickers','Winslow','Yarbrough','Ziegler'];
+const DR_FN=['Amari','Bryce','Cash','Deacon','Elijah','Fletcher','Gavin','Hezekiah','Ike','Jamarion','Kade','Lennox','Micah','Nash','Omari','Pierce','Reggie','Santana','Titus','Uriah','Vance','Wes','Xavier','Yusuf','Zion','Ace','Beau','Cyrus','Dax','Emeka','Fabian','Gage','Hollis','Jace','Kobe','Lamar','Moses','Niko','Otis','Pharaoh','Ramon','Silas','Teddy','Ulysses','Vic','Wyatt','Kenji','Mateo','Sione','Tavita','Dante','Malik','Tyson','Brody','Caleb','Jalen','Marcus','Trey','Devon','Isaiah','Colt','Zeke','Rashad','Bo','Quincy','Landon','Darius','Keegan','Tavian','Rowan','Jaxon','Andre','Kendall','Micah','Reggie','Silas','Tobias','Xavier','Amari','Bryce','Corbin','Desmond','Emmett','Gideon','Hollis','Javon','Kobe','Lamar','Nico','Omar','Percy','Ronnie','Shane','Theo','Wade'];
+const DR_LN=['Abernathy','Boone','Castillo','Drummond','Ellison','Fontenot','Galloway','Hatcher','Ingram','Jefferson','Kincaid','Lockhart','McCallister','Nwosu','Okafor','Pemberton','Quarles','Redd','Strickland','Thibodeaux','Underwood','Vaughn','Wainwright','Yates','Zamora','Akins','Broussard','Coffey','Delacroix','Escobar','Faulk','Gentry','Haywood','Iverson','Jeter','Kaufusi','Lusk','Maddox','Nakamura','Ortega','Pickens','Rutledge','Sapolu','Tuitele','Upshaw','Vickers','Whitlock','Youngblood','Zeller','Fuimaono','Rivers','Holloway','Kingsley','Barrow','Whitfield','Crane','Dalton','Fairchild','Granger','Hargrove','Ivey','Jessup','Kessler','Langford','Mercer','Northcutt','Oakes','Pruitt','Quarles','Redd','Stroud','Thornton','Underhill','Vance','Waverly','Yancey','Ashby','Blackwell','Calloway','Dupree','Ellery','Fontaine','Gaines','Hightower','Ingram','Jolly','Keel','Lockett','Mabry','Nettles','Overby','Pettway','Rucker','Sallee','Tolliver','Upchurch','Vickers','Winslow','Yarbrough','Ziegler'];
 function drOvr(pos,a){const k=DR_KEY[pos],w=[.36,.3,.2,.14];let s=0;k.forEach((q,i)=>s+=a[q]*w[i]);return Math.round(s)}
+/* recruit classes: each draft (by seed) gets a different class flavour, same on both screens online */
+const DR_CLASSES=[
+ {n:'Balanced Class',d:'A little bit of everything',w:[5,18,37,30,10],b:{}},
+ {n:'Speed Demons',d:'Burners everywhere: fast WRs, RBs and DBs',w:[5,18,37,30,10],b:{spd:5,agi:3,str:-3},pp:{WR:1,RB:1,CB:1}},
+ {n:'Gunslinger Year',d:'Deep, loaded QB class with big arms',w:[5,18,37,30,10],b:{thp:5,tha:3},pp:{QB:2,WR:1}},
+ {n:'Trench Warfare',d:'Huge, strong linemen on both sides',w:[5,18,37,30,10],b:{str:5,blk:4,spd:-3},pp:{OL:2,DL:2}},
+ {n:'No Fly Zone',d:'Lockdown corners and ballhawk safeties',w:[5,18,37,30,10],b:{cov:5,cat:2},pp:{CB:2,S:1}},
+ {n:'Golden Generation',d:'Rare loaded class: more 4 and 5 stars',w:[9,25,36,23,7],b:{}},
+ {n:'Thin Class',d:'Weak year: stars are scarce, find the sleepers',w:[3,13,36,35,13],b:{}},
+ {n:'Hit Squad',d:'Big hitters: linebackers and safeties who tackle',w:[5,18,37,30,10],b:{tak:5,str:3,cov:-2},pp:{LB:2,S:1,DL:1}},
+ {n:'Playmakers',d:'Sure hands and route runners',w:[5,18,37,30,10],b:{cat:5,agi:3},pp:{WR:2,TE:1}},
+ {n:'Iron Men',d:'Tough, durable workhorses',w:[5,18,37,30,10],b:{dur:7,str:2},pp:{RB:1,LB:1}}];
+let DR_CB={};
+function drClassOf(seed){return DR_CLASSES[Math.abs(seed|0)%DR_CLASSES.length]}
 function drMk(pos,st,rng,used){const pr=DR_PROF[pos];const hi=52+st*9;const a={};
- DR_AK.forEach((k,i)=>{const lo=28+rng()*14;a[k]=Math.round(clamp(lo+(hi-lo)*pr[i]+(rng()-.5)*6,20,99))});
+ DR_AK.forEach((k,i)=>{const lo=28+rng()*14;a[k]=Math.round(clamp(lo+(hi-lo)*pr[i]+(rng()-.5)*6+(pr[i]>0.35?(DR_CB[k]||0):0),20,99))});
  let nm,g=0;do{nm=DR_FN[(rng()*DR_FN.length)|0]+' '+DR_LN[(rng()*DR_LN.length)|0];g++}while(used[nm]&&g<60);used[nm]=1;
  return{nm,pos,st,a,ovr:drOvr(pos,a)}}
 /* ---------- big pool (250) with believable star spread + seeded looks ---------- */
 const DR_POOLN={QB:18,RB:22,WR:40,TE:16,OL:42,DL:37,LB:25,CB:28,S:16,K:6};/* 250 prospects */
-function drStarsFor(n,rng){/* ~5% 5*, 18% 4*, 37% 3*, 30% 2*, 10% 1*; every position has at least one 5* and one 2* */const out=[5,2];const W=[[5,5],[4,18],[3,37],[2,30],[1,10]];
+function drStarsFor(n,rng,cw,ex){/* ~5% 5*, 18% 4*, 37% 3*, 30% 2*, 10% 1*; every position has at least one 5* and one 2* */const out=[5,2];for(let e=0;e<(ex||0);e++)out.push(rng()<.5?5:4);const w=cw||[5,18,37,30,10];const W=[[5,w[0]],[4,w[1]],[3,w[2]],[2,w[3]],[1,w[4]]];
  while(out.length<n){let x=rng()*100;for(const [s,w] of W){x-=w;if(x<=0){out.push(s);break}}if(x>0)out.push(3)}return out.slice(0,n)}
-function drPool(seed,cu){const rng=mkRng(seed*7+13);const used={},pool=[];
- for(const pos of DR_POS){const st=drStarsFor(DR_POOLN[pos],rng);for(let i=0;i<st.length;i++){const p=drMk(pos,st[i],rng,used);const role=DR_SLOT[pos][0];
+function drPool(seed,cu){const rng=mkRng(seed*7+13);const used={},pool=[];const CL=drClassOf(seed);DR_CB=CL.b||{};
+ for(const pos of DR_POS){const st=drStarsFor(DR_POOLN[pos],rng,CL.w,(CL.pp||{})[pos]||0);for(let i=0;i<st.length;i++){const p=drMk(pos,st[i],rng,used);const role=DR_SLOT[pos][0];
   pool.push(p)}}
  if(Array.isArray(cu)&&typeof cpProspect==='function')for(const w of cu){const q=cpProspect(w);if(q)pool.push(q)}
- pool.sort((a,b)=>b.st-a.st||b.ovr-a.ovr);pool.forEach((p,i)=>{p.id=i;if(!p.cu)p.look=typeof gearProspectLook==='function'?gearProspectLook(seed+'-'+i):null;p.sc=drScout(p)});return pool}
+ DR_CB={};pool.sort((a,b)=>b.st-a.st||b.ovr-a.ovr);pool.forEach((p,i)=>{p.id=i;if(!p.cu)p.look=typeof gearProspectLook==='function'?gearProspectLook(seed+'-'+i):null;p.sc=drScout(p)});return pool}
 /* ---------- scouting: every number comes from the same formulas the sim runs ---------- */
 const DR_E3=(()=>{/* E|gauss| for the sim's gauss() = (u1+u2+u3-1.5)*1.4, exact by integration */let s=0;const N=60;for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)s+=Math.abs((i+j+k+1.5)/N-1.5);return s/(N*N*N)*1.4})();
 function drSprint(r,hb){/* the exact physics loop for a player you steer with sprint held, starting from a standstill on fresh legs (hb: carrying the ball = 0.9x) */let v=0,x=0,st=1,t=0,top=0,t40=0;const a=13*r.acc*DT;
@@ -2313,7 +2330,7 @@ function drView(cx){drCss();SRVX.cur=cx;const P=cx.panel;const filt=cx.filt||'AL
  const n=drNeeds(D,cx.me);const avail=D.pool.filter(p=>D.picks.indexOf(p.id)<0);
  const cnt=pos=>avail.filter(p=>p.pos===pos).length;
  const q=(cx.q||'').toLowerCase().trim();const list=avail.filter(p=>(filt==='ALL'||p.pos===filt)&&(!q||p.nm.toLowerCase().includes(q)||p.sc.S.concat(p.sc.W).join(' ').toLowerCase().includes(q))).sort(DR_SORT[cx.sort||'st']);
- P.innerHTML=`<div class="srPan" id="drPan"><div class="srBox drBox" style="height:100%"><div class="srHd drHd" style="background:linear-gradient(90deg,#14213d,#1f3b73)"><div style="flex:1;min-width:0"><h2>Rivals Draft</h2><div style="font:800 12px Nunito;opacity:.9">Pick ${Math.min(k+1,DR_N)} of ${DR_N} &middot; Round ${Math.min(DR_N/2,Math.floor(k/2)+1)}${D.via[k]?' &middot; this pick came via TRADE':' &middot; snake order'}</div></div>
+ P.innerHTML=`<div class="srPan" id="drPan"><div class="srBox drBox" style="height:100%"><div class="srHd drHd" style="background:linear-gradient(90deg,#14213d,#1f3b73)"><div style="flex:1;min-width:0"><h2>Rivals Draft <span style="font:900 12px Nunito;background:#ffcf40;color:#14213d;border-radius:8px;padding:2px 8px;vertical-align:middle" title="${drClassOf(D.seed).d}">${drClassOf(D.seed).n}</span></h2><div style="font:800 12px Nunito;opacity:.9">Pick ${Math.min(k+1,DR_N)} of ${DR_N} &middot; Round ${Math.min(DR_N/2,Math.floor(k/2)+1)}${D.via[k]?' &middot; this pick came via TRADE':' &middot; snake order'}</div></div>
   <button class="srBtn" id="drTrade" style="background:#ef6c00;min-height:38px;padding:0 12px"${D.offer||D.done?' disabled':''}>Trade</button><div class="drTurn${mine?' me':''}" id="drTurn">${D.done?'Draft complete':D.offer?'Trade talks...':mine?'YOUR PICK':drEsc(cx.names[turn])+' is picking'}</div><div class="drClk" id="drClk">20</div></div>
   ${drStrip(D,cx)}
   <div class="drBody"><div class="drL"><div class="drF"><input id="drQ" placeholder="Search name or tag" value="${drEsc(cx.q||'')}" autocomplete="off"><select id="drSort">${[['st','Stars'],['ovr','Overall'],['t40','40 time'],['nm','Name']].map(o=>`<option value="${o[0]}"${(cx.sort||'st')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><span class="drCnt">${list.length} shown</span></div><div class="drF">${['ALL',...DR_POS].map(q=>`<button data-df="${q}" class="${q===filt?'on':''}">${q}${q!=='ALL'?`<em>${cnt(q)}</em>`:''}</button>`).join('')}</div>
