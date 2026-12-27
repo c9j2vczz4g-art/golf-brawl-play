@@ -17759,7 +17759,7 @@ function srMapSands(SC,IR){const K=srKit(SC,IR,9157,['#1f7fd6','#86d3ff','#fff1d
  return K.finish((x,z,h,sl)=>{const r=Math.hypot(x,z),dv=Math.hypot(x,z);if(dv<6)return [.25,.16,.12];if(dv<30&&h>6)return sl>3?[.42,.3,.25]:[.5,.38,.3];if(mesa(x,z)>.2||(Math.abs(x-CX)<6&&z>MZ0-4&&z<MZ1+14))return sl>3.2?[.72,.42,.26]:[.86,.6,.38];if(h<1.6&&r>IR-22)return [.97,.88,.62];if(Math.hypot(x-44,z-46)<26)return [.25,.55,.22];if(sl>3.2)return [.6,.55,.48];return [.55+h*.01,.74-h*.01,.36]})}
 
 /* ---------- v170: SPLAT ROYALE — small-island cartoon battle royale (paint blasters, storm, building) ---------- */
-const SR_W={pistol:{n:'Pistol',rk:0,col:'#9e9e9e',dmg:24,rate:.28,rng:70,spr:.01,pel:1},smg:{n:'SMG',rk:1,col:'#43a047',dmg:16,rate:.075,rng:50,spr:.03,pel:1},rifle:{n:'Assault Rifle',rk:2,col:'#1e88e5',dmg:30,rate:.14,rng:100,spr:.014,pel:1},shotgun:{n:'Pump Shotgun',rk:3,col:'#8e24aa',dmg:11,rate:.9,rng:24,spr:.07,pel:9,fo:1,hc:200},sniper:{n:'Sniper Rifle',rk:4,col:'#ffb300',dmg:105,hdm:2.5,rate:1.5,rng:260,spr:.0015,pel:1,scope:1},thermal:{n:'Thermal Sniper',rk:4,col:'#e53935',dmg:90,hdm:2,rate:1.7,rng:340,spr:.001,pel:1,scope:2},bubble:{n:'Bubble Burst',rk:2,col:'#26c6da',dmg:7,rate:.6,rng:19,spr:.1,pel:11,fo:1,bub:1},beam:{n:'Rainbow Beam',rk:3,col:'#ec407a',dmg:9,rate:.05,rng:62,spr:.006,pel:1,rbw:1},rocket:{n:'Rocket Launcher',rk:5,col:'#ffb300',dmg:100,rate:2.2,rng:200,spr:0,pel:1,rkt:1}};
+const SR_W={pistol:{n:'Pistol',rk:0,col:'#9e9e9e',dmg:24,rate:.28,rng:70,spr:.01,pel:1},smg:{n:'SMG',rk:1,col:'#43a047',dmg:16,rate:.075,rng:50,spr:.03,pel:1},rifle:{n:'Assault Rifle',rk:2,col:'#1e88e5',dmg:30,rate:.14,rng:100,spr:.014,pel:1},shotgun:{n:'Pump Shotgun',rk:3,col:'#8e24aa',dmg:11,rate:.9,rng:24,spr:.07,pel:9,fo:1,hc:200},sniper:{n:'Sniper Rifle',rk:4,col:'#ffb300',dmg:95,hdm:2,rate:1.5,rng:260,spr:.0015,pel:1,scope:1},thermal:{n:'Thermal Sniper',rk:4,col:'#e53935',dmg:85,hdm:2,rate:1.7,rng:340,spr:.001,pel:1,scope:2},bubble:{n:'Bubble Burst',rk:2,col:'#26c6da',dmg:7,rate:.6,rng:19,spr:.1,pel:11,fo:1,bub:1},beam:{n:'Rainbow Beam',rk:3,col:'#ec407a',dmg:9,rate:.05,rng:62,spr:.006,pel:1,rbw:1},rocket:{n:'Rocket Launcher',rk:5,col:'#ffb300',dmg:100,rate:2.2,rng:200,spr:0,pel:1,rkt:1}};
 const SR_RAR=['Common','Uncommon','Rare','Epic','Legendary','Legendary'];
 const SR_MAG={pistol:[12,1.1],smg:[30,1.6],rifle:[25,1.8],shotgun:[5,2.1],sniper:[4,2.3],thermal:[3,2.5],rocket:[1,2.6],bubble:[6,2.2],beam:[40,2.6]};
 /* ---------- Splat Royale arsenal update: new guns + LEGEND tier ---------- */
@@ -17768,7 +17768,7 @@ Object.assign(SR_W,{
  tshot:{n:'Tactical Shotgun',sn:'Tactical',rk:2,col:'#1e88e5',dmg:9,rate:.55,rng:22,spr:.075,pel:8,fo:1,snd:140,ico:'shotgun'},
  minigun:{n:'Minigun',rk:4,col:'#ffb300',dmg:18,rate:.05,rng:70,spr:.04,pel:1,snd:440,ico:'mini'},
  hunt:{n:'Hunting Rifle',sn:'Hunting',rk:2,col:'#1e88e5',dmg:86,hdm:2,rate:1.15,rng:190,spr:.002,pel:1,snd:190,trc:0xfff59d,ico:'sniper'},
- heavy:{n:'Heavy Sniper',sn:'Heavy',rk:4,col:'#ffb300',dmg:150,hdm:2.5,rate:2.7,rng:340,spr:.001,pel:1,scope:1,wb:5,snd:110,trc:0xffcc80,ico:'sniper'},
+ heavy:{n:'Heavy Sniper',sn:'Heavy',rk:4,col:'#ffb300',dmg:110,hdm:2,rate:2.7,rng:340,spr:.001,pel:1,scope:1,wb:5,snd:110,trc:0xffcc80,ico:'sniper'},
  cannon:{n:'Hand Cannon',sn:'Cannon',rk:3,col:'#8e24aa',dmg:75,rate:.6,rng:80,spr:.008,pel:1,snd:150,ico:'pistol'},
  xbow:{n:'Crossbow',rk:3,col:'#8e24aa',dmg:80,hdm:2,rate:1,rng:150,spr:0,pel:1,pj:'bolt',snd:330,ico:'bow'},
  glnch:{n:'Grenade Launcher',sn:'Grenades',rk:4,col:'#ffb300',dmg:80,rate:1.1,rng:60,spr:0,pel:1,pj:'gren',snd:200,ico:'launch'},
@@ -17777,7 +17777,7 @@ Object.assign(SR_W,{
  grap:{n:'Grappler',rk:2,col:'#1e88e5',dmg:0,rate:.9,rng:60,spr:0,pel:1,pj:'hook',util:1,snd:260,ico:'hook'},
  storm:{n:'Storm Caller',sn:'Storm',rk:6,col:'#ff4081',dmg:40,rate:.55,rng:90,spr:.004,pel:1,chain:3,snd:980,trc:0x80d8ff,lim:30,ico:'beam'},
  grav:{n:'Gravity Cannon',sn:'Gravity',rk:6,col:'#ff4081',dmg:110,rate:2.4,rng:80,spr:0,pel:1,pj:'orb',snd:90,lim:6,ico:'launch'},
- phantom:{n:'Phantom Rifle',sn:'Phantom',rk:6,col:'#ff4081',dmg:115,hdm:2.5,rate:1.3,rng:300,spr:.001,pel:1,scope:1,ph:1,snd:240,trc:0xe1bee7,lim:12,ico:'sniper'},
+ phantom:{n:'Phantom Rifle',sn:'Phantom',rk:6,col:'#ff4081',dmg:105,hdm:2,rate:1.3,rng:300,spr:.001,pel:1,scope:1,ph:1,snd:240,trc:0xe1bee7,lim:12,ico:'sniper'},
  comet:{n:'Comet Launcher',sn:'Comet',rk:6,col:'#ff4081',dmg:110,rate:2.2,rng:200,spr:0,pel:1,pj:'comet',snd:120,lim:6,ico:'launch'},
  twin:{n:'Twin Dragon Blasters',sn:'Dragons',rk:6,col:'#ff4081',dmg:20,rate:.22,rng:65,spr:.02,pel:1,ramp:1,snd:700,trc:0xff8a65,lim:120,ico:'twin'},
  frost:{n:'Frost Lance',sn:'Frost',rk:6,col:'#ff4081',dmg:95,rate:1.4,rng:120,spr:0,pel:1,prc:1,frz:1,snd:1200,trc:0x80deea,lim:12,ico:'beam'},
