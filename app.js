@@ -15714,7 +15714,7 @@ window.__p3on=m=>window.__p3M===m&&performance.now()-(window.__p3T||0)<250;
 window.__gb3Thumb=function(cv,R){if(!ok||!MK.golfer){if(!loading)load();(window.__gb3Q=window.__gb3Q||[]).push([cv,R]);return false}
  if(R.fx?.startsWith('peel60_')&&window.peelModels){
   const asset=peelModels.model(T,R.fx);
-  if(asset&&!asset.shell.material[0].map&&!cv.dataset.peelPending){
+  if(asset&&!asset.shell.material.map&&!cv.dataset.peelPending){
    cv.dataset.peelPending=R.fx;
    asset.ready.then(ok=>{if(ok&&cv.isConnected&&cv.dataset.peelPending===R.fx)window.__gb3Thumb(cv,R)});
   }
