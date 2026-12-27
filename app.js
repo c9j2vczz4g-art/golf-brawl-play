@@ -33389,11 +33389,11 @@ fc4Roast=(o=>function(A,q,ji){let ln=o.apply(this,arguments);try{if(!A||!A.pairs
  #gbRot .ph{width:70px;height:120px;border:6px solid #fff;border-radius:16px;animation:gbRotA 1.6s ease-in-out infinite}
  @keyframes gbRotA{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
  .gbFold{max-height:var(--fh)!important;overflow:hidden!important;cursor:pointer;transition:max-height .2s;padding-right:30px!important}.gbFold.op{max-height:70vh!important;overflow:auto!important;z-index:20}.gbFold:after{content:'▾';position:absolute;right:9px;top:5px;font:900 15px Nunito;color:#e65100}.gbFold.op:after{content:'▴'}`;document.head.appendChild(st);
- const rot=document.createElement('div');rot.id='gbRot';rot.innerHTML='<div class="ph"></div><div>Turn your phone sideways to play</div><div style="font:700 14px Nunito;opacity:.7">Games play in landscape</div>';document.body.appendChild(rot);
+ const rot=document.createElement('div');rot.id='gbRot';rot.innerHTML='<div class="ph"></div><div>Turn your phone sideways to play</div><div style="font:700 14px Nunito;opacity:.7">Games play in landscape</div><button id="gbRotX" style="margin-top:8px;font:900 16px Nunito,system-ui;padding:11px 26px;border-radius:12px;border:0;background:#fff;color:#0d1320;cursor:pointer">Exit game</button>';document.body.appendChild(rot);rot.querySelector('#gbRotX').onclick=()=>{rot.__hold=Date.now()+5000;rot.style.display='none';try{const o=document.getElementById('axO');const b=o&&[...o.querySelectorAll('button')].find(x=>/^\W*(Exit|Quit|Leave)\b/i.test(x.textContent.trim()));if(b)b.click()}catch(e){}};
  const tryLock=()=>{try{const el=document.documentElement;const p=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}};
  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#gbIGo,[id^="ax"],[data-gc]');if(b&&!document.fullscreenElement)tryLock()},true);
  const HINT=/WASD|SPACE|SHIFT|Arrows|Click to aim|mouse|keyboard|press [A-Z] /i;
- setInterval(()=>{const o=document.getElementById('axO');rot.style.display=o&&innerHeight>innerWidth*1.1?'flex':'none';if(!o)return;
+ setInterval(()=>{const o=document.getElementById('axO');rot.style.display=o&&innerHeight>innerWidth*1.1&&!(rot.__hold>Date.now())?'flex':'none';if(!o)return;
   /* make cut-off panels scrollable */
   o.querySelectorAll('div').forEach(el=>{if(el.__gbFit)return;const r=el.getBoundingClientRect();if(r.height<120||r.top<-4)return;const cs=getComputedStyle(el);if(cs.position!=='absolute'&&cs.position!=='fixed'&&cs.position!=='relative')return;
    if(r.bottom>innerHeight+4&&r.top<innerHeight-60&&el.children.length&&cs.overflowY==='visible'&&r.width<innerWidth*1.01&&!(r.top<=0&&r.left<=0&&r.width>=innerWidth-2)){el.__gbFit=1;el.style.maxHeight=Math.max(120,innerHeight-r.top-8)+'px';el.style.overflowY='auto';el.style.touchAction='pan-y';el.style.webkitOverflowScrolling='touch'}});
@@ -34452,7 +34452,7 @@ function castleRoyale(){
  const cv=document.createElement('canvas'),c=cv.getContext('2d');
  cv.id='castleDuel';cv.width=840;cv.height=1480;
  cv.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,56.75dvh);height:auto;max-height:100dvh;z-index:2147483647;background:#16142c;box-shadow:0 0 0 200vmax #0b0c1c;touch-action:none;cursor:pointer';
- document.body.append(cv);c.scale(2,2);
+ const crBd=document.createElement('div');crBd.id='castleDuelBd';crBd.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#0b0c1c;touch-action:none';crBd.onpointerdown=e=>{e.preventDefault();e.stopPropagation()};document.body.append(crBd,cv);c.scale(2,2);
  const ink='#191630',gold='#ffcf65',blue='#28c3ff',red='#ff5367',team=[blue,red];
  // name, energy, life, damage, range, speed, count, ability
  const cards=[
@@ -34726,7 +34726,7 @@ function castleRoyale(){
   hover={x:40+20*Math.floor((x-30)/20),y:86+20*Math.floor((y-76)/20)};return {x,y}
  }
  function place(){if(valid(hover.x,hover.y)&&deploy(0,pick,hover.x,hover.y))pick=-1}
- function quit(){cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',hide);cv.remove()}
+ function quit(){cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',hide);cv.remove();crBd.remove()}
  function hide(){if(document.hidden&&mode==='play')mode='pause'}
  document.addEventListener('visibilitychange',hide);
  cv.onpointerdown=e=>{
