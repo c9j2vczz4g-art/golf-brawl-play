@@ -12371,8 +12371,27 @@ function gbPickGolfer(){
  const previous=$('gbRos'),top=previous&&$('modal').classList.contains('on')?(window.__gbTabJump?0:previous.scrollTop):0;window.__gbTabJump=0;
  previous?.stopThumbs?.();
  const shirts=['#d93b45','#2a6fdb','#1e9e5a','#f2b631','#7b2cbf','#111827','#ff7ab6','#ffffff'];
- modal(`<h3>🧢 Pick your golfer</h3>${gbTabsHtml()}<div id="gbRos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:52vh;overflow:auto">${ROSTER.slice().sort((a,b)=>Number(b.id.startsWith("m_v4_drop_"))-Number(a.id.startsWith("m_v4_drop_"))).filter(gbInTab).map(r=>`<button data-r="${r.id}" style="border:3px solid ${S.gb.char===r.id?'#2fbf71':'#d6dbe6'};border-radius:14px;background:#f4f8ff;padding:4px 2px;cursor:pointer"><canvas width="110" height="110" data-c="${r.id}" style="width:100%;height:auto;display:block"></canvas><b style="font-size:13px">${r.n}</b><br><span class="small mute">${r.t}</span></button>`).join('')}</div>
+ const studio=window.__gbTab==='studio';
+ const view=window.__studioView||0;
+ const controls=studio?`<div id="studioViews" style="display:flex;gap:5px;margin:0 0 10px">${['Front','Left','Back','Right'].map((name,i)=>`<button data-view="${i}" aria-pressed="${i===view}" style="flex:1;padding:7px 0;border:0;border-radius:9px;font:800 13px Nunito,system-ui;cursor:pointer;color:${i===view?'white':'#384662'};background:${i===view?'#293859':'#eef2fb'}">${name}</button>`).join('')}</div>`:'';
+ const visible=ROSTER.filter(gbInTab);
+ const rank=r=>r.id.startsWith('peel60_')&&Number(r.id.slice(7))>=60?2:r.id.startsWith('m_v4_drop_')?1:0;
+ visible.sort((a,b)=>rank(b)-rank(a));
+ const cards=visible.map(r=>{
+   const selected=S.gb.char===r.id,art=r.id.startsWith('peel60_');
+   const size=art?220:110;
+   const bg=art?'radial-gradient(ellipse at 50% 36%,#324c72,#152443 80%)':'#f4f8ff';
+   return `<button data-r="${r.id}" aria-pressed="${selected}" style="min-width:0;border:3px solid ${selected?'#22c681':art?'#21365a':'#d6dbe6'};border-radius:15px;background:${bg};padding:3px 2px 8px;cursor:pointer;color:${art?'white':'#24304b'}">
+   <canvas width="${size}" height="${size}" data-c="${r.id}" data-angle="${studio?view*Math.PI/2:0}" style="width:100%;height:auto;display:block"></canvas>
+   <b style="font-size:13px">${selected?'✓ ':''}${r.n}</b><br><span style="font-size:11px;color:${art?'#b8cdef':'#566581'}">${r.t}</span></button>`
+ }).join('');
+ modal(`<h3>${studio?'Studio':'🧢 Pick your golfer'}</h3>${gbTabsHtml()}${controls}<div id="gbRos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${studio?128:104}px,1fr));gap:8px;max-height:52vh;overflow:auto">${cards}</div>
  <p class="small" style="margin:10px 0 4px">Shirt colour</p><div style="display:flex;gap:6px;flex-wrap:wrap">${shirts.map(sc=>`<button data-sc="${sc}" aria-label="shirt ${sc}" style="width:30px;height:30px;border-radius:50%;padding:0;background:${sc};border:${(S.golfShirt||'#d93b45')===sc?'4px solid #2fbf71':'2px solid #999'}"></button>`).join('')}</div><div class="row2"><button class="btn-go" id="gbOk">Done</button></div>`);
+ if(studio){
+  for(const b of document.querySelectorAll('#studioViews button'))b.onclick=()=>{window.__studioView=Number(b.dataset.view);gbPickGolfer()};
+  const shirt=document.querySelector('#sheet [data-sc]');
+  if(shirt){shirt.parentElement.previousElementSibling.hidden=true;shirt.parentElement.style.display='none'}
+ }
  // Only render nearby character models. A single GPU readback can take a whole frame on mobile.
  const grid=$('gbRos'),overlay=$('modal'),pending=new Set(),roster=new Map(ROSTER.map(r=>[r.id,r]));
  grid.scrollTop=top;
@@ -15720,8 +15739,8 @@ window.__gb3Thumb=function(cv,R){if(!ok||!MK.golfer){if(!loading)load();(window.
   }
  }
  if(!TSC){TSC=new T.Scene;TSC.add(new T.HemisphereLight(0xffffff,0xb6cbaf,1.9));const s=new T.DirectionalLight(0xfff1cf,2);s.position.set(6,8,5);TSC.add(s)}
- const gr=new T.Group;TSC.add(gr);const R2=Object.assign({},R);if(!R2.shirt)R2.shirt=S.golfShirt||'#d93b45';const L=MK.golfer(gr,R2);L.club.visible=false;if(R.fx?.startsWith("peel60_"))L.tick?.(0);L.stars.visible=false;L.sh.visible=false;L.g.rotation.y=(R.fx?.startsWith('peel60_')?-.22:-.45)+(window.__thY||0);
- const cam=new T.PerspectiveCamera(30,cv.width/cv.height,.1,50);cam.position.set(4.5,1.35,1.0);cam.lookAt(0,.98,0);
+ const gr=new T.Group;TSC.add(gr);const R2=Object.assign({},R);if(!R2.shirt)R2.shirt=S.golfShirt||'#d93b45';const L=MK.golfer(gr,R2);L.club.visible=false;if(R.fx?.startsWith("peel60_"))L.tick?.(0);L.stars.visible=false;L.sh.visible=false;L.g.rotation.y=(R.fx?.startsWith('peel60_')?-.22:-.45)+(Number(cv.dataset.angle)||window.__thY||0);
+ const cam=new T.PerspectiveCamera(R.fx?.startsWith('peel60_')?27:30,cv.width/cv.height,.1,50);cam.position.set(4.5,1.35,1.0);cam.lookAt(0,.98,0);
  const pr=R3.getPixelRatio(),sz=R3.getSize(new T.Vector2());R3.setPixelRatio(1);R3.setSize(cv.width,cv.height,false);R3.setScissorTest(false);R3.setViewport(0,0,cv.width,cv.height);R3.setClearColor(0,0);R3.clear();R3.render(TSC,cam);
  const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.drawImage(R3.domElement,0,0,cv.width,cv.height);TSC.remove(gr);R3.setPixelRatio(pr);R3.setSize(sz.x||1,sz.y||1,false);return true};
 window.__gb3Flush=function(){const q=window.__gb3Q||[];window.__gb3Q=[];q.forEach(([cv,R])=>{try{if(cv.isConnected)window.__gb3Thumb(cv,R)}catch(e){}})};
