@@ -12330,6 +12330,7 @@ const ROSTER=[
   ['Max Reed','All-rounder','#5945ac','#86482e','#281818','curly',1]
  ].map(([n,style,shirt,b,d,hs,drive])=>({n,style,drive,rig:{id:n,n,sp:'person',v:'human',shirt,b,d,k:b,hs,capc:shirt}}));
 ROSTER.unshift(...tourGolfers.map(({rig,style})=>({...rig,id:rig.n.toLowerCase().replace(' ','-'),t:style})));
+if(window.peelModels)ROSTER.push(...peelModels.roster);
 window.GB_ROSTER=ROSTER;
 S.gb=S.gb||{};if(!ROSTER.some(r=>r.id===S.gb.char))S.gb.char='timmy';if(!GB_BALLS.some(b=>b[1]===S.gb.ball))S.gb.ball='#ffffff';
 rigMine=function(){const e=ROSTER.find(r=>r.id===S.gb.char)||ROSTER[0];return{sp:e.sp,b:e.b,d:e.d,k:e.k,nc:e.nc||null,v:e.v,hs:e.hs,ds:e.ds,nocap:e.nocap,gl:e.gl,fr:e.fr,mu:e.mu,bs:e.bs,fx:e.fx,hd:e.hd,sho:e.sho,fs:e.fs,leg:e.leg}};
@@ -12361,11 +12362,11 @@ const hud130=golfHUD;golfHUD=function(c,W,H){hud130.apply(this,arguments);try{if
 /* ---------- picker UI: golfer + ball colour ---------- */
 function gbDraw(cv,R){try{if(window.__gb3Thumb&&window.__gb3Thumb(cv,R))return}catch(e){}const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);try{pqRig(c,[cv.width*.4,cv.height-8],cv.height*.5,0,R.shirt?R:Object.assign({},R,{shirt:S.golfShirt||'#d93b45'}),{st:'aim',sw:0,mv:0,pow:0,club:1})}catch(e){}}
 function gbBallDot(col,sz){const g=`radial-gradient(circle at 35% 30%,#fff,${col} 55%,${mixC(col,'#000000',.35)})`;return`<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:50%;background:${g};border:2px solid #1d2433;vertical-align:middle"></span>`}
-const GB_TABS=[['all','All'],['new','New'],['bananas','Bananas'],['animals','Animals'],['food','Food'],['heroes','Heroes'],['spooky','Spooky'],['wacky','Wacky'],['golfers','Golfers']];
+const GB_TABS=[['all','All'],['studio','Studio'],['new','New'],['bananas','Bananas'],['animals','Animals'],['food','Food'],['heroes','Heroes'],['spooky','Spooky'],['wacky','Wacky'],['golfers','Golfers']];
 const GB_CATRE=[['bananas',/peel|banana|minnion/i],['golfers',/^(sunday|retro|beach|grandpa|office|frat|clubpro|kit-vale|june-park|max-reed)|golf|tour pro|country club|power hitter|precision|all-rounder/i],['food',/chef|boba|melon|berry|sundae|honey|donut|toast|pineapple|popcorn|taco|corn on|waffle|broccoli|lemon|cake|burrito|milk|kiwi|fresh baked|marshmallow|fried chicken|egg head/i],['spooky',/ghost|skelet|bones|mummy|tomb|vapor|vlad|gargoyle|spook|boo-|moon mutt|eyeball|monster|kaiju|shadow|candle|one eye|pin head|smiler|brain jar|slug|gremlin|petal chomp|swamp|ogre|ashen|oni|dark side|fangs/i],['animals',/otter|ram\b|roar|fennec|hopscotch|ears|bamboo|claw|axolotl|moth|puffer|capybara|raccoon|pigeon|frog|hamster|quack|shark|cat\b|waddle|coop|chicken|hoof|dino|quill|shell|dragon|rocky|wookie|\bowl|cactus|prickle|mutt|kraken/i],['heroes',/knight|sorcerer|runner|hero|bot|marine|emperor|monk|golem|viking|valkyrie|baron|wizard|spell|captain|comet|cadet|shinobi|ronin|sheriff|spurs|drifter|countess|brute|lord|agent|trooper|surfer|jade|lotus|pixel|space|ufo|ziggy|astral|nebula|pirate|rudy/i]];
-function gbCatOf(r){const s=r.id+' '+r.n+' '+r.t;for(const [k,re] of GB_CATRE)if(re.test(s))return k;return 'wacky'}
-function gbInTab(r){const t=window.__gbTab||'all';if(t==='all')return true;if(t==='new')return /^m_v4_drop_/.test(r.id);return gbCatOf(r)===t}
-function gbTabsHtml(){const t=window.__gbTab||'all';return `<div id="gbTabs" style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px;-webkit-overflow-scrolling:touch">${GB_TABS.map(([k,n])=>{const c=k==='all'?ROSTER.length:ROSTER.filter(r=>k==='new'?/^m_v4_drop_/.test(r.id):gbCatOf(r)===k).length;const on=t===k;return `<button data-tab="${k}" style="flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer;background:${on?'#2fbf71':'#e8edf6'};color:${on?'#fff':'#334'}">${n} <span style="opacity:.7;font-weight:700">${c}</span></button>`}).join('')}</div>`}
+function gbCatOf(r){if(r.id.startsWith('peel60_'))return 'studio';const s=r.id+' '+r.n+' '+r.t;for(const [k,re] of GB_CATRE)if(re.test(s))return k;return 'wacky'}
+function gbInTab(r){const t=window.__gbTab||'all';if(t==='all')return true;if(t==='new')return /^(m_v4_drop_|peel60_)/.test(r.id);return gbCatOf(r)===t}
+function gbTabsHtml(){const t=window.__gbTab||'all';return `<div id="gbTabs" style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px;-webkit-overflow-scrolling:touch">${GB_TABS.map(([k,n])=>{const c=k==='all'?ROSTER.length:ROSTER.filter(r=>k==='new'?/^(m_v4_drop_|peel60_)/.test(r.id):gbCatOf(r)===k).length;const on=t===k;return `<button data-tab="${k}" style="flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer;background:${on?'#2fbf71':'#e8edf6'};color:${on?'#fff':'#334'}">${n} <span style="opacity:.7;font-weight:700">${c}</span></button>`}).join('')}</div>`}
 function gbPickGolfer(){
  const previous=$('gbRos'),top=previous&&$('modal').classList.contains('on')?(window.__gbTabJump?0:previous.scrollTop):0;window.__gbTabJump=0;
  previous?.stopThumbs?.();
@@ -14604,7 +14605,7 @@ legs.push({leg,shin,paw,s,front})
      tick=t=>{const o=.5+Math.sin(t*3)*.5;pt.forEach((g,i)=>{g.children[0].rotation.z=-.3-o*.6});ey.forEach((e,i)=>{e.position.z=(i?-1:1)*.04+Math.sin(t*2+i)*.015})};return 1}
    }
    /* ---- v3 original skins (m_v3_*): builders only, no game logic ---- */
-   if(/^mv[34]/.test(k)){const BM=c=>new T.MeshBasicMaterial({color:c}),GL=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),EM=(c,e,s)=>new T.MeshPhongMaterial({color:c,emissive:e||0,shininess:s||60,specular:0x666666});
+   if(/^mv[34]/.test(k)||k.startsWith('peel60_')){const BM=c=>new T.MeshBasicMaterial({color:c}),GL=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),EM=(c,e,s)=>new T.MeshPhongMaterial({color:c,emissive:e||0,shininess:s||60,specular:0x666666});
     const P=(par,c,x,y,z,sx,sy,sz,m)=>{const o=oval(par,c,x,y,z,sx,sy,sz);if(m)o.material=m;return o},Bx=(par,c,x,y,z,sx,sy,sz,m)=>{const o=box(par,c,x,y,z,sx,sy,sz);if(m)o.material=m;return o};
     const TY=.244,hand=i=>arms[i].F,body0=torso.children[0];
     const vis=(L,v)=>L.forEach(o=>o.visible=v);if(v==='human'&&torso.children.length>2){torso.children[1].visible=false;torso.children[2].visible=false}
@@ -14624,6 +14625,27 @@ legs.push({leg,shin,paw,s,front})
     const NANA=(mk,top,ico)=>{body0.visible=false;const S=[];for(let i=0;i<10;i++){const u=i/9,m=mk(i);S.push(ico?IC(torso,m,NX(u),u*1.22,0,NR(u),.2,NR(u),1):P(torso,0,NX(u),u*1.22,0,NR(u),.18,NR(u),m))}
      Cy(torso,top,NX(1)-.01,1.3,0,.035,.05,.16,8);P(torso,0,NX(0),-.05,0,.05,.04,.05,top);return S};
     const NFACE=(pc,mc,y)=>{y=y||.84;const x=NF(y);const ey=eyz(torso,x-.045,y,.1,1.25,pc);smile(torso,x-.03,y-.11,.07,mc||0x5d2a1a);return ey};
+    if(k.startsWith('peel60_')&&window.peelModels){
+     const entry=peelModels.model(T,k);
+     if(entry){
+      body0.visible=false;
+      head.visible=false;
+      torso.add(entry.shell.clone());
+      // The resting sleeves are in the costume. Show the jointed rig during actions.
+      for(const {A} of arms){
+       A.visible=false;
+       A.scale.set(.73,.82,.73);
+       SETM(A,L3(hx(R.b,skin)));
+      }
+      tick=()=>{for(const {A} of arms)A.visible=club.visible||Math.abs(A.rotation.z)>.15||Math.abs(A.rotation.x)>.15};
+      for(const {L,K} of legs){
+       L.scale.set(.92,.95,.83);
+       L.position.z*=.89;
+       Cy(K,L3(hx(R.sho,shoe)),0,-.008,0,.145,.125,.20,16);
+      }
+      return 1
+     }
+    }
     // Peel collection. All style data is keyed by fx so compact multiplayer rigs work too.
     if(k.startsWith('mv4drop')){
      const style=k.slice(7),[base,trim,light]={
@@ -15690,8 +15712,15 @@ window.__p3on=m=>window.__p3M===m&&performance.now()-(window.__p3T||0)<250;
 {const bp=brPerson;brPerson=function(objs,P,F,c,T,e){try{if(e&&e.__3dT&&performance.now()-e.__3dT<250)return}catch(x){}return bp.apply(this,arguments)}}
 /* 3D portraits for the golfer picker / podium */
 window.__gb3Thumb=function(cv,R){if(!ok||!MK.golfer){if(!loading)load();(window.__gb3Q=window.__gb3Q||[]).push([cv,R]);return false}
+ if(R.fx?.startsWith('peel60_')&&window.peelModels){
+  const asset=peelModels.model(T,R.fx);
+  if(asset&&!asset.shell.material[0].map&&!cv.dataset.peelPending){
+   cv.dataset.peelPending=R.fx;
+   asset.ready.then(ok=>{if(ok&&cv.isConnected&&cv.dataset.peelPending===R.fx)window.__gb3Thumb(cv,R)});
+  }
+ }
  if(!TSC){TSC=new T.Scene;TSC.add(new T.HemisphereLight(0xffffff,0xb6cbaf,1.9));const s=new T.DirectionalLight(0xfff1cf,2);s.position.set(6,8,5);TSC.add(s)}
- const gr=new T.Group;TSC.add(gr);const R2=Object.assign({},R);if(!R2.shirt)R2.shirt=S.golfShirt||'#d93b45';const L=MK.golfer(gr,R2);L.club.visible=false;L.stars.visible=false;L.sh.visible=false;L.g.rotation.y=-.45+(window.__thY||0);
+ const gr=new T.Group;TSC.add(gr);const R2=Object.assign({},R);if(!R2.shirt)R2.shirt=S.golfShirt||'#d93b45';const L=MK.golfer(gr,R2);L.club.visible=false;if(R.fx?.startsWith("peel60_"))L.tick?.(0);L.stars.visible=false;L.sh.visible=false;L.g.rotation.y=(R.fx?.startsWith('peel60_')?-.22:-.45)+(window.__thY||0);
  const cam=new T.PerspectiveCamera(30,cv.width/cv.height,.1,50);cam.position.set(4.5,1.35,1.0);cam.lookAt(0,.98,0);
  const pr=R3.getPixelRatio(),sz=R3.getSize(new T.Vector2());R3.setPixelRatio(1);R3.setSize(cv.width,cv.height,false);R3.setScissorTest(false);R3.setViewport(0,0,cv.width,cv.height);R3.setClearColor(0,0);R3.clear();R3.render(TSC,cam);
  const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.drawImage(R3.domElement,0,0,cv.width,cv.height);TSC.remove(gr);R3.setPixelRatio(pr);R3.setSize(sz.x||1,sz.y||1,false);return true};
