@@ -41,7 +41,8 @@
      pos.push(thick,h,z,-thick,h,z);
      const u=(4*x+2)/320,v=1-(4*y+2)/380;
      uv.push(u/3,v,(1+u)/3,v);
-     const du=.49*f*reach; const center=2.5-.08*(1-f*f);
+     const t=f*reach;
+     const du=.498*t; const center=2.5+.21*(1-t*t);
      side.push((center+du)/3,v,(center-du)/3,v);
    }
    function tri(i,j,k){
