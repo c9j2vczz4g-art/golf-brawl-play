@@ -4717,9 +4717,13 @@ const DY_QF=['Frosted Pastry Bowl','Cheddar Crunch Bowl','Maple Syrup Bowl','Gol
 const DY_BOWLS=['Pickle Barrel Bowl','Cinnamon Roll Bowl','Hot Sauce Bowl','Lumberjack Pancake Bowl','Cactus Cooler Bowl','Bayou Gumbo Bowl','Snow Globe Bowl','Popcorn Kernel Bowl','Root Beer Float Bowl','Funnel Cake Bowl','Harbor Lights Bowl','Prairie Wind Bowl','Peach Cobbler Bowl','Glacier Bowl','Copper Kettle Classic','Sunflower Seed Bowl'];
 const DY_MOT=[['pt','Playing time'],['win','Winning'],['prox','Close to home'],['pres','Prestige'],['nil','NIL money'],['coach','Head coach'],['fac','Facilities']];
 const DY_MOTN=Object.fromEntries(DY_MOT);
-const DY_ACT={dm:['DM',1,3],text:['Text',2,5],call:['Call',4,9],visit:['Coach visit',10,18],all:['Send everything',25,38]};
-const DY_NILB=[0,0.45,0.9,1.5,2.4,3.5,5];/* $M per year by prestige */
-const DY_ASK=[0,12,40,120,350,900];/* $K a recruit expects by stars */
+const DY_ACT={scout:['Scout',10,0],dm:['Light contact',10,3],fam:['Family outreach',25,8],soft:['Soft pitch',20,6],hard:['Hard pitch',40,14],visit:['Campus visit',15,15]};
+const DY_ACTH={scout:'Reveals his true rating (3 levels); level 2 shows any dealbreaker, level 3 shows GEM / BUST',dm:'A text or DM: small boost',fam:'Talk to his family: bigger boost and it reveals any dealbreaker',soft:'Pitch one category: +6 x fit',hard:'Pitch one category hard: +14 x fit, but -6 if it is not something he cares about',visit:'Bring him to campus (once a season, 4 visits a week): big boost if you are winning'};
+const DY_GM={'A+':1.3,A:1.2,'A-':1.1,'B+':1.05,B:1,'B-':0.9,'C+':0.8,C:0.75,'C-':0.65,'D+':0.55,D:0.5,F:0.25};
+const DY_GI=['F','D','D+','C-','C','C+','B-','B','B+','A-','A','A+'];
+const DY_PM=[0.2,0.35,0.55,0.8,1.1,1.5];
+const DY_NILB=[0,0.3,0.525,0.825,1.2,1.65,2.25];/* $M per year by prestige (base, before boosters / recruiting perks) */
+const DY_ASK=[0,1,3,15,60,200];/* $K a recruit expects by stars (QB x1.6, OL / DE x1.2) */
 const DY_SK={rec:['Recruiting','More weekly hours, bigger interest gains, a stronger NIL pitch'],off:['Offense','Offensive players develop faster; the offense sims better'],def:['Defense','Defensive players develop faster; the defense sims better'],dev:['Development','Every player gains more each offseason']};
 const DY_SKC=[1,1,2,2,3];/* skill point cost of tier 1..5 */
 const DY_GROUP={QB:'off',RB:'off',WR:'off',TE:'off',OL:'off',DE:'def',DT:'def',LB:'def',CB:'def',S:'def',K:'off',P:'def'};
@@ -4740,7 +4744,7 @@ function dyCustApply(d){dyTsw(d);if(!d||!d.cust||!d.cust.t)return;const k=d.cust
 function dyMig(d){if(d.nT===FT_BASE)return;d.pres=d.pres||{};d.var=d.var||{};for(let i=0;i<FT_BASE;i++){if(d.pres[i]==null)d.pres[i]=TEAMS[i].ftT.prestige;if(d.var[i]==null)d.var[i]=0;if(d.rec&&!d.rec[i])d.rec[i]={w:0,l:0,cw:0,cl:0,pf:0,pa:0}}d.nT=FT_BASE}
 /* read the save without swapping teams in (main menu badge) */
 const dyPeek=()=>{try{const d=JSON.parse(localStorage.getItem(DY_KEY)||'null');if(!(d&&d.v===1&&TEAMS[d.ti]))return null;d._ab=d.cust&&d.cust.t&&d.ti===d.cust.slot?String(d.cust.t.abbr||'').slice(0,4):TEAMS[d.ti].a;return d}catch(e){return null}};
-const dyLoad=()=>{try{const d=JSON.parse(localStorage.getItem(DY_KEY)||'null');if(d&&d.v===1){dyMig(d);if(d.ftv!==FT_TV){if(!d.cust&&d.ti<FT_V1IDS.length){const j=ftMigIdx(d.ti);if(j!==d.ti)d.tsw=[d.ti,j]}d.ftv=FT_TV}}if(d&&(d.cust||d.tsw))dyCustApply(d);return d&&d.v===1&&TEAMS[d.ti]&&TEAMS[d.ti].ftT?d:null}catch(e){return null}};
+const dyLoad=()=>{try{const d=JSON.parse(localStorage.getItem(DY_KEY)||'null');if(d&&d.v===1){dyMig(d);if(d.ftv!==FT_TV){if(!d.cust&&d.ti<FT_V1IDS.length){const j=ftMigIdx(d.ti);if(j!==d.ti)d.tsw=[d.ti,j]}d.ftv=FT_TV}}if(d&&(d.cust||d.tsw))dyCustApply(d);if(d&&d.v===1&&!d.rv2&&TEAMS[d.ti]){d.rv2=1;try{if(d.ph!=="off")d.hrs=dyHours(d)}catch(e){}}return d&&d.v===1&&TEAMS[d.ti]&&TEAMS[d.ti].ftT?d:null}catch(e){return null}};
 (()=>{const m0=SRVX.menu;SRVX.menu=(panel,api,get)=>{dyCustRestore();m0(panel,api,get)}})();
 const dySave=d=>{try{localStorage.setItem(DY_KEY,JSON.stringify(d))}catch(e){console.warn(e)}};
 const dyT=i=>TEAMS[i];const dyFT=i=>TEAMS[i].ftT;
@@ -4797,8 +4801,8 @@ const DY_RPOS=[['QB',6],['RB',8],['WR',14],['TE',6],['OL',22],['DE',10],['DT',8]
 function dyRecruits(d,rng){const L=[];const FN=FT_FN,LN=FT_LN;let id=0;
  for(const [pos,n] of DY_RPOS)for(let k=0;k<n;k++){const x=rng();const st=x<0.04?5:x<0.2?4:x<0.55?3:x<0.85?2:1;const cf=FT_CONFS[Math.floor(rng()*FT_CONFS.length)].id;
   const mots=DY_MOT.map(m=>m[0]).sort(()=>rng()-0.5).slice(0,3);const nm=FN[Math.floor(rng()*FN.length)]+' '+LN[Math.floor(rng()*LN.length)];
-  const ovr=clamp(Math.round(50+st*4.6+(rng()-0.5)*6),45,82);const cand=[];for(let t=0;t<30&&cand.length<3;t++){const j=Math.floor(rng()*FT_BASE);if(j===d.ti||cand.includes(j))continue;const p=d.pres[j]||3;if(st>=4&&p<3&&rng()<0.7)continue;if(st<=2&&p>=5&&rng()<0.7)continue;cand.push(j)}
-  L.push({id:'r'+d.yr+'_'+(id++),nm,pos,st,ovr,cf,mot:mots,dev:+(0.7+rng()*0.9).toFixed(2),i:Math.round(rng()*12),riv:cand.map(j=>({t:j,i:Math.round(rng()*20)})),off:0,nil:0,cm:-1,bd:0,act:{},hard:0})}
+  const sb=Math.round(50+st*4.6);const gs=(rng()+rng()+rng()-1.5)*2*2;const ovr=clamp(Math.round(sb+gs*2),42,88);const db=rng()<0.22?{k:mots[Math.floor(rng()*3)],g:rng()<0.5?'B':'C+'}:null;const cand=[];for(let t=0;t<40&&cand.length<5;t++){const j=Math.floor(rng()*FT_BASE);if(j===d.ti||cand.includes(j))continue;const p=d.pres[j]||3;if(st>=4&&p<3&&rng()<0.7)continue;if(st<=2&&p>=5&&rng()<0.7)continue;cand.push(j)}
+  L.push({id:'r'+d.yr+'_'+(id++),nm,pos,st,ovr,cf,mot:mots,dev:+(0.7+rng()*0.9).toFixed(2),i:Math.round(rng()*12),riv:cand.map(j=>({t:j,i:Math.round(rng()*20)})),off:0,nil:0,cm:-1,bd:0,act:{},hard:0,sb,sc:0,db,dbR:0})}
  return L}
 function dyNeed(d,pos){const n=d.ro.pl.filter(p=>p.pos===pos&&p.yr<4).length+d.recP.filter(r=>r.cm===d.ti&&r.pos===pos).length;const t=DY_TGT[pos]||4;return clamp(1-(n-t*0.6)/(t*0.8),0,1)}
 /* how well my school fits a motivation (0..1) */
@@ -4807,25 +4811,58 @@ function dyFit(d,r,m){const p=d.pres[d.ti]||3;const H=d.hist;const last=H.length
  if(m==='win'){const w=last?last.w/(last.w+last.l||1):0.35+p*0.08;const cur=d.rec[d.ti];const c=cur&&cur.w+cur.l?cur.w/(cur.w+cur.l):w;return clamp(w*0.5+c*0.5,0,1)}
  if(m==='prox'){const me=dyConfOf(d.ti);if(me===r.cf)return 0.95;const near={mag:['sat','brl','lst','clw'],sat:['mag','brl','cle'],brl:['sat','mag','lks','cle'],lks:['brl','bpr','cle'],bpr:['lks','lst','smt','clw'],lst:['bpr','mag','smt','clw'],smt:['pac','bpr','lst'],pac:['smt','clw'],cle:['lks','brl','sat'],clw:['mag','lst','bpr','pac']};return (near[me]||[]).includes(r.cf)?0.6:0.22}
  if(m==='pres')return clamp((p-1)/5,0.05,1);
- if(m==='nil'){const ask=DY_ASK[r.st];return r.nil?clamp(0.3+0.7*r.nil/ask,0,1):clamp(0.12+p*0.04,0,1)}
+ if(m==='nil'){const ask=dyAsk(r);return r.nil?clamp(0.3+0.7*r.nil/ask,0,1):clamp(0.12+p*0.04,0,1)}
  if(m==='coach')return clamp(0.3+d.coach.lvl*0.06+d.coach.sk.rec*0.06,0,1);
  if(m==='fac')return clamp(0.15+p*0.13+d.coach.sk.dev*0.03,0,1);return 0.5}
 function dyPitch(d,r){let s=0,w=0;r.mot.forEach((m,k)=>{const wt=[1.5,1.1,0.8][k];s+=dyFit(d,r,m)*wt;w+=wt});return s/w}
-function dyHours(d){return 60+d.coach.sk.rec*6}
-function dyDoAct(d,r,a){const A=DY_ACT[a];if(!A||r.cm>=0&&r.cm!==d.ti)return 'This recruit has signed elsewhere.';if(d.hrs<A[1])return 'Not enough hours left this week.';
- if(r.act[a+'w']===d.w)return 'Already done this week.';if((a==='visit'||a==='all')&&r.act[a])return 'Only once per season.';
- if(a==='all'&&d.recP.filter(x=>x.act&&x.act.all).length>=4)return 'You can only send everything to 4 recruits a season.';
- const fit=dyPitch(d,r);const hard=1.25-r.st*0.12;const g=A[2]*(0.55+fit*0.9)*hard*(1+d.coach.sk.rec*0.05)*(r.off?1:0.8);
- r.i=clamp(r.i+g,0,100);r.act[a+'w']=d.w;if(a==='visit'||a==='all')r.act[a]=1;d.hrs-=A[1];return ''}
+function dyHours(d){return Math.round((300+100*(d.pres[d.ti]||3))*(1+d.coach.sk.rec*0.05)*(d.w===0&&d.ph!=='off'?1.25:1))}
+/* recruiting helpers: NIL expectation, scouting, dealbreakers, funnel */
+function dyAsk(r){return Math.round(DY_ASK[r.st]*(r.pos==='QB'?1.6:r.pos==='OL'||r.pos==='DE'?1.2:1))}
+const dySc=r=>r.sb==null?3:(r.sc|0);
+function dyROvr(r){const sc=dySc(r);if(sc>=3){const dv=r.sb==null?0:r.ovr-r.sb;return{t:''+r.ovr,tag:dv>=5?'GEM':dv<=-5?'BUST':''}}const est=Math.round(r.sb+(r.ovr-r.sb)*sc/3),w=[8,6,3][sc];return{t:(est-w)+'-'+(est+w),tag:''}}
+function dyDbOk(d,r){return !r.db||DY_GI.indexOf(dyGrade(dyFit(d,r,r.db.k)))>=DY_GI.indexOf(r.db.g)}
+const dyCap=(d,r)=>dyDbOk(d,r)?100:40;
+const dySg=r=>!!(r.sg||r.hard);
+function dyFunN(d){return d.ph==='off'?3:d.w>=7?3:d.w>=4?5:0}
+function dyFunTxt(d,r){if(dySg(r))return 'SIGNED';if(r.cm>=0)return 'VERBAL';const n=dyFunN(d);return n?'TOP '+n:'OPEN'}
+function dyActCost(d,r,a){const A=DY_ACT[a];if(a==='scout')return 10*(dySc(r)+1);if(a==='visit'){const f=dyFit(d,r,'prox');return f>=0.9?15:f>=0.5?27:45}return A[1]}
+function dyNilEff(r,x){const e=dyAsk(r);if(!x)return 0;if(x<0.5*e-0.5)return -5;return 20*clamp(x/e-0.7,-0.5,1.3)}
+function dyNilBudget(d){const p=clamp(d.pres[d.ti]||3,1,6);const h=d.hist&&d.hist[d.hist.length-1];const boost=h&&h.ti===d.ti&&h.w>=10?1.1:1;return Math.round(1500*DY_PM[p-1]*(1+d.coach.sk.rec*0.05)*boost)}
+/* roster NIL and transfer risk */
+function dyNilAsk(p){const a=p.ovr>=85?120:p.ovr>=80?60:p.ovr>=75?25:p.ovr>=72?10:0;return Math.round(a*(p.pos==='QB'?1.6:1))}
+function dyRisk(d,p,S){if(p.yr>=4)return 0;const ask=dyNilAsk(p);const st=(S||dyStarters(d.ro)).includes(p);const mor=p.mor!=null?p.mor:70;
+ return Math.round(clamp(40+(ask?(ask-(p.nilP|0))/ask*25:0)-mor*0.3+(!st&&p.ovr>=75?20:0)+(d.cl===d.yr?25:0),0,100))}
+function dyPay(d,p){const ask=dyNilAsk(p);if(!ask)return 'He is not asking for NIL money.';if(p.nilP)return '';if(dyNilUsed(d)+ask>d.nilB)return 'Over your NIL budget ('+dyMoney(d.nilB)+').';p.nilP=ask;return ''}
+function dyDoAct(d,r,a,cat){const A=DY_ACT[a];if(!A)return 'Unknown action.';if(r.cm>=0&&r.cm!==d.ti&&dySg(r))return 'This recruit has signed elsewhere.';if(r.cut)return 'He dropped you from his list.';if(dySg(r)&&r.cm===d.ti)return 'He has signed with you.';
+ const cost=dyActCost(d,r,a);if(d.hrs<cost)return 'Not enough hours left this week.';
+ if(a==='scout'){if(dySc(r)>=3)return 'Already fully scouted.'}else if(r.act[a+'w']===d.w)return 'Already done this week.';
+ if(a==='visit'){if(r.act.visit)return 'Only one campus visit per recruit each season.';const vn=d.vis&&d.vis.w===d.w&&d.vis.yr===d.yr?d.vis.n:0;if(vn>=4)return 'Four campus visits a week is the limit.';d.vis={w:d.w,yr:d.yr,n:vn+1}}
+ const mult=(1.25-r.st*0.12)*(1+d.coach.sk.rec*0.05)*(r.off?1:0.8);let g=0;const rng=mkRng(d.seed+d.w*97+d.yr*13+Math.round(r.i*7)+r.nm.length);
+ if(a==='scout'){r.sc=dySc(r)+1;if(r.sc>=2)r.dbR=1}
+ else if(a==='dm'||a==='fam'){g=A[2]*(0.6+dyPitch(d,r)*0.8)*mult;if(a==='fam')r.dbR=1}
+ else if(a==='soft'||a==='hard'){const k=cat||r.mot[0];const cf=[1,0.7,0.4][r.mot.indexOf(k)]||0;g=cf?A[2]*cf*DY_GM[dyGrade(dyFit(d,r,k))]*mult:(a==='soft'?-1:-6);r.lp=k}
+ else if(a==='visit'){const cats=DY_MOT.map(m=>m[0]).sort(()=>rng()-0.5).slice(0,3);const L=d.log&&d.log[d.log.length-1];const won=d.recs&&d.recs.streak>0;const rk=d.rank&&d.rank.indexOf(d.ti)>=0&&d.rank.indexOf(d.ti)<25;
+  const vs=cats.reduce((s,k)=>s+DY_GM[dyGrade(dyFit(d,r,k))],0)/3+(won?0.2:-0.1)+(rk?0.15:0);g=A[2]*vs*mult;r.act.visit=1;r.vs=+vs.toFixed(2)}
+ r.i=clamp(r.i+g,0,Math.max(dyCap(d,r),Math.min(r.i,100)));if(a!=='scout')r.act[a+'w']=d.w;d.hrs-=cost;return ''}
 function dyOffer(d,r){if(r.off)return '';if(d.recP.filter(x=>x.off).length>=25)return 'You can have 25 scholarship offers out at a time.';r.off=1;r.i=clamp(r.i+4,0,100);return ''}
-function dyNil(d,r,lv){/* lv 0..3: none, 50%, 100%, 150% of the ask */const amt=Math.round(DY_ASK[r.st]*[0,0.5,1,1.5][lv]);const used=dyNilUsed(d)-r.nil;if(used+amt>d.nilB)return 'Over your NIL budget ('+dyMoney(d.nilB)+').';r.nil=amt;return ''}
-const dyNilUsed=d=>d.recP.reduce((a,r)=>a+(r.cm===d.ti||r.cm<0&&r.off?r.nil:0),0);
+function dyNil(d,r,lv){/* lv 0..4: none, 50%, 100%, 150%, 200% of what he expects */if(r.cut)return 'He dropped you from his list.';const amt=Math.round(dyAsk(r)*[0,0.5,1,1.5,2][lv]);const used=dyNilUsed(d)-r.nil;if(used+amt>d.nilB)return 'Over your NIL budget ('+dyMoney(d.nilB)+').';
+ const e=dyNilEff(r,amt);r.i=clamp(r.i+e-(r.nilE||0),0,Math.max(dyCap(d,r),Math.min(r.i,100)));r.nilE=e;r.nil=amt;return ''}
+const dyNilUsed=d=>d.recP.reduce((a,r)=>a+(r.cm===d.ti||r.cm<0&&r.off?r.nil:0),0)+d.ro.pl.reduce((a,p)=>a+(p.nilP|0),0);
 /* end of a recruiting week: rivals push, commits happen */
-function dyRecWeek(d,rng){const news=[];for(const r of d.recP){if(r.cm>=0&&r.cm!==d.ti)continue;
-  for(const v of r.riv){const p=d.pres[v.t]||3;v.i=clamp(v.i+(2+rng()*6)*(0.6+p*0.13)*(1.2-r.st*0.08),0,100)}
-  r.riv.sort((a,b)=>b.i-a.i);const top=r.riv[0];
-  if(r.cm<0){if(r.off&&r.i>=72&&(!top||r.i>=top.i+8)){r.cm=d.ti;r.hard=r.i>=90?1:0;news.push({t:'cm',r:r.id})}else if(top&&top.i>=78&&top.i>=r.i+8){r.cm=top.t;news.push({t:'lost',r:r.id,to:top.t})}}
-  else if(r.cm===d.ti){if(r.i>=92)r.hard=1;if(!r.hard&&top&&top.i>r.i+18&&rng()<0.35){r.cm=top.t;news.push({t:'flip',r:r.id,to:top.t})}}}
+function dyRecWeek(d,rng){const news=[];const N=dyFunN(d);const me=d.ti;const cared=r=>r.off||r.i>=25;
+ for(const r of d.recP){if(dySg(r))continue;
+  for(const v of r.riv){if(v.cut)continue;const p=d.pres[v.t]||3;v.i=clamp(v.i+(2+rng()*6)*(0.6+p*0.13)*(1.2-r.st*0.08),0,100)}
+  /* passive pull: prestige, an offer, in-region, a win streak */if(!r.cut){const pas=0.8*((d.pres[me]||3)-3)+(r.off?2:0)+(dyConfOf(me)===r.cf?2:0)+Math.min(3,(d.recs&&d.recs.streak)|0)*0.5;r.i=clamp(r.i+pas,0,Math.max(dyCap(d,r),Math.min(r.i,100)))}
+  r.riv.sort((a,b)=>b.i-a.i);
+  /* the funnel: OPEN -> TOP 5 (week 5) -> TOP 3 (week 8); a dealbreaker keeps you out of his top 3 */
+  const L=[{t:me,i:r.cut?-1:dyDbOk(d,r)?r.i:Math.min(r.i,40),me:1}].concat(r.riv.filter(v=>!v.cut)).sort((a,b)=>b.i-a.i);
+  if(N&&L.length>N)for(const x of L.slice(N)){if(x.t===r.cm)continue;if(x.me){if(!r.cut){r.cut=1;if(cared(r))news.push({t:'cut',r:r.id})}}else{const v=r.riv.find(q=>q.t===x.t);if(v)v.cut=1}}
+  const R=L.filter(x=>!(x.me&&r.cut)&&!(!x.me&&(r.riv.find(q=>q.t===x.t)||{}).cut));const b=R[0],s2=R[1];const okMe=r.off&&dyDbOk(d,r)&&!r.cut;
+  if(r.cm<0){/* verbal: interest 85+ and a 15-point lead */if(b&&b.i>=85&&(!s2||b.i>=s2.i+15)&&(!b.me||okMe)){r.cm=b.t;if(b.me||cared(r))news.push({t:b.me?'cm':'lost',r:r.id,to:b.t})}}
+  else{/* a verbal can flip if someone gets within 5 */const cur=r.cm===me?r.i:(r.riv.find(v=>v.t===r.cm)||{i:0}).i;const ch=R.find(x=>x.t!==r.cm);
+   if(ch&&ch.i>=cur-5&&rng()<0.1&&(!ch.me||okMe)){const was=r.cm;r.cm=ch.t;if(ch.me||was===me)news.push({t:ch.me?'cm':'flip',r:r.id,to:ch.t})}}
+  /* early signing period at the end of the regular season */
+  if(r.cm>=0&&!r.esp&&d.w>=DY_REG-1){r.esp=1;if(rng()<0.8){r.sg=1;if(r.cm===me)news.push({t:'sign',r:r.id})}}}
  d.hrs=dyHours(d);return news}
 /* ---------- season ---------- */
 function dyNew(o){const seed=o.seed||((Math.random()*1e9)|0)+1;const rng=mkRng(seed);const pres={};for(let i=0;i<FT_BASE;i++)pres[i]=dyFT(i).prestige;
@@ -4834,7 +4871,7 @@ function dyNew(o){const seed=o.seed||((Math.random()*1e9)|0)+1;const rng=mkRng(s
  dySeason(d);return d}
 function dySeason(d){const rng=mkRng(d.seed+d.yr*7919);for(let i=0;i<FT_BASE;i++)d.var[i]=+((rng()-0.5)*6).toFixed(2);
  d.sch=dySchedule(d,rng);d.w=0;d.rec={};for(let i=0;i<FT_BASE;i++)d.rec[i]={w:0,l:0,cw:0,cl:0,pf:0,pa:0};d.ccg=null;d.po=null;d.bowls=null;d.champ=null;d.ph='reg';d.os=0;
- d.nilB=Math.round((DY_NILB[d.pres[d.ti]]+d.coach.sk.rec*0.15)*1000);
+ d.nilB=dyNilBudget(d);for(const p of d.ro.pl)p.nilP=0;d.goals=dyGoals(d,rng);
  d.recP=dyRecruits(d,rng);d.rcN=[];d.hrs=dyHours(d);d.board=[];d.feat=dyFeatured(d);d.ps={};d.awards=null;d.sl=null;d.pre=dyRank(d).slice(0,25);d.rank=d.pre.slice();d.log=[];return d}
 /* recruits live in d.recP; the board (ids) in d.board; d.rec is the standings table */
 function dyFeatured(d){/* the players the awards race follows: QB, RB, WR, a defender per team (synthetic for CPU teams, real for mine) */const F={};
@@ -4859,7 +4896,7 @@ const dyWin=m=>m.s[0]>m.s[1]?m.a:m.b,dyLose=m=>m.s[0]>m.s[1]?m.b:m.a;
 function dyPlaySim(d,m,rng){m.s=dySimScore(d,m.a,m.b,rng,!!m.neu);dyAfterResult(d,m,null,rng)}
 function dyAfterResult(d,m,box,rng){if(d.w<DY_REG)dyRecord(d,m);else{const A=d.rec[m.a],B=d.rec[m.b];if(m.s[0]>m.s[1]){A.w++;B.l++}else{B.w++;A.l++}A.pf+=m.s[0];A.pa+=m.s[1];B.pf+=m.s[1];B.pa+=m.s[0]}
  dyStatGame(d,m.a,m.s[0],m.s[0]>m.s[1],rng,m.a===d.ti?box:null);dyStatGame(d,m.b,m.s[1],m.s[1]>m.s[0],rng,m.b===d.ti?box:null);
- if(m.a===d.ti||m.b===d.ti){const me=m.a===d.ti;const my=me?m.s[0]:m.s[1],th=me?m.s[1]:m.s[0];const won=my>th;const R=d.recs;if(won){R.gw++;R.streak++;R.bestStreak=Math.max(R.bestStreak,R.streak)}else{R.gl++;R.streak=0}R.maxPts=Math.max(R.maxPts,my);
+ if(m.a===d.ti||m.b===d.ti){const me=m.a===d.ti;const my=me?m.s[0]:m.s[1],th=me?m.s[1]:m.s[0];const won=my>th;const R=d.recs;if(won){R.gw++;R.streak++;R.bestStreak=Math.max(R.bestStreak,R.streak);R.ls=0}else{R.gl++;R.streak=0;R.ls=(R.ls|0)+1;if(R.ls===3)d.coach.sec=clamp(d.coach.sec-5,0,100)}R.maxPts=Math.max(R.maxPts,my);
   d.log.push({w:d.w,o:me?m.b:m.a,my,th,riv:m.riv?1:0,tro:m.tro||'',k:m.k||''});d.coach.xp+=won?60:15;if(m.riv)d.coach.sec=clamp(d.coach.sec+(won?4:-4),0,100);dyLevel(d)}}
 function dyLevel(d){const C=d.coach;let need=C.lvl*900;while(C.xp>=need){C.xp-=need;C.lvl++;C.sp+=2;need=C.lvl*900;d.news.unshift({t:'lvl',l:C.lvl})}}
 /* finish the current phase: sim every unplayed game, then advance */
@@ -4893,12 +4930,13 @@ function dySeasonEnd(d){const me=d.ti,r=d.rec[me];d.awards=dyAwardsCalc(d);const
  const h={yr:d.yr,ti:me,w:r.w,l:r.l,cw:r.cw,cl:r.cl,rk:rk>=0?rk+1:0,pres:d.pres[me],cf:cf?1:0,bowl:bowl?(bowl.k+(bowl.s?(dyWin(bowl)===me?' (W)':' (L)'):'')):'',po:poRes,champ:d.champ===me?1:0,nc:d.champ,gh:d.awards.gh?{nm:d.awards.gh.nm,t:d.awards.gh.t}:null,ovr:dyOvr(d.ro),cls:0};
  d.hist.push(h);const R=d.recs;if(h.champ)R.titles++;if(h.cf)R.ctitles++;if(bowl&&bowl.s&&dyWin(bowl)===me)R.bowls++;if(!R.best||h.w>R.best.w)R.best={yr:h.yr,w:h.w,l:h.l};if(d.awards.gh&&d.awards.gh.t===me)R.gh.push({yr:d.yr,nm:d.awards.gh.nm});
  /* coach XP + job security */const exp=3+(d.pres[me]||3)*1.2;const C=d.coach;C.xp+=(cf?300:0)+(h.champ?800:0)+(poRes&&!h.champ?150:0)+(rk>=0&&rk<10?150:0);dyLevel(d);
- const dS=Math.round((r.w-exp)*6+(cf?10:0)+(poRes?10:0)+(h.champ?25:0)+(rk>=0&&rk<25?4:-2));C.sec=clamp(C.sec+dS,0,100);h.dS=dS;h.sec=C.sec;
+ const G=d.goals||dyGoals(d,mkRng(d.seed+d.yr));const ph0=d.ph;d.ph='off';const met=G.map(g=>dyGoalSt(d,g)===1);d.ph=ph0;const pat=(1.3-0.1*(d.pres[me]||3))*(d.yr===(C.jobs&&C.jobs.length?C.jobs[C.jobs.length-1].y0:1)?0.6:1);
+ const dS=Math.round(met.reduce((s,m)=>s+(m?12:-15),0)*pat+(h.champ?10:0)+(cf?4:0));C.sec=clamp(C.sec+dS,0,100);h.dS=dS;h.sec=C.sec;h.goals=G.map((g,i)=>({tx:g.tx,ok:met[i]}));
  /* prestige moves for every program */d.presD={};for(let i=0;i<FT_BASE;i++){const q=d.rec[i];const e=3+(d.pres[i]||3)*1.2;let v=q.w-e+(d.champ===i?4:0)+(d.cch&&Object.values(d.cch).includes(i)?1.5:0)+(d.rank.indexOf(i)>=0&&d.rank.indexOf(i)<10?1:0);
   const rng=mkRng(d.seed+i*31+d.yr);const p0=d.pres[i];if(v>=3.2&&p0<6&&rng()<0.75)d.pres[i]++;else if(v<=-3.2&&p0>1&&rng()<0.75)d.pres[i]--;if(d.pres[i]!==p0)d.presD[i]=d.pres[i]-p0}
- d.ph='off';d.os=0;d.offers=dyJobOffers(d);d.fired=C.sec<=0?1:0}
+ d.ph='off';d.os=0;d.offers=dyJobOffers(d);d.fired=C.sec<20&&dyTenure(d)>=3?1:0}
 function dyJobOffers(d){/* hot coaches get calls from bigger programs; fired coaches get offers from smaller ones */const me=d.ti,p=d.pres[me],C=d.coach;const rng=mkRng(d.seed+d.yr*17);const L=[];
- const fired=C.sec<=0;const h=d.hist[d.hist.length-1];const hot=!fired&&h&&(h.w>=10||h.champ||h.w-(3+p*1.2)>=3);if(!fired&&!hot)return[];
+ const fired=C.sec<20&&dyTenure(d)>=3;const h=d.hist[d.hist.length-1];const hot=!fired&&h&&(h.w>=10||h.champ||h.w-(3+p*1.2)>=3);if(!fired&&!hot)return[];
  const pool=[];for(let i=0;i<FT_BASE;i++){if(i===me)continue;const q=d.pres[i];if(fired?(q<=Math.max(2,p-1)):(q>=p&&q<=p+2))pool.push(i)}pool.sort(()=>rng()-0.5);return pool.slice(0,3)}
 /* ---------- offseason ---------- */
 const DY_OS=[['awards','Awards night'],['grad','Graduation & draft'],['portal','Transfer portal'],['sign','Signing day'],['prog','Player progression'],['staff','Coach & staff'],['next','Next season']];
@@ -4906,7 +4944,7 @@ function dyGrad(d){/* seniors leave; great juniors may declare for the draft */i
  d.ro.pl=d.ro.pl.filter(p=>{if(p.yr>=4){out.sr.push(p);return false}if(p.yr===3&&p.ovr>=86&&out.dr.length<3&&rng()<0.4+(p.ovr-86)*0.06){out.dr.push(p);return false}return true});dyDepth(d.ro);
  d.gradDone={sr:out.sr.map(p=>[p.nm,p.pos,p.ovr]),dr:out.dr.map(p=>[p.nm,p.pos,p.ovr,['1st','2nd','3rd'][clamp(Math.floor((92-p.ovr)/3),0,2)]+' round'])};return d.gradDone}
 function dyPortal(d){/* who leaves (buried on the depth chart) and who is available */if(d.portal)return d.portal;const rng=mkRng(d.seed+d.yr*61);const left=[];
- for(const [pos] of FT_POS){const ids=d.ro.dep[pos]||[];const keep=Math.max(1,Math.round((DY_TGT[pos]||2)*0.45));ids.slice(keep+1).forEach(id=>{const p=d.ro.pl.find(x=>x.id===id);if(p&&p.yr>=1&&p.yr<=3&&rng()<0.18){left.push([p.nm,p.pos,p.ovr]);d.ro.pl=d.ro.pl.filter(x=>x!==p)}})}
+ {dyDepth(d.ro);let S0=[];try{S0=dyStarters(d.ro)}catch(e){}for(const p of d.ro.pl.slice()){if(p.yr<1||p.yr>3)continue;const rk=dyRisk(d,p,S0);if(rng()<rk/100*0.3){left.push([p.nm,p.pos,p.ovr,rk]);d.ro.pl=d.ro.pl.filter(x=>x!==p)}}}
  dyDepth(d.ro);const pool=[];const FN=FT_FN,LN=FT_LN;for(let k=0;k<24;k++){const pos=FT_POS[Math.floor(rng()*10)][0];const ovr=Math.round(66+rng()*20);const from=Math.floor(rng()*FT_BASE);if(from===d.ti)continue;
   pool.push({id:'pt'+d.yr+'_'+k,nm:FN[Math.floor(rng()*FN.length)]+' '+LN[Math.floor(rng()*LN.length)],pos,ovr,yr:2+Math.floor(rng()*2),from,ask:Math.round((ovr-60)*(ovr-60)*0.9),wantP:clamp(Math.round((ovr-62)/4.5),1,6),st:0})}
  pool.sort((a,b)=>b.ovr-a.ovr);d.portal={left,pool,adds:0};return d.portal}
@@ -4916,8 +4954,8 @@ function dyPortalTry(d,id){const P=d.portal;const x=P.pool.find(q=>q.id===id);if
   const pl=dyPlayerFrom(Object.assign({},base,{id:x.id,name:x.nm,yr:x.yr,stars:3,ovr:x.ovr,num:base.num,r:JSON.parse(JSON.stringify(base.r))}),1);dyRerate(pl,x.ovr-base.ovr);d.ro.pl.push(pl);dyDepth(d.ro);return 'ok'}
  x.st=-1;return 'no'}
 function dySign(d){/* signing day: uncommitted recruits pick, soft commits can flip; my class joins the roster */if(d.signDone)return d.signDone;const rng=mkRng(d.seed+d.yr*71);const res={signed:[],lost:[],flip:[]};
- for(const r of d.recP){if(r.cm<0){const top=r.riv.slice().sort((a,b)=>b.i-a.i)[0];if(r.off&&r.i>=48&&(!top||r.i>=top.i-4+dyPitch(d,r)*10)){r.cm=d.ti}else if(top)r.cm=top.t;if(r.off&&r.cm!==d.ti&&r.i>=30)res.lost.push([r.nm,r.pos,r.st,r.cm])}
-  else if(r.cm===d.ti&&!r.hard){const top=r.riv.slice().sort((a,b)=>b.i-a.i)[0];if(top&&top.i>r.i+12&&rng()<0.4){r.cm=top.t;res.flip.push([r.nm,r.pos,r.st,top.t])}}
+ for(const r of d.recP){if(r.cm<0){const top=r.riv.filter(v=>!v.cut).sort((a,b)=>b.i-a.i)[0]||r.riv.slice().sort((a,b)=>b.i-a.i)[0];if(r.off&&!r.cut&&dyDbOk(d,r)&&r.i>=48&&(!top||r.i>=top.i-4+dyPitch(d,r)*10)){r.cm=d.ti}else if(top)r.cm=top.t;if(r.off&&r.cm!==d.ti&&r.i>=30)res.lost.push([r.nm,r.pos,r.st,r.cm])}
+  else if(r.cm===d.ti&&!dySg(r)){const top=r.riv.slice().sort((a,b)=>b.i-a.i)[0];if(top&&top.i>r.i+12&&rng()<0.4){r.cm=top.t;res.flip.push([r.nm,r.pos,r.st,top.t])}}
   if(r.cm===d.ti)res.signed.push(r)}
  const R=ftRoster(dyFT(d.ti),d.seed+d.yr*5);for(const r of res.signed){const base=R.players.filter(p=>p.pos===r.pos)[0]||R.players[0];const used=new Set(d.ro.pl.map(p=>p.num));let num=base.num;let g=0;while(used.has(num)&&g++<99)num=(num%99)+1;
   const pl=dyPlayerFrom(Object.assign({},base,{id:r.id,name:r.nm,yr:1,stars:r.st,ovr:r.ovr,num,r:JSON.parse(JSON.stringify(base.r))}),r.dev);dyRerate(pl,r.ovr-base.ovr);pl.fr=1;d.ro.pl.push(pl)}
@@ -4928,7 +4966,7 @@ function dyFill(d){/* walk-ons keep every position group playable */const R=ftRo
   while(have<want&&k<src.length){const b=src[k++];let num=b.num,g=0;while(used.has(num)&&g++<99)num=(num%99)+1;used.add(num);const o=clamp(Math.round(48+Math.random()*8),40,60);const pl=dyPlayerFrom(Object.assign({},b,{id:'w'+d.yr+'_'+pos+k,yr:1,stars:1,ovr:o,num,r:JSON.parse(JSON.stringify(b.r))}),0.8);dyRerate(pl,o-b.ovr);pl.wo=1;d.ro.pl.push(pl);have++;n++}}return n}
 function dyProg(d){if(d.progDone)return d.progDone;const rng=mkRng(d.seed+d.yr*83);const sk=d.coach.sk,st=d.staff;const up=[];
  for(const p of d.ro.pl){const g=DY_GROUP[p.pos];const base=[0,4.2,3.2,2.2,1.2][p.yr]||1;const stf=g==='off'?(st.oc?st.oc.st:0):(st.dc?st.dc.st:0);
-  const mult=p.dev*(1+sk.dev*0.08+(g==='off'?sk.off:sk.def)*0.05+stf*0.03);const dv=Math.round(base*mult+(rng()-0.4)*2.4)+Math.min(3,Math.floor((p.ssn||0)/30));p.ssn=0;const o0=p.ovr;p.ovr=clamp(p.ovr+dv,40,99);dyRerate(p,p.ovr-o0);p.yr++;delete p.fr;up.push([p.nm,p.pos,o0,p.ovr])}
+  const mult=p.dev*(1+sk.dev*0.08+(g==='off'?sk.off:sk.def)*0.05+stf*0.03);if(p.pot==null)p.pot=clamp(p.ovr+Math.round(p.dev*14),55,99);let dv=base*mult+(rng()-0.4)*2.4+Math.min(3,Math.floor((p.ssn||0)/30));p.ssn=0;if(dv>0){dv*=(d.prg||1);if(p.ovr>=80)dv*=clamp(1-(p.ovr-80)/30,0.3,1)}dv=Math.round(dv);const o0=p.ovr;p.ovr=clamp(Math.min(p.ovr+dv,Math.max(p.pot,p.ovr)),40,99);dyRerate(p,p.ovr-o0);p.yr++;delete p.fr;up.push([p.nm,p.pos,o0,p.ovr])}
  dyDepth(d.ro);up.sort((a,b)=>(b[3]-b[2])-(a[3]-a[2]));d.progDone={top:up.slice(0,10),ovr:dyOvr(d.ro)};return d.progDone}
 function dyStaffPool(d){if(d.staffPool)return d.staffPool;const rng=mkRng(d.seed+d.yr*97);const FN=FT_FN,LN=FT_LN;const mk=k=>{const st=1+Math.floor(rng()*5);return{k,nm:FN[Math.floor(rng()*FN.length)]+' '+LN[Math.floor(rng()*LN.length)],st,cost:st*st*60+Math.round(rng()*40)}};
  d.staffPool={oc:[mk('oc'),mk('oc'),mk('oc')],dc:[mk('dc'),mk('dc'),mk('dc')]};return d.staffPool}
@@ -4938,9 +4976,25 @@ function dySkill(d,k){const C=d.coach;const t=C.sk[k];if(t>=5)return 'Maxed out.
 function dyTakeJob(d,i){/* move to a new program: its roster, its prestige, a fresh start on job security */d.ti=i;d.ro=dyRosterNew(i,d.seed+d.yr*11);d.coach.sec=55;d.coach.jobs.push({ti:i,y0:d.yr+1});d.staff={oc:null,dc:null};d.fired=0;d.offers=[]}
 function dyNextYear(d){d.yr++;d.ghRev=0;d.gradDone=null;d.portal=null;d.signDone=null;d.progDone=null;d.staffPool=null;d.presD=null;dySeason(d)}
 /* ---------- exposed for tests and for later modes ---------- */
-SRVX.dynasty={KEY:DY_KEY,load:dyLoad,peek:dyPeek,custApply:dyCustApply,custRestore:dyCustRestore,custSlot:dyCustSlot,save:dySave,neu:dyNew,advance:dyAdvance,played:dyPlayed,mine:dyMine,str:dyStr,rank:dyRank,grad:dyGrad,portal:dyPortal,sign:dySign,prog:dyProg,next:dyNextYear,skill:dySkill,hire:dyHire,act:dyDoAct,offer:dyOffer,nil:dyNil,fit:dyFit,pitch:dyPitch,nilB:p=>DY_NILB[p]};
+SRVX.dynasty={KEY:DY_KEY,load:dyLoad,peek:dyPeek,custApply:dyCustApply,custRestore:dyCustRestore,custSlot:dyCustSlot,save:dySave,neu:dyNew,advance:dyAdvance,played:dyPlayed,mine:dyMine,str:dyStr,rank:dyRank,grad:dyGrad,portal:dyPortal,sign:dySign,prog:dyProg,next:dyNextYear,skill:dySkill,hire:dyHire,act:dyDoAct,offer:dyOffer,nil:dyNil,fit:dyFit,pitch:dyPitch,nilB:p=>DY_NILB[p],hours:dyHours,ask:dyAsk,rovr:dyROvr,dbOk:dyDbOk,fun:dyFunTxt,risk:dyRisk,pay:dyPay,goals:dyGoals,goalSt:dyGoalSt,seat:s=>dySeat(s),budget:dyNilBudget,recWeek:dyRecWeek,used:dyNilUsed,cost:dyActCost};
+
+/* ---------- contract goals and the hot seat ---------- */
+function dyGoals(d,rng){const me=d.ti,p=d.pres[me]||3;const X=clamp(Math.round(3+p*1.15),4,10);const G=[{k:'win',n:X,tx:'Win '+X+' games'}];
+ let riv=null;try{for(const wk of d.sch||[])for(const m of wk||[])if((m.a===me||m.b===me)&&(m.tro||m.rn||m.riv)){riv=m.a===me?m.b:m.a;break}}catch(e){}
+ if(riv!=null)G.push({k:'riv',o:riv,tx:'Beat '+TEAMS[riv].c+' (rivalry)'});else G.push({k:'t25',tx:'Finish in the Top 25'});
+ G.push(p>=5?{k:'po',tx:'Make the playoff'}:p>=3&&G[1].k!=='t25'?{k:'t25',tx:'Finish in the Top 25'}:{k:'bowl',tx:'Reach a bowl game'});return G}
+function dyGoalSt(d,g){/* 1 met, 0 still open, -1 missed */const me=d.ti,r=d.rec[me]||{w:0,l:0};const end=d.ph==='off';
+ if(g.k==='win'){if(r.w>=g.n)return 1;if(end)return -1;return r.w+Math.max(0,DY_REG-d.w)<g.n?-1:0}
+ if(g.k==='riv'){for(const wk of d.sch||[])for(const m of wk||[])if((m.a===me&&m.b===g.o||m.b===me&&m.a===g.o)&&m.s)return dyWin(m)===me?1:-1;return end?-1:0}
+ if(g.k==='t25'){if(!end)return 0;const k=d.rank?d.rank.indexOf(me):-1;return k>=0&&k<25?1:-1}
+ if(g.k==='po'){if(d.po)return d.po.seeds.includes(me)?1:-1;return end?-1:0}
+ if(g.k==='bowl'){if(d.po&&d.po.seeds.includes(me)||d.bowls&&d.bowls.some(m=>m.a===me||m.b===me))return 1;return d.bowls||end?-1:0}return 0}
+/* seasons at the current school (the first two are a honeymoon: no firing) */
+function dyTenure(d){const J=d.coach.jobs;const y0=J&&J.length?J[J.length-1].y0:1;return d.yr-y0+1}
+const dySeat=s=>s>=60?['Safe','#2e7d32']:s>=40?['Warm','#e08a00']:s>=20?['Hot seat','#c62828']:['On the brink','#7f0000'];
 /* ===== DYNASTY screens: create, hub (8 tabs), recruit card, offseason stepper, awards night, result screen ===== */
-const DY_CSS=`.dyProg{margin:10px 0 4px;border:2px solid #e0c36a;border-radius:12px;background:#fffaf0;padding:8px 10px}.dyProgH{font:900 12px Nunito;letter-spacing:.08em;color:#8a6a12;margin-bottom:4px}.dyProgR{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 13.5px Nunito;padding:4px 0;border-top:1px solid #f0e2b6}.dyProgR small{color:#5a6274;font-weight:700}.dyProgR>span:last-child{display:flex;gap:6px;align-items:center;white-space:nowrap}.dyProgN{font:700 11.5px Nunito;color:#5a6274;margin-top:4px}.dyBO{background:linear-gradient(90deg,#ff6f00,#d81b60);color:#fff;border-radius:6px;padding:1px 6px;font:900 10.5px Nunito;letter-spacing:.06em}
+const DY_CSS=`.dyGB{border-radius:5px;padding:0 5px;font:900 10px Nunito;color:#fff}.dyGB.g{background:#2e7d32}.dyGB.b{background:#c62828}.dyDB{color:#1f3b73;font:900 10.5px Nunito}.dyDB.bad{color:#c62828}.dyDBx{margin:6px 0;padding:6px 9px;border-radius:9px;background:#eef3ff;font:800 12.5px Nunito;color:#1f3b73}.dyDBx.bad{background:#fdeaea;color:#c62828}.dyDBx.ok{background:#e8f5e9;color:#2e7d32}.dyDBx.unk{background:#f3f4f6;color:#5a6274}.dyGoal{display:flex;gap:8px;align-items:center;font:800 13px Nunito;padding:3px 0}.dyGoal i{font-style:normal;width:20px;text-align:center;font-weight:900}
+.dyProg{margin:10px 0 4px;border:2px solid #e0c36a;border-radius:12px;background:#fffaf0;padding:8px 10px}.dyProgH{font:900 12px Nunito;letter-spacing:.08em;color:#8a6a12;margin-bottom:4px}.dyProgR{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 13.5px Nunito;padding:4px 0;border-top:1px solid #f0e2b6}.dyProgR small{color:#5a6274;font-weight:700}.dyProgR>span:last-child{display:flex;gap:6px;align-items:center;white-space:nowrap}.dyProgN{font:700 11.5px Nunito;color:#5a6274;margin-top:4px}.dyBO{background:linear-gradient(90deg,#ff6f00,#d81b60);color:#fff;border-radius:6px;padding:1px 6px;font:900 10.5px Nunito;letter-spacing:.06em}
 .dyTabs{display:flex;flex:none;gap:5px;padding:8px 12px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.dyTabs::-webkit-scrollbar{display:none}.dyTabs button{flex:0 0 auto;min-height:38px;border:0;border-radius:10px;padding:0 12px;font:900 12.5px Nunito;background:#e8ecf3;color:#1d2433}.dyTabs button.on{background:#1d2433;color:#fff}
 .dyKpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}.dyKpi div{background:#f3f6fb;border-radius:10px;padding:6px 10px;font:800 11px Nunito;color:#5a6274}.dyKpi b{display:block;font:900 17px "Baloo 2",Nunito;color:#1d2433;line-height:1.1}
 .dyList{display:flex;flex-direction:column;gap:4px}.dyRow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:#f6f8fb;border-radius:10px;padding:5px 9px;font:800 12.5px Nunito;min-height:34px}.dyRow.me{background:#fff6d6}.dyRow small{color:#5a6274;font:700 11px Nunito}
@@ -5008,8 +5062,10 @@ DY_VIEW.home=(d)=>{if(d.ph==='off')return dyOffView(d);const me=d.ti;const m=dyM
   <div class="seaNote" style="text-align:center;font-weight:900;color:#1d2433">${lab}${m.tro?' &middot; playing for '+esc(m.tro):''}${m.rn?' &middot; '+esc(m.rn):''} &middot; Forecast: ${esc(wxTxt(dyWx(d,m)))}</div>
   <div class="seaAct"><button class="srBtn" id="dyPlay" style="background:#2e9d4f">Play the game</button><button class="srBtn" id="dySim" style="background:#1f3b73">Sim the game</button></div>`}
  else{const st=dyMyStatus(d);h+=`<div class="seaMu" style="grid-template-columns:1fr"><div style="font:900 15px Nunito">${d.w>=DY_REG?(st==='done'?'No postseason this year. Watch the bracket play out.':st==='out'?'Your season is over. The playoff rolls on.':'Waiting on the other games.'):'Bye week.'}</div></div><div class="seaAct"><button class="srBtn" id="dySimW" style="background:#1f3b73">Sim ${esc(DY_PH[d.w]||'')}</button><button class="srBtn" id="dySimE" style="background:#6b4a12">Sim to the end of the season</button></div>`}
- const nilU=dyNilUsed(d);h+=`<div class="dyKpi"><div>Recruiting hours<b>${d.hrs} / ${dyHours(d)}</b></div><div>NIL used<b>${dyMoney(nilU)} / ${dyMoney(d.nilB)}</b></div><div>Commits<b>${d.recP.filter(r=>r.cm===d.ti).length}</b></div><div>Job security<b style="color:${d.coach.sec<25?'#c62828':d.coach.sec<50?'#e08a00':'#2e7d32'}">${d.coach.sec<25?'Hot seat':d.coach.sec<50?'Warm':'Safe'} (${d.coach.sec})</b></div><div>Prestige<b style="color:#e0a200;letter-spacing:-1px">${dyPresTxt(d.pres[d.ti])}</b></div></div>`;
- const N=(d.rcN||[]).slice(0,6);if(N.length)h+=`<div class="seaH3">Recruiting news</div><div class="dyList">${N.map(n=>{const r=d.recP.find(x=>x.id===n.r);if(!r)return '';return `<div class="dyRow ${n.t==='cm'?'me':''}"><span class="dyRec" style="padding:0;background:none"><span class="st">${dyStars(r.st)}</span></span><span>${esc(r.nm)} <small>${r.pos}</small></span><small>${n.t==='cm'?'<b style="color:#2e7d32">COMMITTED to you</b>':n.t==='flip'?'<b style="color:#c62828">Flipped to '+dyAb(n.to)+'</b>':'Signed with '+dyAb(n.to)}</small></div>`}).join('')}</div>`;
+ const nilU=dyNilUsed(d);h+=`<div class="dyKpi"><div>Recruiting hours<b>${d.hrs} / ${dyHours(d)}</b></div><div>NIL used<b>${dyMoney(nilU)} / ${dyMoney(d.nilB)}</b></div><div>Commits<b>${d.recP.filter(r=>r.cm===d.ti).length}</b></div><div>Job security<b style="color:${dySeat(d.coach.sec)[1]}">${dySeat(d.coach.sec)[0]} (${d.coach.sec})</b></div><div>Prestige<b style="color:#e0a200;letter-spacing:-1px">${dyPresTxt(d.pres[d.ti])}</b></div></div>`;
+ if(!d.goals)try{d.goals=dyGoals(d,mkRng(d.seed+d.yr))}catch(e){d.goals=[]}
+ if(d.goals.length){const pat=1.3-0.1*(d.pres[d.ti]||3);h+=`<div class="seaH3">Season goals <span style="font:700 11px Nunito;color:#5a6274">(each met +${Math.round(12*pat)} job security, each missed -${Math.round(15*pat)}; below 20 at season's end you are fired)</span></div><div class="dyList" style="padding:6px 10px">${d.goals.map(g=>{const s=dyGoalSt(d,g);return `<div class="dyGoal"><i style="color:${s>0?'#2e7d32':s<0?'#c62828':'#8a93a6'}">${s>0?'&#10003;':s<0?'&#10007;':'&#8226;'}</i><span>${esc(g.tx)}</span></div>`}).join('')}</div>`}
+ const N=(d.rcN||[]).slice(0,6);if(N.length)h+=`<div class="seaH3">Recruiting news</div><div class="dyList">${N.map(n=>{const r=d.recP.find(x=>x.id===n.r);if(!r)return '';return `<div class="dyRow ${n.t==='cm'?'me':''}"><span class="dyRec" style="padding:0;background:none"><span class="st">${dyStars(r.st)}</span></span><span>${esc(r.nm)} <small>${r.pos}</small></span><small>${n.t==='cm'?'<b style="color:#2e7d32">VERBAL to you</b>':n.t==='sign'?'<b style="color:#2e7d32">SIGNED with you</b>':n.t==='cut'?'<b style="color:#6b7280">Dropped you from his list</b>':n.t==='flip'?'<b style="color:#c62828">Flipped to '+dyAb(n.to)+'</b>':'Verbal to '+dyAb(n.to)}</small></div>`}).join('')}</div>`;
  const L=d.log.slice(-3).reverse();if(L.length)h+=`<div class="seaH3">Recent games</div><div class="dyList">${L.map(g=>`<div class="dyRow"><span>${dyLg(g.o)}</span><span>${g.my>g.th?'<b style="color:#2e7d32">W</b>':'<b style="color:#c62828">L</b>'} ${g.my}-${g.th} vs ${dyNm(g.o)}${g.tro?' <small>('+esc(g.tro)+(g.my>g.th?' stays home':' lost')+')</small>':''}</span><small>${esc(g.k||DY_PH[g.w]||'')}</small></div>`).join('')}</div>`;
  if(d.po)h+=`<div class="seaH3">12-team playoff</div>${dyBracket(d)}`;
  return h};
@@ -5040,37 +5096,42 @@ DY_VIEW.rec=(d,o)=>{const f=o.f||'all',sf=o.s||0;let L=d.recP.slice();if(f==='bo
  return `<div class="dyKpi"><div>Hours left this week<b>${d.hrs} / ${dyHours(d)}</b></div><div>NIL used<b>${dyMoney(nilU)} / ${dyMoney(d.nilB)}</b></div><div>Offers out<b>${d.recP.filter(r=>r.off&&r.cm<0).length} / 25</b></div><div>Committed<b>${d.recP.filter(r=>r.cm===d.ti).length}</b></div></div>
  <div class="dyFlt">${['board','all','QB','RB','WR','TE','OL','DE','DT','LB','CB','S','K'].map(x=>`<button data-rf="${x}" class="${x===f?'on':''}">${x==='board'?'My board':x==='all'?'All':x}</button>`).join('')}<button data-rs="${sf>=4?0:sf>=3?4:3}" class="${sf?'on':''}">${sf?sf+'\u2605+':'Any \u2605'}</button></div>
  <div class="dyList">${L.slice(0,60).map(r=>{const top=r.riv.slice().sort((a,b)=>b.i-a.i)[0];const mine=r.cm===d.ti,gone=r.cm>=0&&!mine;
-  return `<button class="dyRec ${mine?'cm':''}${gone?' lost':''}" data-rc="${r.id}"><span class="nm">${esc(r.nm)}<small>${r.pos} &middot; ${esc(ftConf(r.cf).rg)} &middot; OVR ${r.ovr}</small></span><span class="st">${dyStars(r.st)}</span>
-  <span class="mo">${r.mot.map(m=>`<span>${DY_MOTN[m]} <b>${dyGrade(dyFit(d,r,m))}</b></span>`).join('')}${r.off?'<span style="background:#1f3b73;color:#fff">OFFERED</span>':''}${r.nil?'<span style="background:#2e9d4f;color:#fff">NIL '+dyMoney(r.nil)+'</span>':''}${mine?'<span style="background:#2e9d4f;color:#fff">'+(r.hard?'HARD ':'')+'COMMIT</span>':gone?'<span>Signed with '+dyAb(r.cm)+'</span>':''}</span>
+  const ov=dyROvr(r);return `<button class="dyRec ${mine?'cm':''}${gone?' lost':''}${r.cut?' lost':''}" data-rc="${r.id}"><span class="nm">${esc(r.nm)}<small>${r.pos} &middot; ${esc(ftConf(r.cf).rg)} &middot; OVR ${ov.t}${ov.tag?` <b class="dyGB ${ov.tag==='GEM'?'g':'b'}">${ov.tag}</b>`:''}${r.dbR&&r.db?` <b class="dyDB${dyDbOk(d,r)?'':' bad'}" title="Dealbreaker">&#128274; ${DY_MOTN[r.db.k]} ${r.db.g}+</b>`:''}</small></span><span class="st">${dyStars(r.st)}</span>
+  <span class="mo">${r.mot.map(m=>`<span>${DY_MOTN[m]} <b>${dyGrade(dyFit(d,r,m))}</b></span>`).join('')}${r.off?'<span style="background:#1f3b73;color:#fff">OFFERED</span>':''}${r.nil?'<span style="background:#2e9d4f;color:#fff">NIL '+dyMoney(r.nil)+'</span>':''}${mine?'<span style="background:#2e9d4f;color:#fff">'+(dySg(r)?'SIGNED':'VERBAL')+'</span>':gone?'<span>'+(dySg(r)?'Signed with ':'Verbal to ')+dyAb(r.cm)+'</span>':r.cut?'<span style="background:#6b7280;color:#fff">DROPPED YOU</span>':'<span style="background:#eef1f6">'+dyFunTxt(d,r)+'</span>'}</span>
   <span class="mo" style="align-items:center"><span style="flex:1;background:none;padding:0"><span class="dyBar" style="display:block"><i style="width:${Math.round(r.i)}%"></i>${top?`<u style="left:${Math.round(top.i)}%"></u>`:''}</span></span><span>You ${Math.round(r.i)}${top?' &middot; '+dyAb(top.t)+' '+Math.round(top.i):''}</span></span></button>`}).join('')}</div>
- <div class="seaNote">Green bar: their interest in you. Red line: the best rival school. Recruits commit once you have offered and lead clearly; soft commits can flip on signing day. Tap a recruit to pitch.</div>`};
+ <div class="seaNote">Green bar: their interest in you. Red line: the best rival school. His list narrows to a TOP 5 after week 4 and a TOP 3 after week 7; drop out and he stops listening. He gives a verbal at 85+ interest with a 15-point lead (you must have offered); verbals can flip until he signs (early signing at the end of the regular season, the rest on signing day). OVR is a scouting estimate until you scout him fully. Tap a recruit to pitch.</div>`};
 DY_BIND.rec=(panel,api,d,o)=>{panel.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>dyHub(panel,api,d,'rec',{f:b.dataset.rf,s:o.s}));panel.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>dyHub(panel,api,d,'rec',{f:o.f,s:+b.dataset.rs}));
  panel.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>dyRecruitCard(panel,api,d,b.dataset.rc,o))};
 function dyRecruitCard(panel,api,d,id,o,msg,ok){const r=d.recP.find(x=>x.id===id);if(!r)return;const mine=r.cm===d.ti,gone=r.cm>=0&&!mine;const box=panel.querySelector('.srBox');let M=panel.querySelector('.dyModal');if(!M){M=document.createElement('div');M.className='dyModal';box.parentNode.appendChild(M)}
- const ask=DY_ASK[r.st];const lv=r.nil>=ask*1.5?3:r.nil>=ask?2:r.nil>0?1:0;const used=k=>r.act[k+'w']===d.w||((k==='visit'||k==='all')&&r.act[k]);
+ const ask=dyAsk(r);const lv=r.nil>=ask*2?4:r.nil>=ask*1.5?3:r.nil>=ask?2:r.nil>0?1:0;const used=k=>k==='scout'?dySc(r)>=3:k==='visit'?!!r.act.visit:r.act[k+'w']===d.w;const pc=o.pc&&DY_MOTN[o.pc]?o.pc:r.mot[0];const ov=dyROvr(r);
+ const dbl=r.dbR?(r.db?`<div class="dyDBx${dyDbOk(d,r)?'':' bad'}">&#128274; <b>Dealbreaker:</b> ${DY_MOTN[r.db.k]} must be ${r.db.g} or better. You are ${dyGrade(dyFit(d,r,r.db.k))}.${dyDbOk(d,r)?' You clear it.':' His interest in you stops at 40 and you cannot make his top 3.'}</div>`:'<div class="dyDBx ok">No dealbreaker.</div>'):'<div class="dyDBx unk">Dealbreaker: unknown. Family outreach or Scout level 2 reveals it.</div>';
+ const sch=[{t:d.ti,i:r.i,me:1,cut:r.cut}].concat(r.riv).sort((a,b)=>(a.cut?1:0)-(b.cut?1:0)||b.i-a.i);
  M.innerHTML=`<div><div class="hd"><h3>${esc(r.nm)} &middot; ${r.pos} &middot; <span style="color:#ffd54f">${dyStars(r.st)}</span></h3><button class="srBtn" id="dyRcX" style="background:rgba(0,0,0,.35);min-height:40px">Close</button></div><div class="bd">
-  <div style="font:800 12px Nunito;color:#5a6274">${esc(ftConf(r.cf).rg)} &middot; OVR ${r.ovr} &middot; ${mine?'<b style="color:#2e7d32">Committed to you'+(r.hard?' (hard commit)':' (soft: keep recruiting)')+'</b>':gone?'Signed with '+dyNm(r.cm):'Uncommitted'}</div>
+  <div style="font:800 12px Nunito;color:#5a6274">${esc(ftConf(r.cf).rg)} &middot; OVR ${ov.t}${ov.tag?` <b class="dyGB ${ov.tag==='GEM'?'g':'b'}">${ov.tag}</b>`:''} <small>(scouted ${dySc(r)}/3)</small> &middot; <b>${r.cut?'Dropped you':dyFunTxt(d,r)}</b> &middot; ${mine?'<b style="color:#2e7d32">'+(dySg(r)?'Signed with you':'Verbal to you (keep recruiting, he can flip)')+'</b>':gone?(dySg(r)?'Signed with ':'Verbal to ')+dyNm(r.cm):'Uncommitted'}</div>${dbl}
   <div class="seaH3">Your pitch grades <span style="font:700 11px Nunito;color:#5a6274">(highlighted = what matters to him, most important first)</span></div>
   <div class="dyGr">${DY_MOT.map(([k,n])=>`<div class="${r.mot.includes(k)?'hi':''}"><span>${r.mot.includes(k)?(r.mot.indexOf(k)+1)+'. ':''}${n}</span><b>${dyGrade(dyFit(d,r,k))}</b></div>`).join('')}</div>
-  <div class="seaH3">Interest</div><div class="dyList"><div class="dyRow me"><span>${dyLg(d.ti)}</span><span><span class="dyBar" style="display:block"><i style="width:${Math.round(r.i)}%"></i></span></span><b>${Math.round(r.i)}</b></div>${r.riv.slice().sort((a,b)=>b.i-a.i).map(v=>`<div class="dyRow"><span>${dyLg(v.t)}</span><span><span class="dyBar" style="display:block"><i style="width:${Math.round(v.i)}%;background:#c62828"></i></span><small>${dyNm(v.t)} &middot; ${'\u2605'.repeat(d.pres[v.t])}</small></span><b>${Math.round(v.i)}</b></div>`).join('')}</div>
-  ${gone?'':`<div class="seaH3">Spend hours (${d.hrs} left this week)</div><div class="dyAct">${Object.entries(DY_ACT).map(([k,a])=>`<button data-ra="${k}" ${used(k)||d.hrs<a[1]?'disabled':''}>${a[0]}<small>${a[1]} h${k==='visit'||k==='all'?' &middot; once a season':''}</small></button>`).join('')}</div>
+  <div class="seaH3">His list <span style="font:700 11px Nunito;color:#5a6274">(${dyFunTxt(d,r)})</span></div><div class="dyList">${sch.map(v=>`<div class="dyRow ${v.me?'me':''}" style="${v.cut?'opacity:.45':''}"><span>${dyLg(v.t)}</span><span><span class="dyBar" style="display:block"><i style="width:${Math.round(v.i)}%;${v.me?'':'background:#c62828'}"></i></span><small>${v.me?'You':dyNm(v.t)} &middot; ${'\u2605'.repeat(d.pres[v.t])}${v.cut?' &middot; cut':''}</small></span><b>${Math.round(v.i)}</b></div>`).join('')}</div>
+  ${gone?'':`<div class="seaH3">Spend hours (${d.hrs} left this week)</div><div class="dyFlt" style="padding:0 0 6px">${DY_MOT.map(([k,n])=>`<button data-pc="${k}" class="${k===pc?'on':''}">${n}</button>`).join('')}</div>
+  <div class="dyAct">${Object.entries(DY_ACT).map(([k,a])=>{const c=dyActCost(d,r,k);return `<button data-ra="${k}" title="${DY_ACTH[k]}" ${used(k)||d.hrs<c||r.cut?'disabled':''}>${k==='scout'?'Scout '+Math.min(3,dySc(r)+1):k==='soft'||k==='hard'?a[0]+': '+DY_MOTN[pc]:a[0]}<small>${c} h${k==='visit'?' &middot; once a season':k==='scout'?' &middot; '+dySc(r)+'/3':''}</small></button>`}).join('')}</div>
   <div class="seaH3">Scholarship &amp; NIL <span style="font:700 11px Nunito;color:#5a6274">(he expects about ${dyMoney(ask)}; budget left ${dyMoney(d.nilB-dyNilUsed(d))})</span></div>
-  <div class="dyAct"><button id="dyOff" ${r.off?'disabled':''} style="background:#2e9d4f">${r.off?'Scholarship offered':'Offer a scholarship'}</button>${[0,1,2,3].map(k=>`<button data-rn="${k}" style="background:${k===lv?'#ffcb05;color:#1d2433':'#3a4256'}">${k?'NIL '+dyMoney(Math.round(ask*[0,0.5,1,1.5][k])):'No NIL'}</button>`).join('')}</div>`}
+  <div class="dyAct"><button id="dyOff" ${r.off?'disabled':''} style="background:#2e9d4f">${r.off?'Scholarship offered':'Offer a scholarship'}</button>${[0,1,2,3,4].map(k=>`<button data-rn="${k}" style="background:${k===lv?'#ffcb05;color:#1d2433':'#3a4256'}">${k?'NIL '+dyMoney(Math.round(ask*[0,0.5,1,1.5,2][k])):'No NIL'}</button>`).join('')}</div>`}
   <div class="dyMsg ${ok?'ok':''}">${esc(msg||'')}</div></div></div>`;
  const re=(m,k)=>{dySave(d);dyRecruitCard(panel,api,d,id,o,m,k)};
  M.querySelector('#dyRcX').onclick=()=>{dySave(d);dyHub(panel,api,d,'rec',o)};
- M.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{const i0=r.i;const e=dyDoAct(d,r,b.dataset.ra);re(e||'Interest +'+Math.round(r.i-i0),!e)});
+ M.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{o.pc=b.dataset.pc;re('')});
+ M.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{const i0=r.i,s0=dySc(r);const e=dyDoAct(d,r,b.dataset.ra,pc);const dv=Math.round(r.i-i0);re(e||(b.dataset.ra==='scout'?'Scouted: level '+dySc(r)+' of 3'+(dySc(r)>=3?' (true OVR '+r.ovr+')':''):(dv>=0?'Interest +'+dv:'Interest '+dv+' (he does not care about that)')+(r.i>=40&&!dyDbOk(d,r)?' (capped by his dealbreaker)':'')),!e)});
  const of=M.querySelector('#dyOff');if(of)of.onclick=()=>{const e=dyOffer(d,r);re(e||'Offer sent.',!e)};
  M.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{const e=dyNil(d,r,+b.dataset.rn);re(e||(r.nil?'NIL offer: '+dyMoney(r.nil):'NIL offer withdrawn.'),!e)})}
 /* roster + depth chart */
-DY_VIEW.ros=(d,o)=>{const pos=o.pos||'QB';const ids=d.ro.dep[pos]||[];const by=id=>d.ro.pl.find(p=>p.id===id);
+DY_VIEW.ros=(d,o)=>{const pos=o.pos||'QB';const ids=d.ro.dep[pos]||[];const by=id=>d.ro.pl.find(p=>p.id===id);const S0=dyStarters(d.ro);
  return `<div class="dyKpi"><div>Team OVR (starters)<b>${dyOvr(d.ro)}</b></div><div>Players<b>${d.ro.pl.length}</b></div><div>Seniors<b>${d.ro.pl.filter(p=>p.yr>=4).length}</b></div><div>Freshmen<b>${d.ro.pl.filter(p=>p.yr===1).length}</b></div></div>
  <div class="dyFlt">${FT_POS.map(([p])=>`<button data-rp="${p}" class="${p===pos?'on':''}">${p} <small>${(d.ro.dep[p]||[]).length}</small></button>`).join('')}<button id="dyAuto" style="background:#6b4a12;color:#fff">Auto depth chart</button></div>
- <div class="dyList">${ids.map((id,k)=>{const p=by(id);if(!p)return '';const st=k<({QB:1,RB:1,WR:3,TE:1,OL:5,DE:2,DT:2,LB:3,CB:2,S:2,K:1,P:1}[pos]||1);return `<div class="dyRow ${st?'me':''}"><span class="dyRk">${k+1}</span><span>#${p.num} ${esc(p.nm)} <small>${['','FR','SO','JR','SR'][p.yr]||'SR'} &middot; ${dyStars(p.st||2)}${p.wo?' &middot; walk-on':''}${p.bo===d.yr?' &middot; <b class="dyBO">BREAKOUT</b>':''}${p.dev>=1.3?' &middot; <b style="color:#6a1b9a">STAR DEV</b>':p.dev>=1.05?' &middot; quick dev':''}</small></span><span style="display:flex;gap:6px;align-items:center"><b style="font:900 15px Nunito">${p.ovr}</b><button class="srBtn" data-lk="${id}" title="Edit appearance" style="min-height:34px;padding:0 10px;font-size:12px;background:${d.lk&&d.lk[id]?'#6a1b9a':'#37474f'}">Look</button>${k?`<button class="srBtn" data-up="${id}" style="min-height:34px;padding:0 10px;font-size:12px;background:#1f3b73">Move up</button>`:'<small>STARTER</small>'}</span></div>`}).join('')}</div>
- <div class="seaNote">Highlighted players start. Your depth chart is used in every game you play or sim. Tap <b>Look</b> to change a player's hair, face, gear and number.</div>`};
+ <div class="dyList">${ids.map((id,k)=>{const p=by(id);if(!p)return '';const st=k<({QB:1,RB:1,WR:3,TE:1,OL:5,DE:2,DT:2,LB:3,CB:2,S:2,K:1,P:1}[pos]||1);return `<div class="dyRow ${st?'me':''}"><span class="dyRk">${k+1}</span><span>#${p.num} ${esc(p.nm)} <small>${['','FR','SO','JR','SR'][p.yr]||'SR'} &middot; ${dyStars(p.st||2)}${p.wo?' &middot; walk-on':''}${p.bo===d.yr?' &middot; <b class="dyBO">BREAKOUT</b>':''}${(()=>{const rk=dyRisk(d,p,S0);if(p.yr>=4)return '';const a=dyNilAsk(p);return ' &middot; <span style="color:'+(rk>=50?'#c62828':rk>=35?'#e08a00':'#5a6274')+'">transfer risk '+rk+'%</span>'+(a?(p.nilP?' &middot; NIL '+dyMoney(p.nilP):' &middot; <a href="#" data-pay="'+p.id+'" style="color:#2e7d32;font-weight:900">pay NIL '+dyMoney(a)+'</a>'):'')})()}${p.dev>=1.3?' &middot; <b style="color:#6a1b9a">STAR DEV</b>':p.dev>=1.05?' &middot; quick dev':''}</small></span><span style="display:flex;gap:6px;align-items:center"><b style="font:900 15px Nunito">${p.ovr}</b><button class="srBtn" data-lk="${id}" title="Edit appearance" style="min-height:34px;padding:0 10px;font-size:12px;background:${d.lk&&d.lk[id]?'#6a1b9a':'#37474f'}">Look</button>${k?`<button class="srBtn" data-up="${id}" style="min-height:34px;padding:0 10px;font-size:12px;background:#1f3b73">Move up</button>`:'<small>STARTER</small>'}</span></div>`}).join('')}</div>
+ <div class="seaNote">Highlighted players start. Your depth chart is used in every game you play or sim. Tap <b>Look</b> to change a player's hair, face, gear and number. Transfer risk rises for good players who are not starting or not paid NIL; the portal opens in the offseason. NIL left: <b>${dyMoney(d.nilB-dyNilUsed(d))}</b>.</div>`};
 DY_BIND.ros=(panel,api,d,o)=>{const pos=o.pos||'QB';panel.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>dyHub(panel,api,d,'ros',{pos:b.dataset.rp}));
  panel.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const L=d.ro.dep[pos];const k=L.indexOf(b.dataset.up);if(k>0){[L[k-1],L[k]]=[L[k],L[k-1]];dySave(d)}dyHub(panel,api,d,'ros',{pos})});
  const a=panel.querySelector('#dyAuto');if(a)a.onclick=()=>{dyAutoDepth(d.ro);dySave(d);dyHub(panel,api,d,'ros',{pos})}
+ panel.querySelectorAll('[data-pay]').forEach(b=>b.onclick=e=>{e.preventDefault();const p=d.ro.pl.find(x=>String(x.id)===b.dataset.pay);if(!p)return;const er=dyPay(d,p);dySave(d);dyHub(panel,api,d,'ros',{pos});if(er){const n=panel.querySelector('#dyBody .seaNote');if(n)n.insertAdjacentHTML('afterbegin','<b style="color:#c62828">'+esc(er)+'</b> ')}});
  panel.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const p=d.ro.pl.find(x=>x.id===b.dataset.lk||String(x.id)===b.dataset.lk);if(!p)return;dyLookEdit(panel,api,d,p,pos)})};
 function dyLookEdit(panel,api,d,p,pos){const T=TEAMS[d.ti];const taken=d.ro.pl.filter(x=>x!==p&&x.pos===p.pos).map(x=>x.num);
  gearLookEditor(panel,{ti:d.ti,look:dyLookOf(d,p),num:p.num|0,nm:p.nm,sub:p.pos+' \u00b7 '+(T?tName(T):''),title:'Player Appearance',taken,
@@ -5078,12 +5139,13 @@ function dyLookEdit(panel,api,d,p,pos){const T=TEAMS[d.ti];const taken=d.ro.pl.f
 /* coach: level, skill tree, staff, job security, career */
 DY_VIEW.coach=(d,o)=>{const C=d.coach;const need=C.lvl*900;const st=d.staff;
  return `<div class="dyKpi"><div>Coach level<b>${C.lvl}</b></div><div>XP<b>${C.xp} / ${need}</b></div><div>Skill points<b>${C.sp}</b></div><div>Career record<b>${d.recs.gw}-${d.recs.gl}</b></div></div>
+ <div class="dyFlt">Progression speed: ${[0.5,1,1.5,2].map(v=>`<button data-prg="${v}" class="${(d.prg||1)===v?'on':''}">${v}&times;</button>`).join('')}<small style="font:700 11.5px Nunito;color:#5a6274;align-self:center">Players grow toward their potential; gains slow above 80 OVR.</small></div>
  <div class="seaH3">Job security</div><div class="dyMeter"><i style="left:calc(${C.sec}% - 3px)"></i></div><div class="seaNote" style="margin-top:0">${C.sec<25?'<b style="color:#c62828">Hot seat.</b> Another bad year and the athletic director moves on.':C.sec<50?'The boosters are restless. Win more than '+Math.round(3+d.pres[d.ti]*1.2)+' games.':'You are safe. Fans expect about '+Math.round(3+d.pres[d.ti]*1.2)+' wins a year.'}</div>
  <div class="seaH3">Skill tree</div><div class="dySk">${Object.entries(DY_SK).map(([k,v])=>`<div><h4>${v[0]} <span style="color:#5a6274;font-size:11px">tier ${C.sk[k]}/5</span></h4><p>${v[1]}</p><div class="tr">${[0,1,2,3,4].map(t=>`<i class="${t<C.sk[k]?'on':''}"></i>`).join('')}</div><button class="srBtn" data-sk="${k}" ${C.sk[k]>=5||C.sp<DY_SKC[C.sk[k]]?'disabled':''} style="margin-top:6px;min-height:38px;width:100%;background:${C.sk[k]>=5?'#9aa3b5':'#2e9d4f'}">${C.sk[k]>=5?'Maxed':'Unlock tier '+(C.sk[k]+1)+' ('+DY_SKC[C.sk[k]]+' pt'+(DY_SKC[C.sk[k]]>1?'s':'')+')'}</button></div>`).join('')}</div>
  <div class="dyMsg" id="dySkM"></div>
  <div class="seaH3">Staff</div><div class="dyList">${[['oc','Offensive coordinator'],['dc','Defensive coordinator']].map(([k,n])=>`<div class="dyRow"><span><b>${k.toUpperCase()}</b></span><span>${st[k]?esc(st[k].nm)+' <small style="color:#e0a200">'+dyStars(st[k].st)+'</small>':'<small>Vacant: hire one in the offseason</small>'}</span><small>${n}</small></div>`).join('')}</div>
  <div class="seaH3">Coaching career</div><div class="dyList">${C.jobs.map(j=>`<div class="dyRow"><span>${dyLg(j.ti)}</span><span>${dyNm(j.ti)}</span><small>from year ${j.y0}</small></div>`).join('')}</div>`};
-DY_BIND.coach=(panel,api,d)=>panel.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const e=dySkill(d,b.dataset.sk);dySave(d);dyHub(panel,api,d,'coach');if(e){const m=panel.querySelector('#dySkM');if(m)m.textContent=e}});
+DY_BIND.coach=(panel,api,d)=>{panel.querySelectorAll('[data-prg]').forEach(b=>b.onclick=()=>{d.prg=+b.dataset.prg;dySave(d);dyHub(panel,api,d,'coach')});dyBindSk(panel,api,d)};const dyBindSk=(panel,api,d)=>panel.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const e=dySkill(d,b.dataset.sk);dySave(d);dyHub(panel,api,d,'coach');if(e){const m=panel.querySelector('#dySkM');if(m)m.textContent=e}});
 /* history + records */
 DY_VIEW.hist=d=>{const R=d.recs;const H=d.hist.slice().reverse();
  return `<div class="dyKpi"><div>All-time<b>${R.gw}-${R.gl}</b></div><div>National titles<b>${R.titles}</b></div><div>Conference titles<b>${R.ctitles}</b></div><div>Bowl wins<b>${R.bowls}</b></div><div>Best season<b>${R.best?R.best.w+'-'+R.best.l+' (Y'+R.best.yr+')':'-'}</b></div><div>Longest win streak<b>${R.bestStreak}</b></div><div>Most points in a game<b>${R.maxPts}</b></div><div>Golden Helmets<b>${R.gh.length}</b></div></div>
