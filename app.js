@@ -12332,7 +12332,7 @@ const ROSTER=[
 ROSTER.unshift(...tourGolfers.map(({rig,style})=>({...rig,id:rig.n.toLowerCase().replace(' ','-'),t:style})));
 if(window.peelModels)ROSTER.push(...peelModels.roster);
 window.GB_ROSTER=ROSTER;
-S.gb=S.gb||{};if(!ROSTER.some(r=>r.id===S.gb.char))S.gb.char='timmy';if(!GB_BALLS.some(b=>b[1]===S.gb.ball))S.gb.ball='#ffffff';
+S.gb=S.gb||{};if(!S.gb.picked&&S.gb.char&&S.gb.char!=='timmy')S.gb.picked=1;if(!S.gb.picked||!ROSTER.some(r=>r.id===S.gb.char)){const pool=ROSTER.filter(r=>r.id!=='timmy'&&r.sp==='person'&&r.v==='human'&&!/_/.test(r.id)).slice(0,12);S.gb.char=(pool[Math.floor(Math.random()*pool.length)]||ROSTER[1]).id}if(!GB_BALLS.some(b=>b[1]===S.gb.ball))S.gb.ball='#ffffff';
 rigMine=function(){const e=ROSTER.find(r=>r.id===S.gb.char)||ROSTER[0];return{sp:e.sp,b:e.b,d:e.d,k:e.k,nc:e.nc||null,v:e.v,hs:e.hs,ds:e.ds,nocap:e.nocap,gl:e.gl,fr:e.fr,mu:e.mu,bs:e.bs,fx:e.fx,hd:e.hd,sho:e.sho,fs:e.fs,leg:e.leg}};
 const mixC=(h,o,t)=>{const a=parseInt(h.slice(1),16),b=parseInt(o.slice(1),16),f=(x,y,s)=>Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t);return'#'+((1<<24)+(f(a,b,16)<<16)+(f(a,b,8)<<8)+f(a,b,0)).toString(16).slice(1)};
 window.gbBallCols=()=>{const c=S.gb.ball||'#ffffff';return c==='#ffffff'?['#ffffff','#cfd4dc']:[mixC(c,'#ffffff',.55),mixC(c,'#000000',.15)]};
@@ -12422,7 +12422,7 @@ function gbPickGolfer(){
   grid.querySelectorAll('canvas').forEach(cv=>pending.add(cv));frame=requestAnimationFrame(paint)
  }
  document.querySelectorAll('#gbTabs [data-tab]').forEach(b=>b.onclick=()=>{window.__gbTab=b.dataset.tab;window.__gbTabJump=1;gbPickGolfer()});{const on=document.querySelector('#gbTabs [data-tab="'+(window.__gbTab||'all')+'"]');on&&on.scrollIntoView&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
- document.querySelectorAll('#gbRos [data-r]').forEach(b=>b.onclick=()=>{S.gb.char=b.dataset.r;
+ document.querySelectorAll('#gbRos [data-r]').forEach(b=>b.onclick=()=>{S.gb.char=b.dataset.r;S.gb.picked=1;
  const golfer=ROSTER.find(r=>r.id===S.gb.char);
  if(golfer.shirt)S.golfShirt=golfer.shirt;
  save();gbPickGolfer()});
@@ -12433,8 +12433,8 @@ function gbPickBall(){const taken=new Set((MPo.room?MPo.peers:[]).map(p=>p.col))
 window.gbPickGolfer=gbPickGolfer;window.gbPickBall=gbPickBall;
 const gh130=golfHub;golfHub=function(){gh130.apply(this,arguments);try{const old=document.getElementById('gAvRow');if(old)old.remove();const g=document.querySelector('#xBody .vgrid');if(!g||document.getElementById('gbRow'))return;const r=ROSTER.find(x=>x.id===S.gb.char)||ROSTER[0];
  const d=document.createElement('div');d.id='gbRow';d.className='card';d.style.cssText='margin:10px 0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center';
- d.innerHTML=`<canvas id="gbMini" width="80" height="80" style="width:64px;height:64px"></canvas><div style="flex:1;min-width:140px"><b style="font-size:17px">${r.n} the ${r.t}</b><br><span class="small mute">Your golfer</span></div><button class="ch" id="gbG">🧢 Change golfer</button><button class="ch" id="gbB">${gbBallDot(S.gb.ball,20)} Ball colour</button><button class="ch" id="gbL">🔗 Lobby / join code</button>`;
- g.parentNode.insertBefore(d,g);gbDraw(document.getElementById('gbMini'),r);$('gbG').onclick=gbPickGolfer;$('gbB').onclick=gbPickBall;$('gbL').onclick=()=>{const b=document.getElementById('mpBtn');if(b)b.click()}}catch(e){}};
+ d.innerHTML=`<canvas id="gbMini" width="80" height="80" style="width:64px;height:64px"></canvas><div style="flex:1;min-width:140px"><b style="font-size:17px">${S.gb.picked?r.n+' the '+r.t:'Pick your character'}</b><br><span class="small mute">${S.gb.picked?'Your golfer':'Tap the button to choose who you play as'}</span></div>${S.gb.picked?'':'<span class="gbArw" aria-hidden="true"><svg width="34" height="22" viewBox="0 0 34 22"><path d="M2 11h22M18 3l10 8-10 8" stroke="#ff9800" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'}<button class="ch${S.gb.picked?'':' gbPulse'}" id="gbG">🧢 ${S.gb.picked?'Change golfer':'Pick character'}</button><button class="ch" id="gbB">${gbBallDot(S.gb.ball,20)} Ball colour</button><button class="ch" id="gbL">🔗 Lobby / join code</button>`;
+ if(!document.getElementById('gbArwCss')){const s=document.createElement('style');s.id='gbArwCss';s.textContent='.gbArw{display:inline-flex;animation:gbArwB .8s ease-in-out infinite alternate;line-height:1}.gbPulse{box-shadow:0 0 0 3px #ff9800;animation:gbPls 1.1s ease-in-out infinite}@keyframes gbArwB{from{transform:translateX(-6px)}to{transform:translateX(4px)}}@keyframes gbPls{50%{box-shadow:0 0 0 6px #ff980066}}';document.head.appendChild(s)}g.parentNode.insertBefore(d,g);if(S.gb.picked)gbDraw(document.getElementById('gbMini'),r);else{try{const oc=document.createElement('canvas');oc.width=oc.height=80;gbDraw(oc,r)}catch(_){}const c=document.getElementById('gbMini'),x=c.getContext('2d');x.fillStyle='#e3e7ef';x.beginPath();x.arc(40,40,36,0,7);x.fill();x.fillStyle='#8a94a6';x.font='bold 44px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('?',40,43)}$('gbG').onclick=gbPickGolfer;$('gbB').onclick=gbPickBall;$('gbL').onclick=()=>{const b=document.getElementById('mpBtn');if(b)b.click()}}catch(e){}};
 checkAch=function(){};quest=function(){};
 setTimeout(()=>{try{golfHub()}catch(e){}},80);
 window.__gbS=()=>S;window.gbRoster=()=>ROSTER;window.gbDraw=gbDraw;
