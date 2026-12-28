@@ -18424,7 +18424,7 @@ function splatRoyale(opts){try{const w=SR_W;if(w.hunt)w.hunt.hdm=1.5;if(w.heavy)
    const sp=new T.Group;sp.position.y=.9;g.add(sp);for(let i=0;i<4;i++){const s2=new T.Sprite(new T.SpriteMaterial({map:srWhiteGlow,color:0xb3e5fc,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));s2.scale.set(.32,.32,1);s2.position.set(Math.cos(i*1.57)*1.05,(i%2)*.5,Math.sin(i*1.57)*1.05);sp.add(s2)}C.bsp=sp;
    g.traverse(m=>{if(m.isMesh&&!m.material.isMeshBasicMaterial)m.castShadow=true});BLUE.ch.push(C)};
   CH.forEach((C,i)=>{C.sid=i});
-  {const R=srSeedR(0x2b1e5),n=CH.length,want=Math.max(1,Math.round(n*.05));const ord=CH.map((C,i)=>[i,R()]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);const ids=ord.slice(0,want);
+  {const R=srSeedR(0x2b1e5),n=CH.length,want=Math.max(1,Math.round(n*.045));const ord=CH.map((C,i)=>[i,R()]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);const ids=ord.slice(0,want);
    ids.forEach(i=>{const C=CH[i];C.blue=1;C.k=srGoodK(R);C.bx=['med','sh','ammo'][(R()*3)|0];srBlueSkin(C)});
    if(SRMG&&WD.VAULT){const nc=ids.length>=4&&R()<.55?2:1;ids.slice().sort((a,b)=>Math.hypot(CH[b].x-WD.VAULT.x,CH[b].z-WD.VAULT.z)-Math.hypot(CH[a].x-WD.VAULT.x,CH[a].z-WD.VAULT.z)).filter((i,j)=>j%3===0).slice(0,nc).forEach(i=>{CH[i].card=1})}}
   const srAmmoBonus=P=>{P.nade=Math.min(6,(P.nade||0)+2);if(!P.am)P.am={};(P.inv||[]).forEach(w=>{const W=SR_W[w];if(!W)return;if(W.lim){const c=P.am[w]!=null?P.am[w]:W.lim;P.am[w]=Math.min(W.lim,c+Math.ceil(W.lim*.5))}else P.am[w]=srMagOf(w)})};
