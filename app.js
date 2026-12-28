@@ -14660,7 +14660,8 @@ legs.push({leg,shin,paw,s,front})
       for(const {L,K} of legs){
        L.scale.set(.92,.95,.83);
        L.position.z*=.89;
-       Cy(K,L3(hx(R.sho,shoe)),0,-.008,0,.145,.125,.20,16);
+       for(const child of K.children)child.visible=false;
+       K.add(entry.boot.clone());
       }
       return 1
      }
