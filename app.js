@@ -12375,7 +12375,7 @@ function gbPickGolfer(){
  const view=window.__studioView||0;
  const controls=studio?`<div id="studioViews" style="display:flex;gap:5px;margin:0 0 10px">${['Front','Left','Back','Right'].map((name,i)=>`<button data-view="${i}" aria-pressed="${i===view}" style="flex:1;padding:7px 0;border:0;border-radius:9px;font:800 13px Nunito,system-ui;cursor:pointer;color:${i===view?'white':'#384662'};background:${i===view?'#293859':'#eef2fb'}">${name}</button>`).join('')}</div>`:'';
  const visible=ROSTER.filter(gbInTab);
- const rank=r=>r.id.startsWith('peel60_')&&Number(r.id.slice(7))>=60?2:r.id.startsWith('m_v4_drop_')?1:0;
+ const rank=r=>r.id.startsWith('peel60_')?(Number(r.id.slice(7))>=84?3:Number(r.id.slice(7))>=60?2:0):r.id.startsWith('m_v4_drop_')?1:0;
  visible.sort((a,b)=>rank(b)-rank(a));
  const cards=visible.map(r=>{
    const selected=S.gb.char===r.id,art=r.id.startsWith('peel60_');
@@ -15733,7 +15733,7 @@ window.__p3on=m=>window.__p3M===m&&performance.now()-(window.__p3T||0)<250;
 window.__gb3Thumb=function(cv,R){if(!ok||!MK.golfer){if(!loading)load();(window.__gb3Q=window.__gb3Q||[]).push([cv,R]);return false}
  if(R.fx?.startsWith('peel60_')&&window.peelModels){
   const asset=peelModels.model(T,R.fx);
-  if(asset&&!asset.shell.material.map&&!cv.dataset.peelPending){
+  if(asset&&!asset.shell.material.vertexColors&&!asset.shell.material.map&&!cv.dataset.peelPending){
    cv.dataset.peelPending=R.fx;
    asset.ready.then(ok=>{if(ok&&cv.isConnected&&cv.dataset.peelPending===R.fx)window.__gb3Thumb(cv,R)});
   }

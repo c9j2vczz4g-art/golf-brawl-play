@@ -7,8 +7,17 @@
    id:'peel60_'+i,fx:'peel60_'+i,n,t:group[Math.floor(i/12)],sp:'person',
    b,d,k:'#ffffff',v:'human',hs:'none',nocap:1,ds:1,fs:b,leg:d,sho:d,hd:b
  }));
+ const offset=assets.length;
+ for(const [n,year,b,, ,d] of window.studioCinema.cast){
+  const id="peel60_"+roster.length;
+  roster.push({...roster[0],id,fx:id,n,t:"Cinema · "+year,b:"#"+b,d:"#"+d,fs:"#"+b,hd:"#"+b,leg:"#"+d,sho:"#"+d});
+ }
  function model(T,key){
    if(cache.has(key))return cache.get(key);
+   const i=Number(key.slice(7))-offset;
+   if(i>=0&&i<window.studioCinema.cast.length){
+     const model=window.studioCinema.make(T,key,i);cache.set(key,model);return model;
+   }
    const data=assets[Number(key.slice(7))];
    if(!data)return;
    const [,cut,,,packed,webp,profile]=data;
