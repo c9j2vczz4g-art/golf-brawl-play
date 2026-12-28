@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Game Clash</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="Game Clash: cartoon party games to play with friends on any phone — golf, cooking, battle royale, fishing, racing and more. Pick an animal, robot or human golfer, choose a ball colour, host a lobby with a join code and race friends across 10 courses.">
@@ -486,11 +486,26 @@ table.lg tr.me{background:#fff4d6;font-weight:800}table.lg td{vertical-align:mid
 <script src="mp.js?v=2"></script>
 <script src="gcroom.js?v=2"></script>
 <script src="golf/signature.js"></script>
-<script src="football.js?v=14"></script>
+<script src="football.js?v=15"></script>
 <script src="chess.js?v=1"></script>
 <script src="peel-assets.js?v=3"></script>
 <script src="peel-models.js?v=4"></script>
-<script src="app.js?v=s231"></script>
+<script src="app.js?v=s232"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{})</script>
+<style>html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}#gbFsBack{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483000;display:none;padding:9px 16px;border:0;border-radius:20px;background:rgba(10,14,26,.82);color:#fff;font:700 14px system-ui,sans-serif;box-shadow:0 2px 8px #0006}</style>
+<script>(function(){
+var vm=document.querySelector('meta[name=viewport]'),base=vm&&vm.content;
+['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+function unzoom(){var v=window.visualViewport;if(v&&v.scale>1.02&&vm){vm.content=base+',minimum-scale=1';setTimeout(function(){vm.content=base},60);window.scrollTo(0,0)}}
+if(window.visualViewport)visualViewport.addEventListener('resize',function(){setTimeout(unzoom,250)});
+window.addEventListener('orientationchange',function(){setTimeout(unzoom,400)});
+var was=false,b;function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement}
+function chg(){if(fsEl()){was=true;if(b)b.style.display='none';return}
+ if(!was||!matchMedia('(pointer:coarse)').matches)return;
+ if(!b){b=document.createElement('button');b.id='gbFsBack';b.type='button';b.textContent='Tap for full screen';b.onclick=function(e){e.stopPropagation();var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen&&el.webkitRequestFullscreen();Promise.resolve(p).then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(_){}}).catch(function(){})}catch(_){}b.style.display='none'};document.body.appendChild(b)}
+ b.style.display='block';clearTimeout(b._t);b._t=setTimeout(function(){b.style.display='none'},8000)}
+document.addEventListener('fullscreenchange',chg);document.addEventListener('webkitfullscreenchange',chg);
+})()</script>
 </body>
 </html>

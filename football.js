@@ -1985,7 +1985,7 @@ function hxBigHit(S,q,c){const g=S.g,pl=g.play,m=q.mv,tm=m.t;const timing=tm<0.0
  if(out==='whiff'){hxWhiff(S,q,1);return}
  const blind=(Math.sin(c.f)*(q.x-c.x)+Math.cos(c.f)*(q.z-c.z))<0;
  const sackish=c.role==='QB'&&pl.k==='pass'&&!pl.thrown&&c.tm===pl.o;
- const fp=clamp(0.07+(q.r.str-c.r.str)/200+(q.r.tak-70)/260+(blind?0.12:0)+(sackish&&blind?0.15:0)+timing*0.05+(S.cfg.wx&&wxWet(S)?0.06:0),0.03,0.6);
+ const fp=clamp(0.045+(q.r.str-c.r.str)/300+(q.r.tak-70)/400+(blind?0.08:0)+(sackish&&blind?0.1:0)+timing*0.03+(S.cfg.wx&&wxWet(S)?0.04:0),0.02,0.4);
  const fum=fx?fx==='fum':S.rng()<fp;
  const dl=hyp(m.vx,m.vz)||1,ux=m.vx/dl,uz=m.vz/dl;
  c.st=1;c.dn=fum?1.8:9;c.vx=ux*13;c.vz=uz*13;c.mv={k:'tk',t:0,dir:S.rng()<0.5?1:2};
@@ -4863,7 +4863,7 @@ function wxKickLaunch(S,B,hum){const w=wxOn(S);if(!w)return;const v=wxVec(S),T=B
  if(!hum){const f=0.75+S.rng()*0.25;B.vx-=v.x*WX_KA*T*0.5*f;if(B.kind==='fg')B.vz-=v.z*WX_KA*T*0.5*f}
  B.tx=B.x+B.vx*T+0.5*v.x*WX_KA*T*T;B.tz=B.z+B.vz*T+0.5*v.z*WX_KA*T*T}
 /* a regular tackle in the wet can jar it loose */
-function wxFumble(S,c){const k=wxWet(S);if(!k)return false;if(S.force.wxFum){S.force.wxFum=0;WXC.fum++;return true}if(c.role==='K'||c.role==='P')return false;const f=S.rng()<(k==='rain'?0.035:0.028);if(f)WXC.fum++;return f}
+function wxFumble(S,c){const k=wxWet(S);if(!k)return false;if(S.force.wxFum){S.force.wxFum=0;WXC.fum++;return true}if(c.role==='K'||c.role==='P')return false;const f=S.rng()<(k==='rain'?0.022:0.018);if(f)WXC.fum++;return f}
 /* hard cuts on slick turf (players without the ball) */
 function wxSlip(S,p,el,sp){const k=wxWet(S);if(!k||p.st||S.g.ph!=='live'||S.B.c===p.i)return;if(p.slc>0){p.slc-=DT;return}
  if(sp<5.6||el<sp*1.15)return;p.slc=2.5;if(!(S.force.wxSlip||S.rng()<(k==='snow'?0.2:0.14)))return;S.force.wxSlip=0;
