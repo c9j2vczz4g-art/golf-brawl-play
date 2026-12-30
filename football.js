@@ -1431,6 +1431,16 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
    if(mk==='kick'){m.lR.rotation.x=-1.4*Math.sin(Math.min(1,(p.mt||0)/0.35)*PI)}
    if(mk==='swat'){aLx=aRx=-3}
    if(p.cele){aLx=aRx=-2.9}
+   // Reach for an incoming pass without triggering a dive or changing catch odds.
+   const incoming=B&&B.st==='air'&&B.kind==='pass'&&!down&&!mk&&!p.hb&&!p.pre&&!p.cele;
+   const range=incoming?hyp(B.x-p.x,B.z-p.z):Infinity;
+   const reach=clamp(((B&&B.tgt===i?6:3)-range)/2,0,1);
+   if(reach>0&&B.y<5){
+    const lift=reach*clamp(5-B.y,0,1);
+    const angle=-1.75-clamp((B.y-1)*.85,0,1);
+    aLx=lerp(aLx,angle,lift);aRx=lerp(aRx,angle,lift);
+    aLz=aRz=.32*lift;
+   }
    if(p.hb){/* ball carrier tucks it */aRx=-0.6;aRz=0.25}
    if(p.lean){m.body.rotation.x+=0.5}
    m.aL.rotation.x=aLx;m.aR.rotation.x=aRx;m.aL.rotation.z=aLz;m.aR.rotation.z=-aRz;
