@@ -84,16 +84,20 @@ const PEN={fs:['False Start',5,'off'],off:['Offsides',5,'def'],hold:['Holding',1
 /* College teams. Internal IDs preserve previous saves and rivalry links. */
 
 /* ---------- conferences ---------- */
+// Football membership for the 2026 season, including football-only members.
+// Source: https://site.api.espn.com/apis/v2/sports/football/college-football/standings?season=2026
 const FT_CONFS=[
- {id:'mag',n:'Magnolia Conference',sh:'MAGNOLIA',rg:'Deep South',c:'#7d1f2b'},
- {id:'sat',n:'Sunshine Atlantic',sh:'SUN ATL',rg:'Florida, Georgia & the Carolina coast',c:'#00806b'},
- {id:'brl',n:'Blue Ridge League',sh:'BLUE RIDGE',rg:'Atlantic Coast & Appalachia',c:'#26364f'},
- {id:'lks',n:'Lakeshore Conference',sh:'LAKESHORE',rg:'Great Lakes & Midwest',c:'#1d4f36'},
- {id:'bpr',n:'Big Prairie',sh:'BIG PRAIRIE',rg:'Plains & Heartland',c:'#6a3a9c'},
- {id:'lst',n:'Lone Star Alliance',sh:'LONE STAR',rg:'Texas',c:'#a8232d'},
- {id:'smt',n:'Summit Conference',sh:'SUMMIT',rg:'Rocky Mountains & High Desert',c:'#2a3a8c'},
- {id:'pac',n:'Pacific Coast League',sh:'PAC COAST',rg:'West Coast & Desert Southwest',c:'#13294b'}
+ {"id": "sec", "n": "Southeastern Conference", "sh": "SEC", "c": "#154f94", "rg": "2026 · 13 in game", "schools": ["ARK", "AUB", "BAMA", "FLA", "LSU", "MISS", "MSST", "OU", "SC", "TAMU", "TENN", "TEX", "UGA"]},
+ {"id": "bigten", "n": "Big Ten Conference", "sh": "Big Ten", "c": "#0076ae", "rg": "2026 · 16 in game", "schools": ["IOWA", "MD", "MICH", "MINN", "MSU", "NEB", "NU", "ORE", "OSU", "PSU", "PUR", "RUT", "UCLA", "USC", "UW", "WIS"]},
+ {"id": "big12", "n": "Big 12 Conference", "sh": "Big 12", "c": "#aa122a", "rg": "2026 · 16 in game", "schools": ["ARIZ", "ASU", "BAY", "BYU", "CIN", "CU", "HOU", "ISU", "KSU", "KU", "OKST", "TCU", "TTU", "UCF", "UTAH", "WVU"]},
+ {"id": "acc", "n": "Atlantic Coast Conference", "sh": "ACC", "c": "#16294e", "rg": "2026 · 13 in game", "schools": ["CAL", "CLEM", "DUKE", "FSU", "GT", "LOU", "MIA", "NCSU", "PITT", "SMU", "UNC", "UVA", "VT"]},
+ {"id": "pac-12", "n": "Pac-12 Conference", "sh": "Pac-12", "c": "#124467", "rg": "2026 · 7 in game", "schools": ["BSU", "CSU", "FRES", "ORST", "TXST", "USU", "WSU"]},
+ {"id": "american", "n": "American Conference", "sh": "American", "c": "#9d1735", "rg": "2026 · 5 in game", "schools": ["ECU", "FAU", "TLSA", "UNT", "USF"]},
+ {"id": "mountainwest", "n": "Mountain West Conference", "sh": "Mountain West", "c": "#502a84", "rg": "2026 · 4 in game", "schools": ["AF", "NDSU", "UNM", "WYO"]},
+ {"id": "sunbelt", "n": "Sun Belt Conference", "sh": "Sun Belt", "c": "#103c60", "rg": "2026 · 5 in game", "schools": ["APP", "GASO", "TROY", "USA", "USM"]},
+ {"id": "ind", "n": "FBS Independents", "sh": "Independent", "c": "#866220", "rg": "2026 · 1 in game", "schools": ["ND"]}
 ];
+const ftLeague=abbr=>FT_CONFS.find(c=>c.schools.includes(abbr)).id;
 /* [id, city, nickname, abbr, primary, secondary, accent, prestige 1-6, mascot, badge shape, logo style, stadium, capacity, home-field vibe]
    Stable ids retain the previous save order. */
 const FT_RAW={
@@ -187,8 +191,8 @@ const FT_IDMAP={aus:'smc',ftw:'ftw',hou:'hou',dal:'dal',sat:'smc',elp:'abq',okc:
  cle:'pit',det:'eln',chi:'evn',mil:'mad',dul:'mpl',ind:'wla',tol:'cin',grr:'eln',oma:'ame',wic:'mhk',kc:'law',dsm:'ame',fsd:'far',top:'mhk',stl:'law',far:'far',
  den:'bou',slc:'slc',boi:'boi',bzm:'lgn',chy:'lar',abq:'abq',tuc:'tuc',rno:'boi',sea:'sea',por:'cor',sac:'brk',sdg:'wwd',sfo:'brk',lax:'wwd',eug:'cor',spk:'pul'};
 const FT_TEAMS=[];const FT_BYID={};
-(function(){for(const cf of FT_CONFS)for(const r of FT_RAW[cf.id]){const t={id:r[0],city:r[1],nick:r[2],abbr:r[3],colors:[r[4],r[5],r[6]],prestige:r[7],
-  logo:{ms:r[8],sh:r[9],st:r[10],mono:r[3].length<=2?r[3]:r[3].slice(0,1)},stadium:{name:r[11],cap:r[12]},vibe:r[13],conf:cf.id,rival:'',rivalry:null,trophies:[]};
+(function(){for(const r of Object.values(FT_RAW).flat()){const t={id:r[0],city:r[1],nick:r[2],abbr:r[3],colors:[r[4],r[5],r[6]],prestige:r[7],
+  logo:{ms:r[8],sh:r[9],st:r[10],mono:r[3].length<=2?r[3]:r[3].slice(0,1)},stadium:{name:r[11],cap:r[12]},vibe:r[13],conf:ftLeague(r[3]),rival:'',rivalry:null,trophies:[]};
   t.uni=ftDefaultUni(t);FT_TEAMS.push(t);FT_BYID[t.id]=t}
  for(const rv of FT_RIVALS){const a=FT_BYID[rv[0]],b=FT_BYID[rv[1]];if(!a||!b)continue;
   if(rv[3]){a.trophies.push({vs:b.id,name:rv[2],trophy:rv[3]});b.trophies.push({vs:a.id,name:rv[2],trophy:rv[3]})}
@@ -197,7 +201,7 @@ function ftDefaultUni(t){const p=t.colors[0],s=t.colors[1];return{helmet:ftLum(p
 const ftTeam=id=>FT_BYID[id]||ftCustomList().find(t=>t.id===id)||null;
 const ftName=t=>t.city+' '+t.nick;
 const ftConf=id=>FT_CONFS.find(c=>c.id===id)||null;
-const ftConfTeams=id=>FT_TEAMS.filter(t=>t.conf===id);
+const ftConfTeams=id=>TEAMS.slice(0,FT_BASE).map(t=>t.ftT).filter(t=>t.conf===id);
 
 /* ---------- colour helpers ---------- */
 function ftRgb(h){h=String(h||'#000').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const c=parseInt(h,16)||0;return[c>>16&255,c>>8&255,c&255]}
@@ -517,7 +521,7 @@ function ftCustomList(){try{const L=JSON.parse(localStorage.getItem(FT_KEY)||'[]
 function ftCustomSave(L){try{localStorage.setItem(FT_KEY,JSON.stringify((L||[]).map(ftCleanTeam).filter(Boolean).slice(0,FT_MAX_CUSTOM)));return true}catch(e){return false}}
 function ftCustomUpsert(t){const c=ftCleanTeam(t);if(!c)return null;const L=ftCustomList();const i=L.findIndex(q=>q.id===c.id);if(i>=0)L[i]=c;else{if(L.length>=FT_MAX_CUSTOM)return null;L.push(c)}return ftCustomSave(L)?c:null}
 function ftCustomRemove(id){const L=ftCustomList().filter(q=>q.id!==id);ftCustomSave(L);return L}
-const ftAllTeams=()=>FT_TEAMS.concat(ftCustomList());
+const ftAllTeams=()=>TEAMS.slice(0,FT_BASE).map(t=>t.ftT).concat(ftCustomList());
 /* share code: 'SRT1' + base64 of a compact array (like the player code 'GCP1...') */
 function ftTeamCode(t){t=ftCleanTeam(t);if(!t)return'';const h=c=>c.slice(1);
  const w=[1,t.city,t.nick,t.abbr,h(t.colors[0]),h(t.colors[1]),h(t.colors[2]),t.logo.ms,t.logo.sh,t.logo.st,t.logo.mono,t.uni.helmet,t.uni.jersey,t.uni.pants,t.uni.mask,t.uni.stripe,t.stadium.name,t.stadium.cap,t.conf,t.prestige];
@@ -567,7 +571,7 @@ function ftCreateTeamUI(container,onSave,opts){opts=opts||{};if(!container)retur
    <div class="ftcRow"><label for="ftcCity">City</label><input type="text" id="ftcCity" maxlength="18" autocomplete="off"></div>
    <div class="ftcRow"><label for="ftcNick">Nickname</label><input type="text" id="ftcNick" maxlength="16" autocomplete="off"></div>
    <div class="ftcRow"><label for="ftcAbbr">Short</label><input type="text" id="ftcAbbr" maxlength="4" autocomplete="off" style="max-width:110px;text-transform:uppercase"></div>
-   <div class="ftcRow"><label for="ftcConf">Conference</label><select id="ftcConf">${FT_CONFS.map(c=>`<option value="${c.id}">${E(c.n)}</option>`).join('')}<option value="ind">Independent</option></select></div>
+   <div class="ftcRow"><label for="ftcConf">Conference</label><select id="ftcConf">${FT_CONFS.map(c=>`<option value="${c.id}">${E(c.n)}</option>`).join('')}</select></div>
    <div class="ftcRow"><label>Program</label>${seg('prestige',[1,2,3,4,5,6].map(n=>[String(n),'\u2605'.repeat(n)]),String(T.prestige))}</div></div>
   <div class="ftcS"><h3>Colors</h3><div id="ftcCols"></div><div class="ftcRow"><label>Presets</label><div class="ftcPre">${FT_PRESETS.map((q,i)=>`<button type="button" data-pre="${i}">${q[1].map(c=>`<i style="background:${c}"></i>`).join('')}${E(q[0])}</button>`).join('')}</div></div></div>
   <div class="ftcS"><h3>Logo</h3><div class="ftcRow"><label>Style</label><div id="ftcSt"></div></div><div class="ftcRow"><label>Shape</label><div class="ftcSeg" id="ftcSh"></div></div>
@@ -685,15 +689,10 @@ try{if(typeof window!=='undefined')window.SRTeams=FT_API}catch(e){}
 /* ===== 64 college programs from f_teams.js replace the 16 v1 teams (TEAMS[0..63] = FT_TEAMS order).
    teamKey(i) is a stable id for saves (FT id, custom id, 'lm:' team builder id, 'hs:' high school id); teamIdx(key) finds it again. ===== */
 FT_TEAMS.forEach(t=>TEAMS.push(ftGameTeam(t)));
-/* Featured college programs keep the original 16 save slots.
-   They sit at TEAMS[64..79] (CL_BASE), in two 8-team conferences for Season / Dynasty / Career league play, and in one FEATURED tab in the menu.
-   Their ftT is only league data (conference, prestige, stadium) - logos and rosters stay on the classic path (T.cls). */
+// Keep the last 16 indices stable for existing saves.
 const CL_BASE=TEAMS.length;
-const CL_CONFS=[{id:'cle',n:'Campus East',sh:'CAMPUS E',rg:'College football',c:'#b8860b',cls:1},{id:'clw',n:'Campus West',sh:'CAMPUS W',rg:'College football',c:'#8d6e00',cls:1}];
-const CL_EAST=['CLB','AAG','SBG','HVB','UPS','TAL','GNV','KNX'];
-FT_CONFS.unshift(...CL_CONFS);
 TEAMS_V1.forEach((o,k)=>{const G=JSON.parse(JSON.stringify(o));const avg=(o.r[0]+o.r[1]+o.r[2])/3;
- G.cls=1;G.v1k=k;G.ftT={id:'cl_'+o.slot.toLowerCase(),city:o.c,nick:o.n,abbr:o.a,colors:[o.p,o.s,o.h],prestige:Math.max(2,Math.min(6,Math.round((avg-72)/3))),conf:CL_EAST.includes(o.slot)?'cle':'clw',
+ G.cls=1;G.v1k=k;G.ftT={id:'cl_'+o.slot.toLowerCase(),city:o.c,nick:o.n,abbr:o.a,colors:[o.p,o.s,o.h],prestige:Math.max(2,Math.min(6,Math.round((avg-72)/3))),conf:ftLeague(o.a),
   stadium:{name:o.c+' Stadium',cap:Math.round((avg-60)*2)*1000+40000},vibe:'College football',rivalry:null,rival:'',cls:1,logo:{ms:o.ms||'',mono:o.lg[1]},uni:{helmet:'h',jersey:'p',pants:'w',mask:'k',stripe:'single'}};TEAMS.push(G)});
 // Home venue and helmet/pants palette keyed by scoreboard abbreviation.
 const collegeKits={
@@ -783,7 +782,7 @@ for(const t of TEAMS){
  school.badge='img/cfb/'+t.a+'.png';
  school.stadium.name=venue;
  school.uni.helmet=kit[0];school.uni.pants=kit[1];
- t.h=ftUniCol(school,kit[0]);t.pt=ftUniCol(school,kit[1]);
+ FT_BYID[school.id]=school;t.h=ftUniCol(school,kit[0]);t.pt=ftUniCol(school,kit[1]);
 }
 const FT_BASE=TEAMS.length;/* league teams: 64 FT + 16 classic */
 /* rivalry trophy game between two TEAMS indices (FT_RIVALS pairs with a trophy, or a classic pair), or null */
@@ -3171,7 +3170,7 @@ function saturdayRivals(opts){opts=opts||{};
     <div class="srOpt">You play: ${[['b','Both sides'],['o','Offense only'],['d','Defense only']].map(([k,l])=>`<button data-pm="${k}" class="${(SRV_PREF.pm||'b')===k?'on':''}" title="${k==='b'?'Play every snap':k==='o'?'Your defense is simmed, you play every offensive drive':'Your offense is simmed, you play every defensive drive'}">${l}</button>`).join('')}</div>
     <div class="srOpt srNetRow">Play a friend online: <button id="srHost" style="background:#1f3b73;color:#fff">Host a match</button><span style="color:#5a6274">or</span><input id="srJoinC" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="srJoin" style="background:#2e9d4f;color:#fff">Join</button></div>
     ${lobN?`<div style="font:800 12.5px Nunito;color:#1f3b73">${lobN} friend${lobN>1?'s are':' is'} in your party lobby. Host a match and they get an invite.</div>`:''}
-    <div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">80 college programs · Simulated rosters and regional conferences · Unofficial fan game</div></div></div></div>`;
+    <div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">80 college programs · 2026 football conferences · Simulated rosters · Unofficial fan game</div></div></div></div>`;
    panel.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>{my=+b.dataset.my;if(op===my)op=srvNxT(my);paint()});
    panel.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{op=+b.dataset.op;if(op===my)my=srvNxT(op);paint()});
    panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=+b.dataset.q;paint()});panel.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{SRV_PREF.pm=b.dataset.pm==='b'?undefined:b.dataset.pm;savePref();paint()});panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;paint()});
@@ -4011,7 +4010,7 @@ if(SRV_PREF.t==null){SRV_PREF.t=CL_BASE;if(SRV_PREF.o==null)SRV_PREF.o=CL_BASE+1
 (()=>{const sp0=SRVX.spec,rg0=SRVX.reg;
  SRVX.spec=i=>{const T=TEAMS[i];if(T&&T.ftc)return{ftc:ftCleanTeam(T.ftT)};return sp0(i)};
  SRVX.reg=sp=>{if(sp&&sp.ftc){const t=ftCleanTeam(sp.ftc);if(!t)return 0;const i=TEAMS.findIndex(T=>T.ftc&&T.ft===t.id);if(i>=0){if(TEAMS[i].tmp)Object.assign(TEAMS[i],ftGameTeam(t),{ftc:1,tmp:1});return i}const G=ftGameTeam(t);G.ftc=1;G.tmp=1;TEAMS.push(G);return TEAMS.length-1}return rg0(sp)}})();
-const ftGrp=i=>{const T=TEAMS[i];if(!T||T.hs||T.gone||T.tmp)return null;if(T.ftc||T.cl)return 'cus';if(T.cls)return 'cls';return T.ftT?T.ftT.conf:'cus'};
+const ftGrp=i=>{const T=TEAMS[i];if(!T||T.hs||T.gone||T.tmp)return null;if(T.ftc||T.cl)return 'cus';return T.ftT?T.ftT.conf:'cus'};
 const SRV_CF={};
 const FTP_CSS=`.ftTabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding-bottom:2px}.ftTabs::-webkit-scrollbar{display:none}
 .ftTabs button{flex:0 0 auto;border:0;border-radius:9px;padding:0 11px;min-height:34px;font:900 11.5px Nunito;letter-spacing:.4px;background:#e7eaf0;color:#3a4256;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
@@ -4024,7 +4023,7 @@ const FTP_CSS=`.ftTabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none
 @media (max-height:460px){#ftcWrap{padding:52px 6px 6px}#ftcWrap .ftcHost{height:100%}}`;
 function ftPickCss(){if(document.getElementById('ftpCss'))return;const st=document.createElement('style');st.id='ftpCss';st.textContent=FTP_CSS;(document.getElementById('srv')||document.body).appendChild(st)}
 /* the team grid for the setup menu: one tab per conference + Custom; every group is in the DOM, the tab only toggles which one shows */
-function srvPick(sel,dk){try{ftPickCss()}catch(e){}const cur=SRV_CF[dk]||ftGrp(sel)||FT_CONFS[0].id;const groups=[['cls','FEATURED','#b8860b','16 featured college programs']].concat(FT_CONFS.filter(c=>!c.cls).map(c=>[c.id,c.sh,c.c,c.n+' &middot; '+c.rg])).concat([['cus','CUSTOM','#ef6c00','Your own programs']]);
+function srvPick(sel,dk){try{ftPickCss()}catch(e){}const cur=SRV_CF[dk]||ftGrp(sel)||FT_CONFS[0].id;const groups=FT_CONFS.map(c=>[c.id,c.sh,c.c,c.n+' &middot; '+c.rg]).concat([['cus','CUSTOM','#ef6c00','Your own programs']]);
  const card=(T,i)=>`<button class="srTeam${i===sel?' sel':''}" data-${dk}="${i}" style="background:linear-gradient(160deg,${T.p},${shade(T.p,-30)})">${logoSVG(T,52)}<span>${esc(T.c)}</span><small>${esc(T.n)}</small></button>`;
  const tabs=`<div class="ftTabs" data-ft="${dk}">${groups.map(g=>`<button data-cf="${g[0]}" class="${g[0]===cur?'on':''}" style="${g[0]===cur?'background:'+g[2]:''}"><i style="background:${g[2]}"></i>${g[1]}</button>`).join('')}</div>`;
  const grids=groups.map(g=>{const L=[];TEAMS.forEach((T,i)=>{if(ftGrp(i)===g[0])L.push(card(T,i))});if(g[0]==='cus')L.push(`<button class="srTeam ftMk" data-mk="${dk}"><b>+</b>Create a Team</button>`);
@@ -4036,7 +4035,7 @@ function ftCreate(panel,api,dk){ftPickCss();api.panelKey='menu';
 (()=>{const m0=SRVX.menu;SRVX.menu=(panel,api,get)=>{m0(panel,api,get);try{
  panel.querySelectorAll('.ftTabs').forEach(tb=>{const dk=tb.dataset.ft;const wrap=tb.parentNode;tb.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{const v=b.dataset.cf;SRV_CF[dk]=v;
   tb.querySelectorAll('[data-cf]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.style.background=on?x.querySelector('i').style.background:''});
-  let n=tb.nextElementSibling;const g=FT_CONFS.find(c=>c.id===v);if(n&&n.dataset.cn)n.innerHTML=v==='cls'?'<b>FEATURED</b> 16 featured college programs':g?`<b>${esc(g.sh)}</b> ${esc(g.n)} &middot; ${esc(g.rg)}`:'<b>CUSTOM</b> Your own programs';
+  let n=tb.nextElementSibling;const g=FT_CONFS.find(c=>c.id===v);if(n&&n.dataset.cn)n.innerHTML=g?`<b>${esc(g.sh)}</b> ${esc(g.n)} &middot; ${esc(g.rg)}`:'<b>CUSTOM</b> Your own programs';
   while(n&&n.dataset){if(n.dataset.cg)n.classList.toggle('on',n.dataset.cg===v);else if(!n.dataset.cn)break;n=n.nextElementSibling}})});
  panel.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const o=get();Object.assign(SRV_PREF,{t:o.my,o:o.op,q:o.q,d:o.d});savePref();ftCreate(panel,api,b.dataset.mk)});
  const lm=panel.querySelector('#lmOpen');if(lm)lm.textContent='Classic logo maker';
@@ -4363,8 +4362,8 @@ function seaStr(ti,s){if(s&&s.str&&s.str[ti]!=null)return +s.str[ti];const T=TEA
 function seaNew(ti,diff,q,opts){opts=opts||{};const seed=((Math.random()*1e9)|0)+1;const rng=mkRng(seed);/* league: your conference + one other conference (16 teams); custom teams get a random conference + 7 more */
  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const T0=TEAMS[ti];const cf=T0&&T0.ftT&&FT_CONFS.some(c=>c.id===T0.ftT.conf)?T0.ftT.conf:null;
  const inC=id=>{const L=[];for(let i=0;i<FT_BASE;i++)if(TEAMS[i].ftT&&TEAMS[i].ftT.conf===id&&i!==ti)L.push(i);return L};
- const others=shuf(FT_CONFS.map(c=>c.id).filter(id=>id!==cf));let base=cf?shuf(inC(cf).concat(inC(others[0]))):shuf(inC(others[0])).concat(shuf(inC(others[1])).slice(0,7));
- if(opts.lg)base=opts.lg.filter(i=>i!==ti);const lg=[ti,...base.slice(0,15)];
+ const others=shuf(FT_CONFS.map(c=>c.id).filter(id=>id!==cf));let base;
+ if(!opts.lg)base=(cf?shuf(inC(cf)):[]).concat(shuf(others.flatMap(inC)));else base=opts.lg.filter(i=>i!==ti);const lg=[ti,...base.slice(0,15)];
  /* circle-method round robin, first SEA_WEEKS rounds */const n=lg.length,arr=lg.slice(),wk=[];for(let r=0;r<SEA_WEEKS;r++){const m=[];for(let k=0;k<n/2;k++){const a=arr[k],b=arr[n-1-k];m.push(r%2?[b,a]:[a,b])}wk.push(m.map(x=>({a:x[0],b:x[1],s:null})));arr.splice(1,0,arr.pop())}
  const rec={};lg.forEach(i=>rec[i]={w:0,l:0,pf:0,pa:0});
  const prev=seaLoad();const s={v:1,seed,yr:opts.yr||(prev&&prev.yr?prev.yr+1:1),ti,diff,q,lg,wk,w:0,rec,po:null,champ:null,done:0,elim:0,ro:opts.ro||null,str:opts.str||null,log:[]};seaFire('newSeason',s);return s}
@@ -4557,7 +4556,7 @@ function crLookEdit(panel,api,c,tab){const ti=crTeam(c);api.panelKey='menu';gear
  onSave:(L,n)=>{const k=crLoad()||c;k.lk=L;if(n>=0&&n<=99)k.num=n;crSave(k)},back:()=>crHub(panel,api,tab||'pl')})}
 function crTeam(c){return c.ph<2?crHsIdx(c.hs):c.commit}
 function crOpp(c){const R=mkRng(c.seed+c.ph*31+c.wk*7+3);if(c.ph<2){const L=CR_HS.filter(h=>h.id!==c.hs);return crHsIdx(L[(c.wk*2+c.ph*3+Math.floor(R()*2))%L.length].id)}
- const me=TEAMS[c.commit];const cf=me&&me.ftT?me.ftT.conf:'';const L=[];for(let i=0;i<FT_BASE;i++)if(i!==c.commit&&(!cf||TEAMS[i].ftT.conf===cf))L.push(i);return L[(c.wk*3+c.ph*5+Math.floor(R()*L.length))%L.length]}
+ const me=TEAMS[c.commit];const cf=me&&me.ftT?me.ftT.conf:'';const L=[];for(let i=0;i<FT_BASE;i++)if(i!==c.commit&&(!cf||cf==="ind"||TEAMS[i].ftT.conf===cf))L.push(i);return L[(c.wk*3+c.ph*5+Math.floor(R()*L.length))%L.length]}
 /* ---------- progression ---------- */
 const crLvlXp=l=>200+l*60;
 function crAward(c,res){/* res: {done:[bools], won, stats}; applies XP, stars, interest, depth chart. Returns a summary for the results screen */const rk0=crRankSnap(c);
@@ -4855,7 +4854,7 @@ function rtgCardShow(st,R){const root=document.getElementById('srv')||document.b
 function rtgDrives(c,big){if(c.ph<2)return big?5:4;if(c.depth>1)return 2;return big?7:6}
 /* ===== DYNASTY (coach mode): multi-season program building on the 64 FT programs.
    State: localStorage 'srv_dynasty' (one object, see dyNew). Built from the season hooks idea: a dynasty year is
-   11 regular weeks (4 non-conference, 6 conference, rivalry week), conference championships, a 12-team playoff + bowls,
+   11 regular weeks with variable conference sizes, conference championships, a 12-team playoff + bowls,
    then the offseason (awards, graduation + draft, transfer portal, signing day, progression, staff) and the next year.
    Team indices 0..FT_BASE-1 are the FT programs in FT_TEAMS order (stable). ===== */
 const DY_KEY='srv_dynasty',DY_REG=11;
@@ -4933,16 +4932,44 @@ function dyStr(d,i){if(i===d.ti){const sk=d.coach.sk;const st=d.staff||{};return
 function dySimScore(d,a,b,rng,neutral){const da=dyStr(d,a)-dyStr(d,b);const pts=adv=>{let x=0;for(let k=0;k<11;k++){const r=rng();const td=0.24+adv*0.012,fg=0.13;if(r<td){x+=rng()<0.06?8:7}else if(r<td+fg)x+=3}if(rng()<0.03)x+=2;return x};
  let x=pts(da+(neutral?0:1.2)),y=pts(-da);if(x===y){if(rng()<0.5+da*0.03)x+=3;else y+=3}return[x,y]}
 /* ---------- schedule ---------- */
-function dySchedule(d,rng){const W=[];for(let k=0;k<DY_REG;k++)W.push([]);
- /* non-conference weeks 1-4: random cross-conference pairs */
- for(let k=0;k<4;k++){let L=[];for(let i=0;i<FT_BASE;i++)L.push(i);for(let t=0;t<40;t++){L=L.sort(()=>rng()-0.5);let ok=true;for(let j=0;j<L.length;j+=2)if(dyConfOf(L[j])===dyConfOf(L[j+1])){ok=false;break}if(ok)break}
-  for(let j=0;j<L.length;j+=2)W[k].push({a:L[j],b:L[j+1],s:null})}
- /* conference: circle method with rivals facing each other in round 0 = rivalry week (week 11) */
- for(const cf of FT_CONFS){const T=dyConfTeams(cf.id);const pairs=[],used={};for(const rv of FT_RIVALS){const a=TEAMS.findIndex(x=>x.ft===rv[0]),b=TEAMS.findIndex(x=>x.ft===rv[1]);if(a>=0&&b>=0&&T.includes(a)&&T.includes(b)&&!used[a]&&!used[b]){pairs.push([a,b]);used[a]=used[b]=1}}
-  T.forEach(i=>{if(!used[i]){const j=T.find(x=>x!==i&&!used[x]);if(j!=null){pairs.push([i,j]);used[i]=used[j]=1}}});
-  const n=8,arr=new Array(n);pairs.forEach((p,k)=>{arr[k]=p[0];arr[n-1-k]=p[1]});
-  for(let r=0;r<7;r++){const wk=r===0?10:3+r;for(let k=0;k<n/2;k++){const a=arr[k],b=arr[n-1-k];const m={a:r%2?b:a,b:r%2?a:b,s:null,cf:1};if(r===0)m.riv=1;{const tr=ftTrophy(a,b);if(tr){m.tro=tr.trophy;m.rn=tr.name}else if(r===0){const rv=dyFT(a).rivalry;if(rv&&rv.trophy)m.tro=rv.trophy;if(rv&&rv.name)m.rn=rv.name}}W[wk].push(m)}arr.splice(1,0,arr.pop())}}
- return W}
+function dySchedule(d,rng){
+ const weeks=Array.from({length:DY_REG},()=>[]),all=Array.from({length:FT_BASE},(_,i)=>i);
+ const met=all.map(()=>new Set());
+ function shuffle(list){
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  return list;
+ }
+ // Reserve rivalry week first. Smaller leagues play extra nonconference
+ // games once they have exhausted their opponents. No school plays twice.
+ for(let w=DY_REG-1;w>=0;w--){
+  const pool=shuffle(all.slice()),games=weeks[w];
+  while(pool.length){
+   const a=pool.pop(),cf=dyConfOf(a);
+   let best=-1,score=-1;
+   for(let j=0;j<pool.length;j++){
+    const b=pool[j];if(met[a].has(b))continue;
+    const same=cf!=='ind'&&cf===dyConfOf(b);
+    const value=(w===DY_REG-1&&ftTrophy(a,b)?10:0)+(same===(w>=4)?1:0);
+    if(value>score){score=value;best=j}
+   }
+   let b;
+   if(best>=0)b=pool.splice(best,1)[0];
+   else{
+    // Swap with an earlier pair if the last opponents have already met.
+    const last=pool.pop(),pair=games.find(m=>!met[a].has(m.a)&&!met[last].has(m.b));
+    b=pair.a;pair.a=last;
+   }
+   games.push(rng()<.5?{a,b,s:null}:{a:b,b:a,s:null});
+  }
+  for(const m of games){
+   const {a,b}=m;met[a].add(b);met[b].add(a);
+   if(dyConfOf(a)!=='ind'&&dyConfOf(a)===dyConfOf(b))m.cf=1;
+   const tr=ftTrophy(a,b);
+   if(tr){m.riv=1;m.tro=tr.trophy;m.rn=tr.name}
+  }
+ }
+ return weeks;
+}
 /* ---------- recruits ---------- */
 const DY_RPOS=[['QB',6],['RB',8],['WR',14],['TE',6],['OL',22],['DE',10],['DT',8],['LB',12],['CB',12],['S',8],['K',2],['P',1]];
 function dyRecruits(d,rng){const L=[];const FN=FT_FN,LN=FT_LN;let id=0;
@@ -5034,7 +5061,7 @@ function dyStatGame(d,i,pts,won,rng,box){/* box = real team stats for my played 
 function dyRecord(d,m,neutralCC){const A=d.rec[m.a],B=d.rec[m.b];const [x,y]=m.s;A.pf+=x;A.pa+=y;B.pf+=y;B.pa+=x;if(x>y){A.w++;B.l++;if(m.cf){A.cw++;B.cl++}}else{B.w++;A.l++;if(m.cf){B.cw++;A.cl++}}}
 function dyGames(d){/* games of the current phase */if(d.w<DY_REG)return d.sch[d.w];if(d.w===DY_REG)return d.ccg||[];if(d.w===12)return (d.po&&d.po.r1||[]).concat(d.bowls||[]);if(d.w===13)return d.po.qf;if(d.w===14)return d.po.sf;if(d.w===15)return d.po.f;return[]}
 function dyMine(d){if(d.ph!=='reg')return null;return dyGames(d).find(m=>!m.s&&(m.a===d.ti||m.b===d.ti))||null}
-function dyConfTable(d,cf){return dyConfTeams(cf).sort((x,y)=>{const X=d.rec[x],Y=d.rec[y];return (Y.cw-Y.cl)-(X.cw-X.cl)||(Y.w-Y.l)-(X.w-X.l)||(Y.pf-Y.pa)-(X.pf-X.pa)||dyStr(d,y)-dyStr(d,x)})}
+function dyConfTable(d,cf){return dyConfTeams(cf).sort((x,y)=>{const X=d.rec[x],Y=d.rec[y];return Y.cw/Math.max(1,Y.cw+Y.cl)-X.cw/Math.max(1,X.cw+X.cl)||(Y.w-Y.l)-(X.w-X.l)||(Y.pf-Y.pa)-(X.pf-X.pa)||dyStr(d,y)-dyStr(d,x)})}
 function dyRank(d){/* poll: record, margin, schedule, a little program reputation */const sc={};for(let i=0;i<FT_BASE;i++){const r=d.rec[i];const g=r.w+r.l;let sos=0,n=0;
   for(let k=0;k<Math.min(d.w,DY_REG);k++){const m=d.sch[k].find(x=>x.a===i||x.b===i);if(m&&m.s){const o=m.a===i?m.b:m.a;const R=d.rec[o];sos+=(R.w+1)/(R.w+R.l+2);n++}}
   sc[i]=(g?(r.w-r.l)*4.2+(r.pf-r.pa)/g*0.12+(n?sos/n:0.5)*9:0)+dyStr(d,i)*(g?0.25:1)+(d.pres[i]||3)*(g>4?0.5:1.5)+(d.ccg&&d.ccg.some(m=>m.s&&((m.a===i&&m.s[0]>m.s[1])||(m.b===i&&m.s[1]>m.s[0])))?3:0)}
@@ -5055,7 +5082,7 @@ function dyAdvance(d){if(d.ph!=='reg')return;const rng=mkRng(d.seed+d.yr*131+d.w
  else if(d.w===14){const w=d.po.sf.map(dyWin);d.po.f=[{a:w[0],b:w[1],s:null,k:DY_FIN,neu:1}]}
  else if(d.w===15){d.champ=dyWin(d.po.f[0]);d.w++;d.rank=dyRank(d).slice(0,25);dySeasonEnd(d);return}
  d.w++;
- if(d.w===DY_REG){/* conference championships: top two by conference record */d.ccg=FT_CONFS.map(c=>{const t=dyConfTable(d,c.id);return{a:t[0],b:t[1],s:null,cf:c.id,k:c.n+' Championship',neu:1}})}
+ if(d.w===DY_REG){/* conference championships: top two by conference record */d.ccg=FT_CONFS.filter(c=>c.id!=="ind"&&dyConfTeams(c.id).length>1).map(c=>{const t=dyConfTable(d,c.id);return{a:t[0],b:t[1],s:null,cf:c.id,k:c.n+' Championship',neu:1}})}
  if(d.w===12){/* 12-team playoff: top 4 ranked conference champions get byes, 5th-best champion is guaranteed in, the rest at-large */const rk=dyRank(d);d.rank=rk.slice(0,25);const ch=Object.values(d.cch);const chR=ch.sort((a,b)=>rk.indexOf(a)-rk.indexOf(b));
   const byes=chR.slice(0,4);const auto=chR[4];const rest=rk.filter(i=>!byes.includes(i)&&i!==auto).slice(0,7);const other=rest.concat([auto]).sort((a,b)=>rk.indexOf(a)-rk.indexOf(b));const seeds=byes.concat(other);
   d.po={seeds,r1:[[4,11],[5,10],[6,9],[7,8]].map(([x,y])=>({a:seeds[x],b:seeds[y],s:null,k:'First Round',po:1}))};
@@ -5174,7 +5201,7 @@ function dyCusPick(CL,CT,ccf,cpr,slot){if(!CL.length)return `<div class="seaNote
  <div class="srOpt">Starting prestige: ${[1,2].map(v=>`<button data-dcp="${v}" class="${v===cpr?'on':''}">${'\u2605'.repeat(v)}</button>`).join('')}</div>
  <div class="seaNote">A brand-new program: it takes the place of ${O?esc(tName(O)):'a program'} (the lowest-prestige team in the ${esc((FT_CONFS.find(c=>c.id===ccf)||{}).n||'')}) for this dynasty only. Low prestige means a small NIL budget (${dyMoney(DY_NILB[cpr]*1000)} a year) and a long climb.</div>`}
 function dyCreate(panel,api){dyCss();dyCustRestore();api.panelKey='menu';let cf=SRV_CF.dy&&FT_CONFS.some(c=>c.id===SRV_CF.dy)?SRV_CF.dy:FT_CONFS[0].id,ti=-1,diff=SRV_PREF.d!=null?SRV_PREF.d:1,q=2;const prev=dyPeek();
- const CL=ftCustomList();let cu=CL.length?CL[0].id:null,ccf=(FT_CONFS.find(c=>!c.cls)||FT_CONFS[0]).id,cpr=1;if(cf==='cus'&&!CL.length)cf='lsx';
+ const CL=ftCustomList();let cu=CL.length?CL[0].id:null,ccf=(FT_CONFS.find(c=>!c.cls)||FT_CONFS[0]).id,cpr=1;if(cf==='cus'&&!CL.length)cf=FT_CONFS[0].id;
  const paint=()=>{const cus=cf==='cus';const T=cus?[]:dyConfTeams(cf);if(!cus&&(ti<0||dyConfOf(ti)!==cf&&!T.includes(ti)))ti=T[0];const CT=CL.find(t=>t.id===cu)||CL[0];const slot=cus?dyCustSlot(ccf):-1;
   panel.innerHTML=`<div class="srPan" id="dyNew"><div class="srBox seaBox"><div class="srHd seaHd" style="background:linear-gradient(90deg,#3b1d0f,#7a3b12)"><div style="flex:1"><h2>Dynasty</h2><div class="sub">Coach a program for as many seasons as you like: recruit, develop, win the conference, chase the title.</div></div><button class="srBtn" id="dyBk" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
   <div class="srScroll"><div class="seaH3" style="margin-top:0">Coach name</div><input id="dyCn" maxlength="18" value="${esc(SRV_PREF.coach||'')}" placeholder="Coach name" style="width:100%;max-width:320px;min-height:40px;border:2px solid #dfe4ee;border-radius:10px;padding:0 10px;font:800 14px Nunito">
@@ -5233,7 +5260,7 @@ DY_VIEW.sch=d=>{const me=d.ti;const rows=d.sch.map((W,k)=>{const m=W.find(x=>x.a
 DY_VIEW.conf=(d,o)=>{const cf=o.cf||dyConfOf(d.ti);const t=dyConfTable(d,cf);const C=ftConf(cf);
  return `<div class="ftTabs">${FT_CONFS.map(c=>`<button data-dcf="${c.id}" class="${c.id===cf?'on':''}" style="${c.id===cf?'background:'+c.c:''}"><i style="background:${c.c}"></i>${esc(c.sh)}</button>`).join('')}</div>
  <table class="seaTbl"><tr><th>#</th><th>${esc(C.n).toUpperCase()}</th><th>CONF</th><th>ALL</th><th>PF</th><th>PA</th><th>RANK</th></tr>${t.map((i,k)=>{const r=d.rec[i];const rk=(d.rank||[]).indexOf(i);return `<tr class="${i===d.ti?'me':''}${k===2?' cut':''}"><td>${k+1}</td><td>${dyLg(i,20)}${dyNm(i)}</td><td>${r.cw}-${r.cl}</td><td>${r.w}-${r.l}</td><td>${r.pf}</td><td>${r.pa}</td><td>${rk>=0?rk+1:''}</td></tr>`}).join('')}</table>
- <div class="seaNote">The top two by conference record meet in the ${esc(C.n)} Championship. ${d.cch&&d.cch[cf]!=null?'Champion: '+dyNm(d.cch[cf])+'.':''}</div>`};
+ <div class="seaNote">${cf==='ind'?'Independents compete for at-large bids without a conference title game.':'The top two by conference win percentage meet in the '+esc(C.n)+' Championship.'} ${d.cch&&d.cch[cf]!=null?'Champion: '+dyNm(d.cch[cf])+'.':''}</div>`};
 DY_BIND.conf=(panel,api,d)=>panel.querySelectorAll('[data-dcf]').forEach(b=>b.onclick=()=>dyHub(panel,api,d,'conf',{cf:b.dataset.dcf}));
 /* top 25 */
 DY_VIEW.top=d=>{const R=d.rank||[];return `<div class="dyList">${R.slice(0,25).map((i,k)=>`<div class="dyRow ${i===d.ti?'me':''}"><span class="dyRk">${k+1}</span><span>${dyLg(i)} ${dyNm(i)} <small>${dyRecTxt(d,i)} &middot; ${esc(ftConf(dyConfOf(i)).sh)}</small></span><small style="color:#e0a200;letter-spacing:-1px">${'\u2605'.repeat(d.pres[i])}</small></div>`).join('')}</div>${d.po?`<div class="seaH3">Playoff bracket</div>${dyBracket(d)}`:''}${d.bowls&&d.bowls.length?`<div class="seaH3">Bowls</div><div class="seaRes">${d.bowls.map(m=>`<div class="${m.a===d.ti||m.b===d.ti?'me':''}"><span>${esc(m.k)}: ${dyAb(m.a)} vs ${dyAb(m.b)}</span>${m.s?`<b class="w">${dyAb(dyWin(m))} ${Math.max(...m.s)}-${Math.min(...m.s)}</b>`:''}</div>`).join('')}</div>`:''}<div class="seaNote">The poll weighs record, margin and strength of schedule. Top four conference champions get playoff byes.</div>`};
@@ -5243,7 +5270,7 @@ DY_VIEW.rec=(d,o)=>{const f=o.f||'all',sf=o.s||0;let L=d.recP.slice();if(f==='bo
  return `<div class="dyKpi"><div>Hours left this week<b>${d.hrs} / ${dyHours(d)}</b></div><div>NIL used<b>${dyMoney(nilU)} / ${dyMoney(d.nilB)}</b></div><div>Offers out<b>${d.recP.filter(r=>r.off&&r.cm<0).length} / 25</b></div><div>Committed<b>${d.recP.filter(r=>r.cm===d.ti).length}</b></div></div>
  <div class="dyFlt">${['board','all','QB','RB','WR','TE','OL','DE','DT','LB','CB','S','K'].map(x=>`<button data-rf="${x}" class="${x===f?'on':''}">${x==='board'?'My board':x==='all'?'All':x}</button>`).join('')}<button data-rs="${sf>=4?0:sf>=3?4:3}" class="${sf?'on':''}">${sf?sf+'\u2605+':'Any \u2605'}</button></div>
  <div class="dyList">${L.slice(0,60).map(r=>{const top=r.riv.slice().sort((a,b)=>b.i-a.i)[0];const mine=r.cm===d.ti,gone=r.cm>=0&&!mine;
-  const ov=dyROvr(r);return `<button class="dyRec ${mine?'cm':''}${gone?' lost':''}${r.cut?' lost':''}" data-rc="${r.id}"><span class="nm">${esc(r.nm)}<small>${r.pos} &middot; ${esc(ftConf(r.cf).rg)} &middot; OVR ${ov.t}${ov.tag?` <b class="dyGB ${ov.tag==='GEM'?'g':'b'}">${ov.tag}</b>`:''}${r.dbR&&r.db?` <b class="dyDB${dyDbOk(d,r)?'':' bad'}" title="Dealbreaker">&#128274; ${DY_MOTN[r.db.k]} ${r.db.g}+</b>`:''}</small></span><span class="st">${dyStars(r.st)}</span>
+  const ov=dyROvr(r);return `<button class="dyRec ${mine?'cm':''}${gone?' lost':''}${r.cut?' lost':''}" data-rc="${r.id}"><span class="nm">${esc(r.nm)}<small>${r.pos} &middot; ${esc(ftConf(r.cf)?.sh||'Regional')} &middot; OVR ${ov.t}${ov.tag?` <b class="dyGB ${ov.tag==='GEM'?'g':'b'}">${ov.tag}</b>`:''}${r.dbR&&r.db?` <b class="dyDB${dyDbOk(d,r)?'':' bad'}" title="Dealbreaker">&#128274; ${DY_MOTN[r.db.k]} ${r.db.g}+</b>`:''}</small></span><span class="st">${dyStars(r.st)}</span>
   <span class="mo">${r.mot.map(m=>`<span>${DY_MOTN[m]} <b>${dyGrade(dyFit(d,r,m))}</b></span>`).join('')}${r.off?'<span style="background:#1f3b73;color:#fff">OFFERED</span>':''}${r.nil?'<span style="background:#2e9d4f;color:#fff">NIL '+dyMoney(r.nil)+'</span>':''}${mine?'<span style="background:#2e9d4f;color:#fff">'+(dySg(r)?'SIGNED':'VERBAL')+'</span>':gone?'<span>'+(dySg(r)?'Signed with ':'Verbal to ')+dyAb(r.cm)+'</span>':r.cut?'<span style="background:#6b7280;color:#fff">DROPPED YOU</span>':'<span style="background:#eef1f6">'+dyFunTxt(d,r)+'</span>'}</span>
   <span class="mo" style="align-items:center"><span style="flex:1;background:none;padding:0"><span class="dyBar" style="display:block"><i style="width:${Math.round(r.i)}%"></i>${top?`<u style="left:${Math.round(top.i)}%"></u>`:''}</span></span><span>You ${Math.round(r.i)}${top?' &middot; '+dyAb(top.t)+' '+Math.round(top.i):''}</span></span></button>`}).join('')}</div>
  <div class="seaNote">Green bar: their interest in you. Red line: the best rival school. His list narrows to a TOP 5 after week 4 and a TOP 3 after week 7; drop out and he stops listening. He gives a verbal at 85+ interest with a 15-point lead (you must have offered); verbals can flip until he signs (early signing at the end of the regular season, the rest on signing day). OVR is a scouting estimate until you scout him fully. Tap a recruit to pitch.</div>`};
@@ -5254,7 +5281,7 @@ function dyRecruitCard(panel,api,d,id,o,msg,ok){const r=d.recP.find(x=>x.id===id
  const dbl=r.dbR?(r.db?`<div class="dyDBx${dyDbOk(d,r)?'':' bad'}">&#128274; <b>Dealbreaker:</b> ${DY_MOTN[r.db.k]} must be ${r.db.g} or better. You are ${dyGrade(dyFit(d,r,r.db.k))}.${dyDbOk(d,r)?' You clear it.':' His interest in you stops at 40 and you cannot make his top 3.'}</div>`:'<div class="dyDBx ok">No dealbreaker.</div>'):'<div class="dyDBx unk">Dealbreaker: unknown. Family outreach or Scout level 2 reveals it.</div>';
  const sch=[{t:d.ti,i:r.i,me:1,cut:r.cut}].concat(r.riv).sort((a,b)=>(a.cut?1:0)-(b.cut?1:0)||b.i-a.i);
  M.innerHTML=`<div><div class="hd"><h3>${esc(r.nm)} &middot; ${r.pos} &middot; <span style="color:#ffd54f">${dyStars(r.st)}</span></h3><button class="srBtn" id="dyRcX" style="background:rgba(0,0,0,.35);min-height:40px">Close</button></div><div class="bd">
-  <div style="font:800 12px Nunito;color:#5a6274">${esc(ftConf(r.cf).rg)} &middot; OVR ${ov.t}${ov.tag?` <b class="dyGB ${ov.tag==='GEM'?'g':'b'}">${ov.tag}</b>`:''} <small>(scouted ${dySc(r)}/3)</small> &middot; <b>${r.cut?'Dropped you':dyFunTxt(d,r)}</b> &middot; ${mine?'<b style="color:#2e7d32">'+(dySg(r)?'Signed with you':'Verbal to you (keep recruiting, he can flip)')+'</b>':gone?(dySg(r)?'Signed with ':'Verbal to ')+dyNm(r.cm):'Uncommitted'}</div>${dbl}
+  <div style="font:800 12px Nunito;color:#5a6274">${esc(ftConf(r.cf)?.sh||'Regional')} &middot; OVR ${ov.t}${ov.tag?` <b class="dyGB ${ov.tag==='GEM'?'g':'b'}">${ov.tag}</b>`:''} <small>(scouted ${dySc(r)}/3)</small> &middot; <b>${r.cut?'Dropped you':dyFunTxt(d,r)}</b> &middot; ${mine?'<b style="color:#2e7d32">'+(dySg(r)?'Signed with you':'Verbal to you (keep recruiting, he can flip)')+'</b>':gone?(dySg(r)?'Signed with ':'Verbal to ')+dyNm(r.cm):'Uncommitted'}</div>${dbl}
   <div class="seaH3">Your pitch grades <span style="font:700 11px Nunito;color:#5a6274">(highlighted = what matters to him, most important first)</span></div>
   <div class="dyGr">${DY_MOT.map(([k,n])=>`<div class="${r.mot.includes(k)?'hi':''}"><span>${r.mot.includes(k)?(r.mot.indexOf(k)+1)+'. ':''}${n}</span><b>${dyGrade(dyFit(d,r,k))}</b></div>`).join('')}</div>
   <div class="seaH3">His list <span style="font:700 11px Nunito;color:#5a6274">(${dyFunTxt(d,r)})</span></div><div class="dyList">${sch.map(v=>`<div class="dyRow ${v.me?'me':''}" style="${v.cut?'opacity:.45':''}"><span>${dyLg(v.t)}</span><span><span class="dyBar" style="display:block"><i style="width:${Math.round(v.i)}%;${v.me?'':'background:#c62828'}"></i></span><small>${v.me?'You':dyNm(v.t)} &middot; ${'\u2605'.repeat(d.pres[v.t])}${v.cut?' &middot; cut':''}</small></span><b>${Math.round(v.i)}</b></div>`).join('')}</div>
