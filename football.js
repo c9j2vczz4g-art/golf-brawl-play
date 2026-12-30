@@ -1,26 +1,26 @@
 /* Saturday Rivals - original college football for Game Clash. Built from agFB/src. */
 (function(){'use strict';
 /* ===== Saturday Rivals: original cartoon college football (window.__saturdayRivals) =====
-   Fictional city-named programs with familiar colours. No real schools, mascots, logos or music. */
+   College programs with simulated players, game-specific conferences and schedules. */
 const SRV={};
 /* v1 teams (until v10) are kept only to migrate old saves; the live list is filled from f_teams.js (FT_TEAMS) in f_ftbase.js */
 const TEAMS_V1=[
- {c:'Columbus',n:'Scarlet',a:'CLB',p:'#bb0000',s:'#a7b1b7',h:'#c9ced2',lg:['shield','C'],r:[88,86,84]},
- {c:'Ann Arbor',ms:'wolverine',n:'Gold',a:'AAG',p:'#00274c',s:'#ffcb05',h:'#00274c',lg:['circle','AA'],r:[87,85,84]},
- {c:'Tuscaloosa',ms:'elephant',n:'Crimson',a:'TUS',p:'#9e1b32',s:'#ffffff',h:'#9e1b32',lg:['round','T'],r:[89,85,90]},
- {c:'Athens',ms:'bulldog',n:'Red',a:'ATH',p:'#ba0c2f',s:'#111111',h:'#ba0c2f',lg:['oval','A'],r:[86,84,90]},
- {c:'Austin',ms:'longhorn',n:'Burnt Orange',a:'AUS',p:'#bf5700',s:'#ffffff',h:'#ffffff',lg:['star','A'],r:[85,86,82]},
- {c:'Baton Rouge',ms:'tiger',n:'Purple',a:'BTR',p:'#461d7c',s:'#fdd023',h:'#fdd023',lg:['diamond','BR'],r:[84,90,85]},
- {c:'South Bend',n:'Gold',a:'SBG',p:'#0c2340',s:'#c99700',h:'#c99700',lg:['shield','SB'],r:[83,82,86]},
- {c:'Eugene',n:'Green',a:'EUG',p:'#154733',s:'#fee123',h:'#154733',lg:['wing','E'],r:[86,92,79]},
- {c:'Norman',n:'Crimson',a:'NOR',p:'#841617',s:'#fdf9d8',h:'#841617',lg:['circle','N'],r:[90,84,80]},
- {c:'Upstate',n:'Orange',a:'UPS',p:'#f56600',s:'#522d80',h:'#f56600',lg:['diamond','U'],r:[84,85,85]},
- {c:'Happy Valley',n:'Blue',a:'HVB',p:'#041e42',s:'#ffffff',h:'#ffffff',lg:['round','HV'],r:[80,80,88]},
- {c:'Tallahassee',n:'Garnet',a:'TAL',p:'#782f40',s:'#ceb888',h:'#ceb888',lg:['spear','T'],r:[83,88,82]},
- {c:'Los Angeles',n:'Cardinal',a:'LAC',p:'#990000',s:'#ffc72c',h:'#990000',lg:['shield','LA'],r:[85,84,79]},
- {c:'Gainesville',ms:'gator',n:'Blue',a:'GNV',p:'#0021a5',s:'#fa4616',h:'#0021a5',lg:['oval','G'],r:[82,86,81]},
- {c:'Lincoln',n:'Red',a:'LIN',p:'#e41c38',s:'#f5f1e7',h:'#ffffff',lg:['block','L'],r:[78,80,83]},
- {c:'Knoxville',n:'Orange',a:'KNX',p:'#ff8200',s:'#ffffff',h:'#ffffff',lg:['check','K'],r:[82,82,82]}
+ {c:'Ohio State',n:'Buckeyes',a:'OSU',slot:'CLB',p:'#bb0000',s:'#a7b1b7',h:'#c9ced2',lg:['shield','OS'],r:[88,86,84]},
+ {c:'Michigan',n:'Wolverines',a:'MICH',slot:'AAG',p:'#00274c',s:'#ffcb05',h:'#00274c',lg:['shield','MI'],r:[87,85,84]},
+ {c:'Alabama',n:'Crimson Tide',a:'BAMA',slot:'TUS',p:'#9e1b32',s:'#ffffff',h:'#9e1b32',lg:['shield','BA'],r:[89,85,90]},
+ {c:'Georgia',n:'Bulldogs',a:'UGA',slot:'ATH',p:'#ba0c2f',s:'#111111',h:'#ba0c2f',lg:['shield','UG'],r:[86,84,90]},
+ {c:'Texas',n:'Longhorns',a:'TEX',slot:'AUS',p:'#bf5700',s:'#ffffff',h:'#ffffff',lg:['shield','TE'],r:[85,86,82]},
+ {c:'LSU',n:'Tigers',a:'LSU',slot:'BTR',p:'#461d7c',s:'#fdd023',h:'#fdd023',lg:['shield','LS'],r:[84,90,85]},
+ {c:'Notre Dame',n:'Fighting Irish',a:'ND',slot:'SBG',p:'#0c2340',s:'#c99700',h:'#c99700',lg:['shield','ND'],r:[83,82,86]},
+ {c:'Oregon',n:'Ducks',a:'ORE',slot:'EUG',p:'#154733',s:'#fee123',h:'#154733',lg:['shield','OR'],r:[86,92,79]},
+ {c:'Oklahoma',n:'Sooners',a:'OU',slot:'NOR',p:'#841617',s:'#fdf9d8',h:'#841617',lg:['shield','OU'],r:[90,84,80]},
+ {c:'Clemson',n:'Tigers',a:'CLEM',slot:'UPS',p:'#f56600',s:'#522d80',h:'#f56600',lg:['shield','CL'],r:[84,85,85]},
+ {c:'Penn State',n:'Nittany Lions',a:'PSU',slot:'HVB',p:'#041e42',s:'#ffffff',h:'#ffffff',lg:['shield','PS'],r:[80,80,88]},
+ {c:'Florida State',n:'Seminoles',a:'FSU',slot:'TAL',p:'#782f40',s:'#ceb888',h:'#ceb888',lg:['shield','FS'],r:[83,88,82]},
+ {c:'USC',n:'Trojans',a:'USC',slot:'LAC',p:'#990000',s:'#ffc72c',h:'#990000',lg:['shield','US'],r:[85,84,79]},
+ {c:'Florida',n:'Gators',a:'FLA',slot:'GNV',p:'#0021a5',s:'#fa4616',h:'#0021a5',lg:['shield','FL'],r:[82,86,81]},
+ {c:'Nebraska',n:'Cornhuskers',a:'NEB',slot:'LIN',p:'#e41c38',s:'#f5f1e7',h:'#ffffff',lg:['shield','NE'],r:[78,80,83]},
+ {c:'Tennessee',n:'Volunteers',a:'TENN',slot:'KNX',p:'#ff8200',s:'#ffffff',h:'#ffffff',lg:['shield','TE'],r:[82,82,82]}
 ];
 const TEAMS=[];
 const BOWLS=['Frosted Pastry Bowl','Cheddar Crunch Bowl'];
@@ -81,11 +81,7 @@ const PLAYS_D=[
  {id:'prev',n:'Prevent',d:'Three rush, everybody else deep. Keep it in front.',a:{DTR:['z',0,12],LBW:['z',-10,14],LBM:['z',0,16],LBS:['z',10,14],CBL:['z',-17,24],CBR:['z',17,24],FS:['z',-7,30],SS:['z',7,30]},al:{CBL:['X',10],CBR:['Z',10],FS:[-7,20],SS:[7,20],LBW:[-6,8],LBM:[0,9],LBS:[6,8]}}
 ];
 const PEN={fs:['False Start',5,'off'],off:['Offsides',5,'def'],hold:['Holding',10,'off'],dpi:['Pass Interference',15,'def'],dog:['Delay of Game',5,'off']};
-/* ===== Saturday Rivals: TEAMS module (f_teams.js) =====
-   64 college-town programs (same town and mascot type as real programs, original names/colours/art) in 8 regional conferences, procedural vector logos, Create-a-Team panel,
-   roster generator. Standalone: plain JS, no imports, every global is prefixed ft / FT_ so it can be
-   concatenated into football.js (inside the build IIFE) or loaded on its own (exports window.SRTeams).
-   No real school names, logos, wordmarks or slogans. Every city + nickname + colour combo is original. */
+/* College teams. Internal IDs preserve previous saves and rivalry links. */
 
 /* ---------- conferences ---------- */
 const FT_CONFS=[
@@ -99,80 +95,80 @@ const FT_CONFS=[
  {id:'pac',n:'Pacific Coast League',sh:'PAC COAST',rg:'West Coast & Desert Southwest',c:'#13294b'}
 ];
 /* [id, city, nickname, abbr, primary, secondary, accent, prestige 1-6, mascot, badge shape, logo style, stadium, capacity, home-field vibe]
-   Each program sits in a real college-football town with the same kind of mascot, but an original nickname word, shifted colours and an original drawing. */
+   Stable ids retain the previous save order. */
 const FT_RAW={
  mag:[
-  ['aub','Auburn','Prowlers','AUB','#2f4f7a','#d8642a','#f4f1e8',5,'cat','shield','mascot','Plains Oak Field',88000,'A war-cry flyover before kickoff and rolled oaks after every win'],
-  ['oxf','Oxford','Ridgebears','OXF','#b5263a','#8fb8de','#13294b',4,'bear','crest','mascot','Magnolia Grove Stadium',64000,'Bow ties, sundresses and tailgates under ten thousand tents'],
-  ['stk','Starkville','Mudhounds','STK','#6e1f2f','#c2c8cf','#ffffff',3,'hound','shield','mascot','Prairie Bell Field',61000,'Cowbells. So many cowbells. You will hear them in your sleep'],
-  ['fay','Fayetteville','Tuskers','FAY','#2b2d33','#b8202e','#ffffff',4,'boar','circle','mascot','Ozark Ridge Stadium',76000,'A whole state hollering the hog call in unison'],
-  ['cola','Columbia','Roosters','COL','#7d1f2b','#5a6470','#f4f1e8',4,'rooster','shield','mascot','Congaree Yard',80000,'A crowing anthem before kickoff and a stadium that sways'],
-  ['hat','Hattiesburg','Goldwings','HAT','#1d1f24','#e2a92b','#ffffff',2,'eagle','crest','mascot','Longleaf Rock',36000,'Pine-woods grit and a gold-clad student section'],
-  ['mob','Mobile','Spotcats','MOB','#163a6b','#c2283a','#ffffff',2,'cougar','hex','mascot','Bayfront Field',25000,'Gulf breeze, brass horns and a scrappy young program'],
-  ['try','Troy','Centurions','TRY','#a01c2c','#9aa4ae','#1d1f24',2,'gladiator','shield','mascot','Pike County Field',30000,'Shields up: a small-town crowd that plays giant-killer']],
+  ['aub','Auburn','Tigers','AUB','#0c2340','#e87722','#f4f1e8',5,'cat','shield','mascot','Plains Oak Field',88000,'A war-cry flyover before kickoff and rolled oaks after every win'],
+  ['oxf','Ole Miss','Rebels','MISS','#ce1126','#14213d','#13294b',4,'bear','crest','mascot','Magnolia Grove Stadium',64000,'Bow ties, sundresses and tailgates under ten thousand tents'],
+  ['stk','Mississippi State','Bulldogs','MSST','#660000','#c1c6c8','#ffffff',3,'hound','shield','mascot','Prairie Bell Field',61000,'Cowbells. So many cowbells. You will hear them in your sleep'],
+  ['fay','Arkansas','Razorbacks','ARK','#9d2235','#ffffff','#ffffff',4,'boar','circle','mascot','Ozark Ridge Stadium',76000,'A whole state hollering the hog call in unison'],
+  ['cola','South Carolina','Gamecocks','SC','#73000a','#000000','#f4f1e8',4,'rooster','shield','mascot','Congaree Yard',80000,'A crowing anthem before kickoff and a stadium that sways'],
+  ['hat','Southern Miss','Golden Eagles','USM','#101820','#ffab00','#ffffff',2,'eagle','crest','mascot','Longleaf Rock',36000,'Pine-woods grit and a gold-clad student section'],
+  ['mob','South Alabama','Jaguars','USA','#00205b','#bf0d3e','#ffffff',2,'cougar','hex','mascot','Bayfront Field',25000,'Gulf breeze, brass horns and a scrappy young program'],
+  ['try','Troy','Trojans','TROY','#8a2432','#b1b3b3','#1d1f24',2,'gladiator','shield','mascot','Pike County Field',30000,'Shields up: a small-town crowd that plays giant-killer']],
  sat:[
-  ['mia','Miami','Gales','MIA','#f27a2e','#00806b','#ffffff',5,'cyclone','circle','mascot','Biscayne Storm Bowl',65000,'Swagger, smoke and a tunnel run straight out of a hurricane'],
-  ['tpa','Tampa','Brahmas','TPA','#0b6b4a','#e6b33a','#ffffff',3,'bull','shield','mascot','Bayshore Field',65000,'Afternoon thunderstorms and a bull-horn salute on every big stop'],
-  ['orl','Orlando','Lancers','ORL','#202329','#cfb06a','#ffffff',4,'knight','crest','mascot','Lake Nona Castle Field',45000,'Theme-park town with a moat-deep home-field edge'],
-  ['atl','Atlanta','Stingers','ATL','#2a2d34','#e9b53a','#ffffff',4,'hornet','hex','mascot','Midtown Hive',55000,'Downtown skyline, a buzzing whistle and a vintage car on the sideline'],
-  ['boc','Boca Raton','Nightwings','BOC','#1b4f9c','#e24a3b','#ffffff',2,'owl','circle','mascot','Seabreeze Stadium',30000,'Ocean breeze, palm trees and night games that stay warm'],
-  ['sbo','Statesboro','Skyhunters','SBO','#13294b','#b9c3cc','#e2a92b',2,'eagle','shield','combo','Swamp Pine Field',25000,'Old-school option offense and an eagle flight before kickoff'],
-  ['grn','Greenville','Corsairs','GRN','#5b2c8a','#f0b429','#ffffff',3,'sailor','shield','mascot','Tobacco Dock Stadium',51000,'A cannon blast after every score and a crowd that loves an upset'],
-  ['boo','Boone','Ridgerunners','BOO','#3a3226','#e0b23a','#ffffff',3,'lumberjack','crest','mascot','Mountain Rock Field',30000,'Mile-high cold, a black-and-gold crowd and a famous giant-killing streak']],
+  ['mia','Miami','Hurricanes','MIA','#005030','#f47321','#ffffff',5,'cyclone','circle','mascot','Biscayne Storm Bowl',65000,'Swagger, smoke and a tunnel run straight out of a hurricane'],
+  ['tpa','South Florida','Bulls','USF','#006747','#cfc493','#ffffff',3,'bull','shield','mascot','Bayshore Field',65000,'Afternoon thunderstorms and a bull-horn salute on every big stop'],
+  ['orl','UCF','Knights','UCF','#121212','#ffc904','#ffffff',4,'knight','crest','mascot','Lake Nona Castle Field',45000,'Theme-park town with a moat-deep home-field edge'],
+  ['atl','Georgia Tech','Yellow Jackets','GT','#003057','#b3a369','#ffffff',4,'hornet','hex','mascot','Midtown Hive',55000,'Downtown skyline, a buzzing whistle and a vintage car on the sideline'],
+  ['boc','Florida Atlantic','Owls','FAU','#003366','#cc0000','#ffffff',2,'owl','circle','mascot','Seabreeze Stadium',30000,'Ocean breeze, palm trees and night games that stay warm'],
+  ['sbo','Georgia Southern','Eagles','GASO','#011e41','#ffffff','#e2a92b',2,'eagle','shield','combo','Swamp Pine Field',25000,'Old-school option offense and an eagle flight before kickoff'],
+  ['grn','East Carolina','Pirates','ECU','#592a8a','#fdc82f','#ffffff',3,'sailor','shield','mascot','Tobacco Dock Stadium',51000,'A cannon blast after every score and a crowd that loves an upset'],
+  ['boo','App State','Mountaineers','APP','#151515','#ffcc00','#ffffff',3,'lumberjack','crest','mascot','Mountain Rock Field',30000,'Mile-high cold, a black-and-gold crowd and a famous giant-killing streak']],
  brl:[
-  ['chh','Chapel Hill','Bighorns','CHH','#5b9bd5','#13294b','#ffffff',4,'ram','circle','mascot','Pine Hollow Stadium',50000,'Sky-blue Saturdays among the tall pines'],
-  ['ral','Raleigh','Howlers','RAL','#b52a2a','#2d2f35','#ffffff',4,'wolf','shield','mascot','Capital Den',57000,'A howling student section and a defense that hunts in packs'],
-  ['dur','Durham','Demons','DUR','#0a3d91','#b8c2cc','#ffffff',3,'devil','shield','mascot','Tobacco Road Field',40000,'A crowd better known for hoops that still brings the heat'],
-  ['bla','Blacksburg','Strutters','BLA','#5e1f3a','#e8812e','#ffffff',4,'turkey','shield','mascot','Ridgeback Valley Stadium',66000,'Sixty thousand fans jumping in unison when the heavy-metal intro hits'],
-  ['cvl','Charlottesville','Swordsmen','CVL','#26364f','#f28b30','#ffffff',3,'knight','shield','mascot','Lawn Hill Stadium',61000,'Sport coats, sabres and a polished college-town crowd'],
-  ['lou','Louisville','Redbirds','LOU','#24272d','#c4202f','#e6b33a',4,'cardinal','circle','mascot','Derby City Field',60000,'Horse-country hats and fireworks over the river'],
-  ['mgt','Morgantown','Ridgemen','MGT','#2c4a73','#d6a93a','#ffffff',4,'lumberjack','shield','mascot','Hilltop Holler Stadium',60000,'A sing-along country anthem and a couch-burning reputation'],
-  ['pit','Pittsburgh','Steelcats','PIT','#1e4fa3','#f2b42a','#ffffff',4,'cougar','crest','mascot','Steel Bluff Field',68000,'Steel-town toughness with a big-city stadium']],
+  ['chh','North Carolina','Tar Heels','UNC','#7bafd4','#13294b','#ffffff',4,'ram','circle','mascot','Pine Hollow Stadium',50000,'Sky-blue Saturdays among the tall pines'],
+  ['ral','NC State','Wolfpack','NCSU','#cc0000','#ffffff','#ffffff',4,'wolf','shield','mascot','Capital Den',57000,'A howling student section and a defense that hunts in packs'],
+  ['dur','Duke','Blue Devils','DUKE','#003087','#ffffff','#ffffff',3,'devil','shield','mascot','Tobacco Road Field',40000,'A crowd better known for hoops that still brings the heat'],
+  ['bla','Virginia Tech','Hokies','VT','#861f41','#e5751f','#ffffff',4,'turkey','shield','mascot','Ridgeback Valley Stadium',66000,'Sixty thousand fans jumping in unison when the heavy-metal intro hits'],
+  ['cvl','Virginia','Cavaliers','UVA','#232d4b','#e57200','#ffffff',3,'knight','shield','mascot','Lawn Hill Stadium',61000,'Sport coats, sabres and a polished college-town crowd'],
+  ['lou','Louisville','Cardinals','LOU','#ad0000','#111111','#e6b33a',4,'cardinal','circle','mascot','Derby City Field',60000,'Horse-country hats and fireworks over the river'],
+  ['mgt','West Virginia','Mountaineers','WVU','#002855','#eaaa00','#ffffff',4,'lumberjack','shield','mascot','Hilltop Holler Stadium',60000,'A sing-along country anthem and a couch-burning reputation'],
+  ['pit','Pitt','Panthers','PITT','#003594','#ffb81c','#ffffff',4,'cougar','crest','mascot','Steel Bluff Field',68000,'Steel-town toughness with a big-city stadium']],
  lks:[
-  ['mad','Madison','Diggers','MAD','#a6192e','#efe1c6','#2b2d33',5,'badger','shield','mascot','Lakeside Isthmus Stadium',80000,'The whole stadium jumps between the third and fourth quarters'],
-  ['eln','East Lansing','Legion','ELN','#1d4f36','#c0c8ce','#ffffff',4,'gladiator','shield','mascot','Red Cedar Coliseum',75000,'Bronze-statue pride and a cold-weather, smash-mouth defense'],
-  ['mpl','Minneapolis','Burrowers','MPL','#6b1f2e','#f0b429','#ffffff',3,'gopher','circle','mascot','Mississippi Bluff Field',50000,'Ski-pole tailgates and a battle for an old wooden axe'],
-  ['wla','West Lafayette','Steamers','WLA','#23262d','#c9a14a','#ffffff',3,'engineer','crest','mascot','Wabash Works Field',61000,'A giant bass drum and a habit of wrecking top-five teams'],
-  ['evn','Evanston','Lakecats','EVN','#3f2a6b','#b9a6dc','#ffffff',3,'cat','shield','mascot','Lakefront Ivy Field',47000,'Brainy and stubborn: a quiet crowd that gets loud late'],
-  ['cpk','College Park','Snappers','CPK','#b23a2a','#e6b33a','#24272d',3,'turtle','hex','mascot','Beltway Shell Stadium',51000,'Crab-shack tailgates and a flag-pattern student section'],
-  ['pis','Piscataway','Sentinels','PIS','#b3202a','#4a525c','#ffffff',2,'knight','shield','combo','Raritan Bank Field',52000,'The oldest game in the sport started near here, and they never let you forget it'],
-  ['cin','Cincinnati','Ridgecats','CIN','#d22630','#3a3f47','#ffffff',3,'bear','circle','mascot','Riverbend Bowl',40000,'A bowl dug into the city hills with skyline views']],
+  ['mad','Wisconsin','Badgers','WIS','#c5050c','#ffffff','#2b2d33',5,'badger','shield','mascot','Lakeside Isthmus Stadium',80000,'The whole stadium jumps between the third and fourth quarters'],
+  ['eln','Michigan State','Spartans','MSU','#18453b','#ffffff','#ffffff',4,'gladiator','shield','mascot','Red Cedar Coliseum',75000,'Bronze-statue pride and a cold-weather, smash-mouth defense'],
+  ['mpl','Minnesota','Golden Gophers','MINN','#7a0019','#ffcc33','#ffffff',3,'gopher','circle','mascot','Mississippi Bluff Field',50000,'Ski-pole tailgates and a battle for an old wooden axe'],
+  ['wla','Purdue','Boilermakers','PUR','#171717','#ceb888','#ffffff',3,'engineer','crest','mascot','Wabash Works Field',61000,'A giant bass drum and a habit of wrecking top-five teams'],
+  ['evn','Northwestern','Wildcats','NU','#4e2a84','#ffffff','#ffffff',3,'cat','shield','mascot','Lakefront Ivy Field',47000,'Brainy and stubborn: a quiet crowd that gets loud late'],
+  ['cpk','Maryland','Terrapins','MD','#e03a3e','#ffd520','#24272d',3,'turtle','hex','mascot','Beltway Shell Stadium',51000,'Crab-shack tailgates and a flag-pattern student section'],
+  ['pis','Rutgers','Scarlet Knights','RUT','#cc0033','#ffffff','#ffffff',2,'knight','shield','combo','Raritan Bank Field',52000,'The oldest game in the sport started near here, and they never let you forget it'],
+  ['cin','Cincinnati','Bearcats','CIN','#131313','#e00122','#ffffff',3,'bear','circle','mascot','Riverbend Bowl',40000,'A bowl dug into the city hills with skyline views']],
  bpr:[
-  ['stw','Stillwater','Wranglers','STW','#f07a22','#3b4048','#ffffff',4,'cowboy','shield','mascot','Prairie Ranch Stadium',60000,'Orange-out Saturdays, horse-drawn wagon and a pistol-fired kickoff'],
-  ['mhk','Manhattan','Prairiecats','MHK','#6a3a9c','#c9ced6','#ffffff',3,'cat','crest','mascot','Flint Hills Field',50000,'A purple-clad farm town where everyone knows the fight song'],
-  ['law','Lawrence','Skyjays','LAW','#1c4ea3','#e04a2f','#ffffff',3,'hawk','circle','mascot','Kaw River Field',47000,'A slow, eerie chant rolls down the hill and gives visitors chills'],
-  ['ame','Ames','Twisters','AME','#9e1b32','#e8a21c','#ffffff',3,'cyclone','shield','mascot','Prairie Wind Stadium',61000,'Corn-belt loyalty: they sell out even when the wind howls'],
-  ['icy','Iowa City','Talons','ICY','#24272d','#f2c230','#ffffff',4,'hawk','shield','mascot','Cornfield Canyon Stadium',69000,'Black-and-gold stripes in the stands and a wave to the kids next door'],
-  ['tul','Tulsa','Tempest','TUL','#1b3a6b','#d9a62e','#c8102e',2,'cyclone','hex','mascot','Oil Derrick Field',30000,'A small private-school crowd with a big-storm attitude'],
-  ['bou','Boulder','Stampede','BOU','#25282e','#d8b46a','#a7b1b7',3,'bison','shield','mascot','Flatirons Field',50000,'A live bison sprint before kickoff with the mountains behind'],
-  ['far','Fargo','Ironhide','FAR','#1d5e3a','#f2b42a','#ffffff',3,'bison','crest','mascot','Red River Dome',19000,'Indoors, sold out and the loudest little dome on the plains']],
+  ['stw','Oklahoma State','Cowboys','OKST','#fe5c00','#111111','#ffffff',4,'cowboy','shield','mascot','Prairie Ranch Stadium',60000,'Orange-out Saturdays, horse-drawn wagon and a pistol-fired kickoff'],
+  ['mhk','Kansas State','Wildcats','KSU','#512888','#d1d1d1','#ffffff',3,'cat','crest','mascot','Flint Hills Field',50000,'A purple-clad farm town where everyone knows the fight song'],
+  ['law','Kansas','Jayhawks','KU','#0051ba','#e8000d','#ffffff',3,'hawk','circle','mascot','Kaw River Field',47000,'A slow, eerie chant rolls down the hill and gives visitors chills'],
+  ['ame','Iowa State','Cyclones','ISU','#c8102e','#f1be48','#ffffff',3,'cyclone','shield','mascot','Prairie Wind Stadium',61000,'Corn-belt loyalty: they sell out even when the wind howls'],
+  ['icy','Iowa','Hawkeyes','IOWA','#111111','#ffcd00','#ffffff',4,'hawk','shield','mascot','Cornfield Canyon Stadium',69000,'Black-and-gold stripes in the stands and a wave to the kids next door'],
+  ['tul','Tulsa','Golden Hurricane','TLSA','#002d72','#c5b783','#c8102e',2,'cyclone','hex','mascot','Oil Derrick Field',30000,'A small private-school crowd with a big-storm attitude'],
+  ['bou','Colorado','Buffaloes','CU','#171717','#cfb87c','#a7b1b7',3,'bison','shield','mascot','Flatirons Field',50000,'A live bison sprint before kickoff with the mountains behind'],
+  ['far','North Dakota State','Bison','NDSU','#006a31','#ffc72c','#ffffff',3,'bison','crest','mascot','Red River Dome',19000,'Indoors, sold out and the loudest little dome on the plains']],
  lst:[
-  ['lbk','Lubbock','Plainsriders','LBK','#a8232d','#2b2e33','#c0c8ce',4,'horse','shield','mascot','Caprock Field',60000,'Tortillas fly and a masked rider charges across the field'],
-  ['wac','Waco','Grizzlies','WAC','#1f4d36','#f0b429','#ffffff',4,'bear','shield','mascot','Brazos Riverfront Stadium',45000,'A riverside stadium where fans boat in for kickoff'],
-  ['ftw','Fort Worth','Spikefrogs','FTW','#5e2a84','#b8c2cc','#ffffff',4,'frog','crest','mascot','Cowtown Field',45000,'Cowtown cool with a purple, hard-hitting defense'],
-  ['cst','College Station','Herders','CST','#6a1a2a','#d8c39a','#ffffff',5,'hound','shield','combo','Brazos Bonfire Field',102000,'Midnight yell practice and a hundred thousand standing for four quarters'],
-  ['hou','Houston','Shadowcats','HOU','#c62f2f','#b8c2cc','#ffffff',3,'cougar','circle','mascot','Bayou Pride Stadium',40000,'An air-raid offense and a big-city, big-play crowd'],
-  ['dal','Dallas','Stallions','DAL','#b5202e','#3b6ea5','#ffffff',3,'horse','shield','mascot','Boulevard Field',32000,'Big-money tailgates on the boulevard and a horse running the sideline'],
-  ['den','Denton','Skyhunters','DEN','#1f7a3e','#c0c8ce','#ffffff',2,'eagle','circle','mascot','Denton Square Field',30000,'A green wave crowd that yells louder than its size'],
-  ['smc','San Marcos','Hillcats','SMC','#5a1a2b','#d6b46a','#ffffff',2,'cougar','hex','mascot','River Spring Field',30000,'Hill-country springs and a rising young program']],
+  ['lbk','Texas Tech','Red Raiders','TTU','#cc0000','#111111','#c0c8ce',4,'horse','shield','mascot','Caprock Field',60000,'Tortillas fly and a masked rider charges across the field'],
+  ['wac','Baylor','Bears','BAY','#154734','#ffb81c','#ffffff',4,'bear','shield','mascot','Brazos Riverfront Stadium',45000,'A riverside stadium where fans boat in for kickoff'],
+  ['ftw','TCU','Horned Frogs','TCU','#4d1979','#a3a9ac','#ffffff',4,'frog','crest','mascot','Cowtown Field',45000,'Cowtown cool with a purple, hard-hitting defense'],
+  ['cst','Texas A&M','Aggies','TAMU','#500000','#ffffff','#ffffff',5,'hound','shield','combo','Brazos Bonfire Field',102000,'Midnight yell practice and a hundred thousand standing for four quarters'],
+  ['hou','Houston','Cougars','HOU','#c8102e','#ffffff','#ffffff',3,'cougar','circle','mascot','Bayou Pride Stadium',40000,'An air-raid offense and a big-city, big-play crowd'],
+  ['dal','SMU','Mustangs','SMU','#0033a0','#c8102e','#ffffff',3,'horse','shield','mascot','Boulevard Field',32000,'Big-money tailgates on the boulevard and a horse running the sideline'],
+  ['den','North Texas','Mean Green','UNT','#00853e','#ffffff','#ffffff',2,'eagle','circle','mascot','Denton Square Field',30000,'A green wave crowd that yells louder than its size'],
+  ['smc','Texas State','Bobcats','TXST','#501214','#8d734a','#ffffff',2,'cougar','hex','mascot','River Spring Field',30000,'Hill-country springs and a rising young program']],
  smt:[
-  ['boi','Boise','Steeds','BOI','#2a3a8c','#f2792b','#ffffff',4,'horse','crest','mascot','Snake River Field',36000,'A legendary blue-tinted field and trick plays on the big stage'],
-  ['pro','Provo','Pumas','PRO','#0f3f8c','#b8c2cc','#ffffff',4,'cougar','shield','mascot','Wasatch Mountain Field',63000,'A mountain bowl with a giant letter on the hillside'],
-  ['slc','Salt Lake City','Redtails','SLC','#c0202f','#2b2e33','#ffffff',4,'hawk','circle','mascot','Red Butte Field',51000,'A third-down stomp that rattles the whole canyon'],
-  ['lar','Laramie','Ranchhands','LAR','#4a3524','#e8b630','#ffffff',2,'cowboy','shield','mascot','High Plains Bowl',29000,'Seven thousand feet up, snow in October and a bucking-bronco pride'],
-  ['fco','Fort Collins','Ridgerams','FCO','#1e5a3c','#d8b46a','#ffffff',2,'ram','shield','mascot','Canyon Gate Stadium',36000,'An on-campus bowl with Rocky Mountain sunsets'],
-  ['abq','Albuquerque','Mesawolves','ABQ','#a3263a','#2fb5a8','#c0c8ce',2,'wolf','hex','mascot','Sandia Pit',39000,'Green-chile smoke and a sunken bowl called the pit'],
-  ['cos','Colorado Springs','Skyhawks','COS','#1f4fa3','#c0c8ce','#ffffff',3,'hawk','crest','combo','Front Range Field',46000,'Jet flyovers, a falcon flight and a triple-option offense'],
-  ['lgn','Logan','Bluebulls','LGN','#14284b','#7cc3e8','#ffffff',2,'bull','circle','mascot','Cache Valley Field',25000,'A student section that jumps on the bleachers all game']],
+  ['boi','Boise State','Broncos','BSU','#0033a0','#d64309','#ffffff',4,'horse','crest','mascot','Snake River Field',36000,'A legendary blue-tinted field and trick plays on the big stage'],
+  ['pro','BYU','Cougars','BYU','#002e5d','#ffffff','#ffffff',4,'cougar','shield','mascot','Wasatch Mountain Field',63000,'A mountain bowl with a giant letter on the hillside'],
+  ['slc','Utah','Utes','UTAH','#cc0000','#111111','#ffffff',4,'hawk','circle','mascot','Red Butte Field',51000,'A third-down stomp that rattles the whole canyon'],
+  ['lar','Wyoming','Cowboys','WYO','#492f24','#ffc425','#ffffff',2,'cowboy','shield','mascot','High Plains Bowl',29000,'Seven thousand feet up, snow in October and a bucking-bronco pride'],
+  ['fco','Colorado State','Rams','CSU','#1e4d2b','#c8c372','#ffffff',2,'ram','shield','mascot','Canyon Gate Stadium',36000,'An on-campus bowl with Rocky Mountain sunsets'],
+  ['abq','New Mexico','Lobos','UNM','#ba0c2f','#a7a8aa','#c0c8ce',2,'wolf','hex','mascot','Sandia Pit',39000,'Green-chile smoke and a sunken bowl called the pit'],
+  ['cos','Air Force','Falcons','AF','#003087','#8a8d8f','#ffffff',3,'hawk','crest','combo','Front Range Field',46000,'Jet flyovers, a falcon flight and a triple-option offense'],
+  ['lgn','Utah State','Aggies','USU','#0f2439','#a2aaad','#ffffff',2,'bull','circle','mascot','Cache Valley Field',25000,'A student section that jumps on the bleachers all game']],
  pac:[
-  ['sea','Seattle','Malamutes','SEA','#5a3594','#e8b630','#ffffff',5,'wolf','shield','mascot','Lakeside Sound Stadium',70000,'Boats tailgating on the lake and the loudest roof in the West'],
-  ['pul','Pullman','Prowlcats','PUL','#8c1d2c','#6b737c','#ffffff',3,'cougar','shield','mascot','Palouse Field',32000,'A wheat-country crowd that flies a flag at every pregame show'],
-  ['cor','Corvallis','Dambuilders','COR','#e8682a','#24272d','#ffffff',3,'beaver','circle','mascot','Willamette Lodge Field',35000,'Rain, sawdust and orange-out nights in the valley'],
-  ['brk','Berkeley','Kodiaks','BRK','#13294b','#f0b429','#ffffff',4,'bear','shield','mascot','Strawberry Canyon Field',63000,'A hillside bowl with a bay view and a notoriously wild band'],
-  ['wwd','Westwood','Sunbears','WWD','#3a8fd6','#f5c242','#ffffff',4,'bear','circle','mascot','Arroyo Bowl',88000,'Sunset over the mountains and an eight-clap chant'],
-  ['tem','Tempe','Scorchers','TEM','#9a1f33','#f2a51c','#ffffff',4,'devil','shield','mascot','Desert Butte Stadium',53000,'Night games that start at a hundred degrees and a pitchfork salute'],
-  ['tuc','Tucson','Desertcats','TUC','#b7263a','#2f4a6b','#ffffff',3,'cat','crest','mascot','Saguaro Bowl',50000,'Desert sunsets and a student section in red, white and blue'],
-  ['fre','Fresno','Hounddogs','FRE','#c33a2a','#2e4f8a','#ffffff',2,'hound','shield','mascot','Valley Dog Field',41000,'A farm-valley crowd that loves to beat a power-conference visitor']]
+  ['sea','Washington','Huskies','UW','#4b2e83','#b7a57a','#ffffff',5,'wolf','shield','mascot','Lakeside Sound Stadium',70000,'Boats tailgating on the lake and the loudest roof in the West'],
+  ['pul','Washington State','Cougars','WSU','#981e32','#a2aaad','#ffffff',3,'cougar','shield','mascot','Palouse Field',32000,'A wheat-country crowd that flies a flag at every pregame show'],
+  ['cor','Oregon State','Beavers','ORST','#dc4405','#111111','#ffffff',3,'beaver','circle','mascot','Willamette Lodge Field',35000,'Rain, sawdust and orange-out nights in the valley'],
+  ['brk','California','Golden Bears','CAL','#003262','#fdb515','#ffffff',4,'bear','shield','mascot','Strawberry Canyon Field',63000,'A hillside bowl with a bay view and a notoriously wild band'],
+  ['wwd','UCLA','Bruins','UCLA','#2774ae','#ffd100','#ffffff',4,'bear','circle','mascot','Arroyo Bowl',88000,'Sunset over the mountains and an eight-clap chant'],
+  ['tem','Arizona State','Sun Devils','ASU','#8c1d40','#ffc627','#ffffff',4,'devil','shield','mascot','Desert Butte Stadium',53000,'Night games that start at a hundred degrees and a pitchfork salute'],
+  ['tuc','Arizona','Wildcats','ARIZ','#0c234b','#ab0520','#ffffff',3,'cat','crest','mascot','Saguaro Bowl',50000,'Desert sunsets and a student section in red, white and blue'],
+  ['fre','Fresno State','Bulldogs','FRES','#db0032','#002e6d','#ffffff',2,'hound','shield','mascot','Valley Dog Field',41000,'A farm-valley crowd that loves to beat a power-conference visitor']]
 };
 /* rivalries [a, b, game, trophy]: mirror real regional pairings with original trophy names. The first pair per team sets team.rival; extra pairs are trophy games only. */
 const FT_RIVALS=[
@@ -423,7 +419,19 @@ function ftLetters(x,txt,cx,cy,fs,maxW,fill,rim,small){x.save();x.font='900 '+fs
  x.translate(cx,cy+(asc-des)/2);x.scale(sx,1);x.lineJoin='round';x.lineWidth=fs*(small?0.34:0.3);x.strokeStyle=FT_INK;x.strokeText(txt,0,0);
  x.lineWidth=fs*(small?0.17:0.15);x.strokeStyle=rim;x.strokeText(txt,0,0);x.fillStyle=fill;x.fillText(txt,0,0);x.restore()}
 /* main logo painter: x context, T team, cx/cy centre, R radius in px */
-function ftPaintLogo(x,T,cx,cy,R){const P=ftPal(T);const L=T.logo||{};const sh=FT_SHAPES.includes(L.sh)?L.sh:'shield';const st=FT_STYLES.includes(L.st)?L.st:'mascot';
+// Shared by menu cards, uniforms, scoreboards and midfield. Only built-in
+// programs carry a badge path, so custom teams retain their own designs.
+const collegeMarks=new Map();
+function collegeMark(T){
+ const path=T&&T.badge;
+ if(!path)return null;
+ if(!collegeMarks.has(path)){const im=new Image();im.src=path;collegeMarks.set(path,im)}
+ return collegeMarks.get(path);
+}
+function ftPaintLogo(x,T,cx,cy,R){
+ const im=collegeMark(T);
+ if(im&&im.complete&&im.naturalWidth){x.drawImage(im,cx-R,cy-R,R*2,R*2);return}
+ const P=ftPal(T);const L=T.logo||{};const sh=FT_SHAPES.includes(L.sh)?L.sh:'shield';const st=FT_STYLES.includes(L.st)?L.st:'mascot';
  const small=R<30;const ms=FT_MASCOTS[L.ms]?L.ms:'bull';x.save();x.translate(cx,cy);
  if(sh!=='none'){const lw=Math.max(1.2,R*0.06);
   ftShape(x,sh,R);x.fillStyle=FT_INK;x.fill();
@@ -445,7 +453,7 @@ function ftLogo(T,size,o){o=o||{};size=Math.max(8,Math.round(size||96));const dp
  if(o.url&&FT_LC[key])return FT_LC[key];
  const c=document.createElement('canvas');c.width=c.height=px;c.style.width=c.style.height=size+'px';const x=c.getContext('2d');
  ftPaintLogo(x,T,px/2,px/2,px*0.47);if(o.url){const u=c.toDataURL();FT_LC[key]=u;return u}return c}
-const ftLogoURL=(T,size)=>ftLogo(T,size,{url:true});
+const ftLogoURL=(T,size)=>T.badge||ftLogo(T,size,{url:true});
 const ftLogoImg=(T,size)=>`<img src="${ftLogoURL(T,size)}" width="${size}" height="${size}" alt="${ftEsc(T.city+' '+T.nick)}" style="display:block">`;
 /* helmet-decal version: mascot (or monogram) only, no badge */
 function ftDecal(T,size){return ftLogo(Object.assign({},T,{logo:Object.assign({},T.logo,{sh:'none',st:T.logo&&T.logo.st==='mono'?'mono':'mascot'})}),size)}
@@ -674,23 +682,24 @@ const FT_API={idmap:FT_IDMAP,confs:FT_CONFS,teams:FT_TEAMS,rivals:FT_RIVALS,masc
  createTeamUI:ftCreateTeamUI,validate:ftValidate,clean:ftCleanTeam,customList:ftCustomList,customSave:ftCustomSave,customUpsert:ftCustomUpsert,customRemove:ftCustomRemove,code:ftTeamCode,fromCode:ftTeamFromCode,
  roster:ftRoster,gameRoster:ftGameRoster,gameTeam:ftGameTeam,KEY:FT_KEY};
 try{if(typeof window!=='undefined')window.SRTeams=FT_API}catch(e){}
-/* ===== 64 fictional programs from f_teams.js replace the 16 v1 teams (TEAMS[0..63] = FT_TEAMS order).
+/* ===== 64 college programs from f_teams.js replace the 16 v1 teams (TEAMS[0..63] = FT_TEAMS order).
    teamKey(i) is a stable id for saves (FT id, custom id, 'lm:' team builder id, 'hs:' high school id); teamIdx(key) finds it again. ===== */
 FT_TEAMS.forEach(t=>TEAMS.push(ftGameTeam(t)));
-/* the 16 CLASSIC programs (v10 and earlier), restored exactly: same names, colours, logo marks, mascots and roster generator.
-   They sit at TEAMS[64..79] (CL_BASE), in two 8-team conferences for Season / Dynasty / Career league play, and in one CLASSIC tab in the menu.
+/* Featured college programs keep the original 16 save slots.
+   They sit at TEAMS[64..79] (CL_BASE), in two 8-team conferences for Season / Dynasty / Career league play, and in one FEATURED tab in the menu.
    Their ftT is only league data (conference, prestige, stadium) - logos and rosters stay on the classic path (T.cls). */
 const CL_BASE=TEAMS.length;
-const CL_CONFS=[{id:'cle',n:'Classic East',sh:'CLASSIC E',rg:'The original programs',c:'#b8860b',cls:1},{id:'clw',n:'Classic West',sh:'CLASSIC W',rg:'The original programs',c:'#8d6e00',cls:1}];
+const CL_CONFS=[{id:'cle',n:'Campus East',sh:'CAMPUS E',rg:'College football',c:'#b8860b',cls:1},{id:'clw',n:'Campus West',sh:'CAMPUS W',rg:'College football',c:'#8d6e00',cls:1}];
 const CL_EAST=['CLB','AAG','SBG','HVB','UPS','TAL','GNV','KNX'];
 FT_CONFS.unshift(...CL_CONFS);
 TEAMS_V1.forEach((o,k)=>{const G=JSON.parse(JSON.stringify(o));const avg=(o.r[0]+o.r[1]+o.r[2])/3;
- G.cls=1;G.v1k=k;G.ftT={id:'cl_'+o.a.toLowerCase(),city:o.c,nick:o.n,abbr:o.a,colors:[o.p,o.s,o.h],prestige:Math.max(2,Math.min(6,Math.round((avg-72)/3))),conf:CL_EAST.includes(o.a)?'cle':'clw',
-  stadium:{name:o.c+' Stadium',cap:Math.round((avg-60)*2)*1000+40000},vibe:'One of the original programs',rivalry:null,rival:'',cls:1,logo:{ms:o.ms||'',mono:o.lg[1]},uni:{helmet:'h',jersey:'p',pants:'w',mask:'k',stripe:'single'}};TEAMS.push(G)});
+ G.cls=1;G.v1k=k;G.ftT={id:'cl_'+o.slot.toLowerCase(),city:o.c,nick:o.n,abbr:o.a,colors:[o.p,o.s,o.h],prestige:Math.max(2,Math.min(6,Math.round((avg-72)/3))),conf:CL_EAST.includes(o.slot)?'cle':'clw',
+  stadium:{name:o.c+' Stadium',cap:Math.round((avg-60)*2)*1000+40000},vibe:'College football',rivalry:null,rival:'',cls:1,logo:{ms:o.ms||'',mono:o.lg[1]},uni:{helmet:'h',jersey:'p',pants:'w',mask:'k',stripe:'single'}};TEAMS.push(G)});
+for(const t of TEAMS)t.ftT.badge='img/cfb/'+t.a+'.png';
 const FT_BASE=TEAMS.length;/* league teams: 64 FT + 16 classic */
 /* rivalry trophy game between two TEAMS indices (FT_RIVALS pairs with a trophy, or a classic pair), or null */
 const CL_RIV=[['CLB','AAG','The Line Game','the Rust Bucket'],['TUS','BTR','The Bayou Brawl','the Iron Gator Tooth'],['ATH','GNV','The Riverbank Rumble','the Clay Bowl'],['AUS','NOR','The Red Dirt Rivalry','the Golden Spur'],['UPS','TAL','The Coastal Clash','the Lantern'],['SBG','LAC','The Coast to Coast','the Mariner Bell'],['EUG','LIN','The Plains to Pines','the Timber Axe'],['HVB','KNX','The Mountain Line','the Stone Boot']];
-function ftTrophy(i,j){const A=TEAMS[i],B=TEAMS[j];if(!A||!B||!A.ftT||!B.ftT)return null;if(A.cls&&B.cls){const r=CL_RIV.find(r=>r[0]===A.a&&r[1]===B.a||r[1]===A.a&&r[0]===B.a);return r?{name:r[2],trophy:r[3]}:null}
+function ftTrophy(i,j){const A=TEAMS[i],B=TEAMS[j];if(!A||!B||!A.ftT||!B.ftT)return null;if(A.cls&&B.cls){const r=CL_RIV.find(r=>r[0]===A.slot&&r[1]===B.slot||r[1]===A.slot&&r[0]===B.slot);return r?{name:r[2],trophy:r[3]}:null}
  const L=A.ftT.trophies||[];const t=L.find(x=>x.vs===B.ft);if(t)return{name:t.name,trophy:t.trophy};const rv=A.ftT.rivalry;return rv&&rv.vs===B.ft&&rv.trophy?{name:rv.name,trophy:rv.trophy}:null}
 /* team data v2 (real-college-town programs). Saves stamped with no ftv were made with the v1 list: their FT ids / indices go through FT_IDMAP once. */
 const FT_TV=2;
@@ -1316,14 +1325,14 @@ function otNext(S){const g=S.g;g.try=0;g.tryT=null;if(g.otI===0){g.otI=1;otPoss(
 function endGame(S){if(S.cfg.rtg&&typeof rtgEnd==='function')rtgEnd(S);const g=S.g;g.ph='end';g.phT=0;g.over=1;const w=g.sc[0]>g.sc[1]?0:g.sc[1]>g.sc[0]?1:-1;g.res={w};evt(S,'end',{w});say(S,w<0?'It ends in a tie.':'Final: '+team(S,w).c+' '+team(S,w).n+' wins it '+Math.max(g.sc[0],g.sc[1])+' to '+Math.min(g.sc[0],g.sc[1])+'!',1)}
 /* ================= RENDER (reads a sim state or a network snapshot) ================= */
 function cTex(w,h,dr){const c=document.createElement('canvas');c.width=w;c.height=h;dr(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;return t}
-function logoDraw(x,T,cx,cy,R){if(T&&T.ftT&&!T.cls){ftPaintLogo(x,T.ftT,cx,cy,R);return}if(T.cl&&clDraw(x,T,cx,cy,R))return;if(T.ms&&mascotDraw(x,T,cx,cy,R))return;/* original collegiate letter marks on the fictional city initials */const L=String(T.lg[1]||T.c[0]).slice(0,2);x.save();x.translate(cx,cy);x.lineJoin='miter';x.miterLimit=3;x.textAlign='center';x.textBaseline='middle';
+function logoDraw(x,T,cx,cy,R){if(T&&T.ftT){ftPaintLogo(x,T.ftT,cx,cy,R);return}if(T.cl&&clDraw(x,T,cx,cy,R))return;if(T.ms&&mascotDraw(x,T,cx,cy,R))return;/* original collegiate letter marks on the fictional city initials */const L=String(T.lg[1]||T.c[0]).slice(0,2);x.save();x.translate(cx,cy);x.lineJoin='miter';x.miterLimit=3;x.textAlign='center';x.textBaseline='middle';
  const two=L.length>1,fs=Math.round(R*(two?1.5:1.95));x.font='900 '+fs+'px "Rockwell","Roboto Slab","Georgia","Times New Roman",serif';
  const dark=shade(T.p,-55),glyph=(ch,ox,oy)=>{x.lineWidth=R*.34;x.strokeStyle=dark;x.strokeText(ch,ox,oy);x.lineWidth=R*.2;x.strokeStyle=T.s;x.strokeText(ch,ox,oy);x.fillStyle=T.p;x.fillText(ch,ox,oy)};
  const sx=Math.min(1,(R*1.9)/Math.max(1,x.measureText(L).width*(two?.78:1)));x.scale(sx,1);
  if(two){const w=x.measureText(L[0]).width*.36;glyph(L[0],-w,-R*.12);glyph(L[1],w,R*.2);x.save();x.beginPath();x.rect(-w*2.2,-R*1.2,w*2.2,R*.95);x.clip();glyph(L[0],-w,-R*.12);x.restore()}
  else{x.shadowColor='rgba(0,0,0,.35)';x.shadowOffsetY=R*.06;x.shadowBlur=R*.08;glyph(L,0,R*.06)}
  x.restore()}
-function logoSVG(T,sz){if(T&&T.ftT&&!T.cls)return `<img src="${ftLogoURL(T.ftT,sz<=34?48:96)}" width="${sz}" height="${sz}" alt="" style="display:block">`;const c=document.createElement('canvas');c.width=c.height=96;logoDraw(c.getContext('2d'),T,48,48,40);return `<img src="${c.toDataURL()}" width="${sz}" height="${sz}" alt="" style="display:block">`}
+function logoSVG(T,sz){if(T&&T.ftT)return `<img src="${ftLogoURL(T.ftT,sz<=34?48:96)}" width="${sz}" height="${sz}" alt="" style="display:block">`;const c=document.createElement('canvas');c.width=c.height=96;logoDraw(c.getContext('2d'),T,48,48,40);return `<img src="${c.toDataURL()}" width="${sz}" height="${sz}" alt="" style="display:block">`}
 function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(2,devicePixelRatio||1));if(T3.SRGBColorSpace)R.outputColorSpace=T3.SRGBColorSpace;
  const SC=new T3.Scene;const TM=[TEAMS[cfg.t[0]],TEAMS[cfg.t[1]]];if(cfg.custom)cfg.custom.forEach((c,i)=>{if(c)TM[i]=c});
  SC.background=cTex(4,256,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1b2c5c');gr.addColorStop(.55,'#5d7fc4');gr.addColorStop(1,'#f2b37a');x.fillStyle=gr;x.fillRect(0,0,w,h)});
@@ -2718,7 +2727,7 @@ const CSS=`#srv{position:absolute;inset:0;font-family:Nunito,system-ui,sans-seri
 #srv button{pointer-events:auto;font-family:Nunito,system-ui,sans-serif;cursor:pointer}
 .srBug{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45);font-weight:900;white-space:nowrap;max-width:calc(100vw - 230px)}
 .srBug .tm{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;font-size:15px;min-width:92px}
-.srBug .tm img{width:26px;height:26px}.srBug .tm .srSc{font-size:22px;margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums}
+.srBug .tm img{background:white;border-radius:5px;width:26px;height:26px}.srBug .tm .srSc{font-size:22px;margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums}
 .srBug .tm.pos .srAb:after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffe14d;margin-left:5px;vertical-align:middle}
 .srBug .mid{background:#10141e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2px 10px;font-size:13px;min-width:84px}
 .srBug .mid b{font-size:17px;font-variant-numeric:tabular-nums}
@@ -2767,7 +2776,7 @@ const CSS=`#srv{position:absolute;inset:0;font-family:Nunito,system-ui,sans-seri
 .srTabs{display:flex;gap:6px;flex-wrap:wrap}.srTabs button{min-height:34px;border:0;border-radius:9px;padding:0 12px;font:900 13px Nunito;background:#e8ecf3;color:#1d2433}.srTabs button.on{background:#1d2433;color:#fff}
 .srBtn{min-height:46px;border:0;border-radius:13px;padding:0 18px;font:900 16px Nunito;color:#fff;background:#1d2b4a;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .srTeams{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}@media (max-width:700px){.srTeams{grid-template-columns:repeat(4,1fr)}}
-.srTeam{border:3px solid transparent;border-radius:12px;padding:5px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font:900 11px/1.1 Nunito;text-align:center;min-height:64px}.srTeam img{width:40px;height:40px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.srTeam{min-width:0;overflow-wrap:anywhere;border:3px solid transparent;border-radius:12px;padding:5px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font:900 11px/1.1 Nunito;text-align:center;min-height:64px}.srTeam img{width:40px;height:40px;box-sizing:border-box;padding:3px;background:#fff;border-radius:10px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .srTeam.sel{border-color:#1d2433;box-shadow:0 0 0 3px #ffe14d}.srTeam small{font:800 10px Nunito;opacity:.85}
 .srNetRow{margin-top:10px;padding-top:10px;border-top:2px solid #e8ecf3}.srNetRow input{width:92px;min-height:36px;border:2px solid #cfd6e3;border-radius:9px;padding:0 10px;font:900 16px Nunito;letter-spacing:3px;text-transform:uppercase;color:#1d2433}
 .srOpt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:900 13px Nunito;margin:6px 0}.srOpt button{min-height:36px;border:0;border-radius:9px;padding:0 12px;font:900 13px Nunito;background:#e8ecf3;color:#1d2433}.srOpt button.on{background:#1d2433;color:#fff}
@@ -2995,7 +3004,9 @@ function srvOverlay(title,onExit){let o=document.getElementById('axO');if(o)o.re
  const ld=document.createElement('div');ld.textContent='Loading '+title+'...';ld.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:900 26px Nunito,system-ui';hud.appendChild(ld);document.body.appendChild(o);return{o,cv,hud,ld,x}}
 const SRV_PREF=(()=>{try{return JSON.parse(localStorage.getItem('srv_pref')||'{}')}catch(e){return{}}})();
 const savePref=()=>{try{localStorage.setItem('srv_pref',JSON.stringify(SRV_PREF))}catch(e){}};
-function saturdayRivals(opts){opts=opts||{};if(SRV_LIVE){try{SRV_LIVE.kill()}catch(e){}}
+function saturdayRivals(opts){opts=opts||{};
+ for(const t of TEAMS)if(t.ftT&&t.ftT.badge)collegeMark(t.ftT);
+ if(SRV_LIVE){try{SRV_LIVE.kill()}catch(e){}}
  let run=true,view=null,S=null,raf=0;const offs=[];const on=(t,e,f,o)=>{t.addEventListener(e,f,o);offs.push(()=>t.removeEventListener(e,f,o))};
  try{if(window.GBX){GBX.gm='fb'}}catch(e){}
  const NETH=opts.net||null;/* phase 2 hooks */
@@ -3034,7 +3045,7 @@ function saturdayRivals(opts){opts=opts||{};if(SRV_LIVE){try{SRV_LIVE.kill()}cat
     <div class="srOpt">You play: ${[['b','Both sides'],['o','Offense only'],['d','Defense only']].map(([k,l])=>`<button data-pm="${k}" class="${(SRV_PREF.pm||'b')===k?'on':''}" title="${k==='b'?'Play every snap':k==='o'?'Your defense is simmed, you play every offensive drive':'Your offense is simmed, you play every defensive drive'}">${l}</button>`).join('')}</div>
     <div class="srOpt srNetRow">Play a friend online: <button id="srHost" style="background:#1f3b73;color:#fff">Host a match</button><span style="color:#5a6274">or</span><input id="srJoinC" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="srJoin" style="background:#2e9d4f;color:#fff">Join</button></div>
     ${lobN?`<div style="font:800 12.5px Nunito;color:#1f3b73">${lobN} friend${lobN>1?'s are':' is'} in your party lobby. Host a match and they get an invite.</div>`:''}
-    <div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">80 programs: the 16 originals in the CLASSIC tab plus 64 more in 8 conferences. Every program, nickname, colour and logo is made up for this game.</div></div></div></div>`;
+    <div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">80 college programs · Simulated rosters and regional conferences · Unofficial fan game</div></div></div></div>`;
    panel.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>{my=+b.dataset.my;if(op===my)op=srvNxT(my);paint()});
    panel.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{op=+b.dataset.op;if(op===my)my=srvNxT(op);paint()});
    panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=+b.dataset.q;paint()});panel.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{SRV_PREF.pm=b.dataset.pm==='b'?undefined:b.dataset.pm;savePref();paint()});panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;paint()});
@@ -3887,7 +3898,7 @@ const FTP_CSS=`.ftTabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none
 @media (max-height:460px){#ftcWrap{padding:52px 6px 6px}#ftcWrap .ftcHost{height:100%}}`;
 function ftPickCss(){if(document.getElementById('ftpCss'))return;const st=document.createElement('style');st.id='ftpCss';st.textContent=FTP_CSS;(document.getElementById('srv')||document.body).appendChild(st)}
 /* the team grid for the setup menu: one tab per conference + Custom; every group is in the DOM, the tab only toggles which one shows */
-function srvPick(sel,dk){try{ftPickCss()}catch(e){}const cur=SRV_CF[dk]||ftGrp(sel)||FT_CONFS[0].id;const groups=[['cls','CLASSIC','#b8860b','The original 16 programs']].concat(FT_CONFS.filter(c=>!c.cls).map(c=>[c.id,c.sh,c.c,c.n+' &middot; '+c.rg])).concat([['cus','CUSTOM','#ef6c00','Your own programs']]);
+function srvPick(sel,dk){try{ftPickCss()}catch(e){}const cur=SRV_CF[dk]||ftGrp(sel)||FT_CONFS[0].id;const groups=[['cls','FEATURED','#b8860b','16 featured college programs']].concat(FT_CONFS.filter(c=>!c.cls).map(c=>[c.id,c.sh,c.c,c.n+' &middot; '+c.rg])).concat([['cus','CUSTOM','#ef6c00','Your own programs']]);
  const card=(T,i)=>`<button class="srTeam${i===sel?' sel':''}" data-${dk}="${i}" style="background:linear-gradient(160deg,${T.p},${shade(T.p,-30)})">${logoSVG(T,52)}<span>${esc(T.c)}</span><small>${esc(T.n)}</small></button>`;
  const tabs=`<div class="ftTabs" data-ft="${dk}">${groups.map(g=>`<button data-cf="${g[0]}" class="${g[0]===cur?'on':''}" style="${g[0]===cur?'background:'+g[2]:''}"><i style="background:${g[2]}"></i>${g[1]}</button>`).join('')}</div>`;
  const grids=groups.map(g=>{const L=[];TEAMS.forEach((T,i)=>{if(ftGrp(i)===g[0])L.push(card(T,i))});if(g[0]==='cus')L.push(`<button class="srTeam ftMk" data-mk="${dk}"><b>+</b>Create a Team</button>`);
@@ -3899,7 +3910,7 @@ function ftCreate(panel,api,dk){ftPickCss();api.panelKey='menu';
 (()=>{const m0=SRVX.menu;SRVX.menu=(panel,api,get)=>{m0(panel,api,get);try{
  panel.querySelectorAll('.ftTabs').forEach(tb=>{const dk=tb.dataset.ft;const wrap=tb.parentNode;tb.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{const v=b.dataset.cf;SRV_CF[dk]=v;
   tb.querySelectorAll('[data-cf]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.style.background=on?x.querySelector('i').style.background:''});
-  let n=tb.nextElementSibling;const g=FT_CONFS.find(c=>c.id===v);if(n&&n.dataset.cn)n.innerHTML=v==='cls'?'<b>CLASSIC</b> The original 16 programs':g?`<b>${esc(g.sh)}</b> ${esc(g.n)} &middot; ${esc(g.rg)}`:'<b>CUSTOM</b> Your own programs';
+  let n=tb.nextElementSibling;const g=FT_CONFS.find(c=>c.id===v);if(n&&n.dataset.cn)n.innerHTML=v==='cls'?'<b>FEATURED</b> 16 featured college programs':g?`<b>${esc(g.sh)}</b> ${esc(g.n)} &middot; ${esc(g.rg)}`:'<b>CUSTOM</b> Your own programs';
   while(n&&n.dataset){if(n.dataset.cg)n.classList.toggle('on',n.dataset.cg===v);else if(!n.dataset.cn)break;n=n.nextElementSibling}})});
  panel.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const o=get();Object.assign(SRV_PREF,{t:o.my,o:o.op,q:o.q,d:o.d});savePref();ftCreate(panel,api,b.dataset.mk)});
  const lm=panel.querySelector('#lmOpen');if(lm)lm.textContent='Classic logo maker';
