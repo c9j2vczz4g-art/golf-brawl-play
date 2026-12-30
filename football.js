@@ -1170,7 +1170,7 @@ function physics(S,IN,pre){const g=S.g,pl=g.play;for(const p of S.P)p.hIn=0;
   if(!S.cfg.lock&&ev.selp!=null&&p.tm!==(carrier(S)||{tm:-1}).tm&&p.tm===pl.d){selectD(S,c,ev.selp|0)}
   const q=S.P[c.pid];const mag=hyp(inp.mx||0,inp.mz||0);const car=carrier(S)===q;
   if(!q.st&&!(q.mv&&(q.mv.k==='dive'||q.mv.k==='juke'&&q.mv.t<0.25))){
-   if(mag>0.12){let sp=maxSp(q)*(inp.spr&&q.stam>0.05?1:0.8);if(q.role==='QB'&&carrier(S)===q&&!pl.scr&&pl.k==='pass')sp*=0.85;q.dvx=inp.mx/Math.max(1,mag)*sp;q.dvz=inp.mz/Math.max(1,mag)*sp;q.hIn=1}
+   if(mag>0.12){let sp=maxSp(q)*(inp.spr&&q.stam>0.05?1.1:0.92);if(q.role==='QB'&&carrier(S)===q&&!pl.scr&&pl.k==='pass')sp*=0.85;q.dvx=inp.mx/Math.max(1,mag)*sp;q.dvz=inp.mz/Math.max(1,mag)*sp;q.hIn=1}
    else if(car&&!(pl.k==='run'&&pl.t<0.6&&q.job&&q.job.t==='carry')&&!autoRet(S,c,q)){q.dvx=q.dvz=0;q.hIn=0}else q.hIn=0;
    if(mag>0.12){(pl.tch=pl.tch||{})[c.id]=1}
    if(inp.spr&&mag>0.12){q.stam=Math.max(0,q.stam-DT*0.16);q.spr=1}else q.spr=0}
@@ -1192,7 +1192,7 @@ function physics(S,IN,pre){const g=S.g,pl=g.play;for(const p of S.P)p.hIn=0;
   /* engaged defenders crawl */if(p.engN>0){const b=S.P[p.eng];const dn=p.engN>1?0.07:0.2;p.dvx*=dn;p.dvz*=dn;if(b&&b.job&&g.play&&(g.play.k==='run'||runMode(S,carrier(S)))){const A=g.A[b.tm];const dr=clamp((b.r.blk-p.r.str)/30+0.9+(p.engN>1?0.6:0),0.2,1.8);p.dvz+=A*dr;
      if(g.play.k==='run'&&g.play.oP.run&&b.tm===g.play.o){const hp=g.play.oP.run.p;const hL=hp[hp.length-1][0];const qL=fromW(S,b.tm,g.play.los,g.hash,p.x,p.z).L;const sg=qL>=hL?1:-1;p.dvx+=-A*sg*1.3}}
    p.sh+=DT*(p.shR||0.6);if(p.sh>1.6)shed(S,p)}
-  const ac=13*p.r.acc*(p.mv&&p.mv.k==='juke'?2:1)*(S.cfg.wx?wxTrac(S):1);let ex=p.dvx-p.vx,ez=p.dvz-p.vz;const el=hyp(ex,ez),mx=ac*DT;if(S.cfg.wx)wxSlip(S,p,el,hyp(p.vx,p.vz));if(el>mx){ex*=mx/el;ez*=mx/el}p.vx+=ex;p.vz+=ez;
+  const ac=(p.hIn?15:13)*p.r.acc*(p.mv&&p.mv.k==='juke'?2:1)*(S.cfg.wx?wxTrac(S):1);let ex=p.dvx-p.vx,ez=p.dvz-p.vz;const el=hyp(ex,ez),mx=ac*DT;if(S.cfg.wx)wxSlip(S,p,el,hyp(p.vx,p.vz));if(el>mx){ex*=mx/el;ez*=mx/el}p.vx+=ex;p.vz+=ez;
   /* near the end line / sideline: players without the ball brake smoothly instead of running into the wall */if(Math.abs(p.z)>58.6&&p.z*p.vz>0&&S.B.c!==p.i){const k=clamp((60-Math.abs(p.z))/1.4,0,1);p.vz*=k*k;if(p.dvz*p.z>0)p.dvz=p.vz}if(Math.abs(p.x)>HW-1&&p.x*p.vx>0&&S.B.c!==p.i){const k=clamp((HW+0.3-Math.abs(p.x))/1.3,0,1);p.vx*=k*k}
   p.x+=p.vx*DT;p.z+=p.vz*DT;ezWall(p);
   const sp=hyp(p.vx,p.vz);if(p.fq!=null&&sp<1){p.f=angLerp(p.f,p.fq,0.15)}else if(sp>0.6)p.f=angLerp(p.f,Math.atan2(p.vx,p.vz),0.25);p.fq=null;
@@ -3065,7 +3065,7 @@ function saturdayRivals(opts){opts=opts||{};if(SRV_LIVE){try{SRV_LIVE.kill()}cat
  function press(k){const g=S.g;const E=ev();
   if(k==='shift'||k==='r'){/* sprint is a tap toggle (no holding Shift: avoids Sticky Keys and Shift+key mixups); resets every play */sprT=sprT?0:1;return}
   if(g.ph==='replay'&&(k===' '||k==='enter')){E.skip=1;return}
-  if(S.cfg.lock&&g.ph==='live'&&g.play&&g.play.o===me.tm&&me.pid>=0&&S.B.c!==me.pid&&(k===' '||k==='e'||k==='c')){if(S.B.st==='air'&&S.B.tgt===me.pid)E.dive=1;else E.cfb=1;return}
+  if(S.cfg.lock&&g.ph==='live'&&g.play&&g.play.o===me.tm&&me.pid>=0&&S.B.c!==me.pid&&(k===' '||k==='e'||k==='c')){if(!g.play.thrown&&S.B.st==='held')E.cfb=1;return}
   if(k===' '){if(g.ph==='pre'){if(g.km&&g.km.hum&&g.play&&g.play.o===me.tm)E.kick=1;else E.snap=1}else E.spin=1}
   if(k==='enter'&&g.ph==='pre')E.snap=1;
   if(k==='b'||k==='tab')E.sw=1;if(k==='x')E.dive=1;if(k==='q')E.juke=1;if(k==='e')E.juke=-1;if(k==='f')E.stiff=1;
@@ -3256,7 +3256,7 @@ function saturdayRivals(opts){opts=opts||{};if(SRV_LIVE){try{SRV_LIVE.kill()}cat
    else if(!car&&(pl.k==='ko'||pl.oP&&(pl.oP.k==='punt'||pl.oP.k==='fg'))&&!(st.B.st==='held'&&st.P[st.B.c]&&st.P[st.B.c].tm!==mp.tm)){/* kick in the air / punt + FG flight / coverage before the catch: nothing to press yet */L=[];hint=''}
    else if(car){L=touch?['spr:SPRINT','juke:JUKE','dive:DIVE']:['spr:SPRINT','juke:JUKE','spin:SPIN','stiff:STIFF ARM','dive:DIVE'];hint='<b>Shift</b> / <b>R</b> sprint on/off &middot; <b>Q/E</b> juke &middot; <b>Space</b> spin &middot; <b>F</b> stiff arm &middot; <b>X</b> dive'}
    else if(S.cfg.lock&&mp.tm===pl.o){/* Prospect Path skill player without the ball: run the route (or let it run itself), call for it, then catch */const air=st.B.st==='air'&&st.B.kind==='pass';
-    if(air&&st.B.tgt===mp.i){L=['spr:SPRINT','dive:CATCH'];hint='<b>X</b> / <b>Space</b> go up for the CATCH'}else if(!pl.thrown&&st.B.st==='held'&&st.P[st.B.c]&&st.P[st.B.c].role==='QB'&&mp.role!=='QB'&&/^(RB|X|Z|S|TE)$/.test(mp.role)){L=pl.cfb&&pl.cfb.i===mp.i?['spr:SPRINT']:['spr:SPRINT','cfb:CALL FOR BALL'];hint='Stick off = run the route &middot; <b>E</b> / <b>Space</b> call for the ball when you are open'}else{L=['spr:SPRINT'];hint='<b>WASD</b> block or chase the play &middot; <b>Shift</b> sprint'}}
+    if(air&&st.B.tgt===mp.i){L=['spr:SPRINT','dive:CATCH'];hint='<b>X</b> dive for the catch'}else if(!pl.thrown&&st.B.st==='held'&&st.P[st.B.c]&&st.P[st.B.c].role==='QB'&&mp.role!=='QB'&&/^(RB|X|Z|S|TE)$/.test(mp.role)){L=pl.cfb&&pl.cfb.i===mp.i?['spr:SPRINT']:['spr:SPRINT','cfb:CALL FOR BALL'];hint='Stick off = run the route &middot; <b>Space</b> call for the ball when you are open'}else{L=['spr:SPRINT'];hint='<b>WASD</b> block or chase the play &middot; <b>Shift</b> sprint'}}
    else if(S.cfg.lock&&mp.tm!==pl.o){L=touch?(st.B.st==='air'&&st.B.kind==='pass'?['spr:SPRINT','spin:SWAT','dive:TACKLE']:hitsBtns(st,mp)?['spr:SPRINT','rush:RUSH MOVE','dive:TACKLE']:['spr:SPRINT','dive:TACKLE']):(hitsBtns(st,mp)||['spr:SPRINT','dive:TACKLE','hit:HIT']).concat(st.B.st==='air'?['spin:SWAT']:[]);hint='You play your position only &middot; <b>X</b> dive tackle &middot; <b>C</b> hit stick'+(st.B.st==='air'?' &middot; <b>Space</b> swat':'')}
    else if(mp.tm!==(pl.o)||st.B.st==='held'&&st.P[st.B.c]&&st.P[st.B.c].tm!==mp.tm){if(touch){/* phone: keep it to sprint + two context buttons */L=st.B.st==='air'&&st.B.kind==='pass'?['spr:SPRINT','spin:SWAT','sw:SWITCH']:hitsBtns(st,mp)?['spr:SPRINT','rush:RUSH MOVE','dive:TACKLE']:['spr:SPRINT','dive:TACKLE','sw:SWITCH']}else{L=hitsBtns(st,mp)||['spr:SPRINT','sw:SWITCH','dive:TACKLE','hit:HIT'];if(st.B.st==='air')L.push('spin:SWAT')}hint='<b>Shift</b> / <b>R</b> sprint on/off &middot; <b>B</b> switch &middot; <b>X</b> dive tackle &middot; <b>C</b> hit stick'+hitsHint(mp,0)+(st.B.st==='air'?' &middot; <b>Space</b> swat':'')}
    else{L=['spr:SPRINT','dive:DIVE'];hint='<b>X</b> diving catch'}}
