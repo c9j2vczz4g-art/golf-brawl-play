@@ -87,15 +87,17 @@ const PEN={fs:['False Start',5,'off'],off:['Offsides',5,'def'],hold:['Holding',1
 // Football membership for the 2026 season, including football-only members.
 // Source: https://site.api.espn.com/apis/v2/sports/football/college-football/standings?season=2026
 const FT_CONFS=[
- {"id": "sec", "n": "Southeastern Conference", "sh": "SEC", "c": "#154f94", "rg": "2026 · 13 in game", "schools": ["ARK", "AUB", "BAMA", "FLA", "LSU", "MISS", "MSST", "OU", "SC", "TAMU", "TENN", "TEX", "UGA"]},
- {"id": "bigten", "n": "Big Ten Conference", "sh": "Big Ten", "c": "#0076ae", "rg": "2026 · 16 in game", "schools": ["IOWA", "MD", "MICH", "MINN", "MSU", "NEB", "NU", "ORE", "OSU", "PSU", "PUR", "RUT", "UCLA", "USC", "UW", "WIS"]},
+ {"id": "sec", "n": "Southeastern Conference", "sh": "SEC", "c": "#154f94", "rg": "2026 · 16 in game", "schools": ["ARK", "AUB", "BAMA", "FLA", "LSU", "MISS", "MIZ", "MSST", "OU", "SC", "TAMU", "TENN", "TEX", "UGA", "UK", "VAN"]},
+ {"id": "bigten", "n": "Big Ten Conference", "sh": "Big Ten", "c": "#0076ae", "rg": "2026 · 18 in game", "schools": ["ILL", "IOWA", "IU", "MD", "MICH", "MINN", "MSU", "NEB", "NU", "ORE", "OSU", "PSU", "PUR", "RUT", "UCLA", "USC", "UW", "WIS"]},
  {"id": "big12", "n": "Big 12 Conference", "sh": "Big 12", "c": "#aa122a", "rg": "2026 · 16 in game", "schools": ["ARIZ", "ASU", "BAY", "BYU", "CIN", "CU", "HOU", "ISU", "KSU", "KU", "OKST", "TCU", "TTU", "UCF", "UTAH", "WVU"]},
- {"id": "acc", "n": "Atlantic Coast Conference", "sh": "ACC", "c": "#16294e", "rg": "2026 · 13 in game", "schools": ["CAL", "CLEM", "DUKE", "FSU", "GT", "LOU", "MIA", "NCSU", "PITT", "SMU", "UNC", "UVA", "VT"]},
- {"id": "pac-12", "n": "Pac-12 Conference", "sh": "Pac-12", "c": "#124467", "rg": "2026 · 7 in game", "schools": ["BSU", "CSU", "FRES", "ORST", "TXST", "USU", "WSU"]},
- {"id": "american", "n": "American Conference", "sh": "American", "c": "#9d1735", "rg": "2026 · 5 in game", "schools": ["ECU", "FAU", "TLSA", "UNT", "USF"]},
- {"id": "mountainwest", "n": "Mountain West Conference", "sh": "Mountain West", "c": "#502a84", "rg": "2026 · 4 in game", "schools": ["AF", "NDSU", "UNM", "WYO"]},
- {"id": "sunbelt", "n": "Sun Belt Conference", "sh": "Sun Belt", "c": "#103c60", "rg": "2026 · 5 in game", "schools": ["APP", "GASO", "TROY", "USA", "USM"]},
- {"id": "ind", "n": "FBS Independents", "sh": "Independent", "c": "#866220", "rg": "2026 · 1 in game", "schools": ["ND"]}
+ {"id": "acc", "n": "Atlantic Coast Conference", "sh": "ACC", "c": "#16294e", "rg": "2026 · 17 in game", "schools": ["BC", "CAL", "CLEM", "DUKE", "FSU", "GT", "LOU", "MIA", "NCSU", "PITT", "SMU", "STAN", "SYR", "UNC", "UVA", "VT", "WAKE"]},
+ {"id": "pac-12", "n": "Pac-12 Conference", "sh": "Pac-12", "c": "#124467", "rg": "2026 · 8 in game", "schools": ["BSU", "CSU", "FRES", "ORST", "SDSU", "TXST", "USU", "WSU"]},
+ {"id": "american", "n": "American Conference", "sh": "American", "c": "#9d1735", "rg": "2026 · 14 in game", "schools": ["ARMY", "CLT", "ECU", "FAU", "MEM", "NAVY", "RICE", "TEM", "TLSA", "TULN", "UAB", "UNT", "USF", "UTSA"]},
+ {"id": "mountainwest", "n": "Mountain West Conference", "sh": "Mountain West", "c": "#502a84", "rg": "2026 · 10 in game", "schools": ["AF", "HAW", "NDSU", "NEV", "NIU", "SJSU", "UNLV", "UNM", "UTEP", "WYO"]},
+ {"id": "sunbelt", "n": "Sun Belt Conference", "sh": "Sun Belt", "c": "#103c60", "rg": "2026 · 14 in game", "schools": ["APP", "ARST", "CCU", "GASO", "GAST", "JMU", "LT", "MRSH", "ODU", "TROY", "UL", "ULM", "USA", "USM"]},
+ {"id": "mac", "n": "Mid-American Conference", "sh": "MAC", "c": "#244785", "schools": ["AKR", "BALL", "BGSU", "BUFF", "CMU", "EMU", "KENT", "M-OH", "MASS", "OHIO", "SAC", "TOL", "WMU"], "rg": "2026 · 13 in game"},
+ {"id": "cusa", "n": "Conference USA", "sh": "CUSA", "c": "#a42c33", "schools": ["DEL", "FIU", "JXST", "KENN", "LIB", "MOST", "MTSU", "NMSU", "SHSU", "WKU"], "rg": "2026 · 10 in game"},
+ {"id": "ind", "n": "FBS Independents", "sh": "Independent", "c": "#866220", "rg": "2026 · 2 in game", "schools": ["CONN", "ND"]}
 ];
 const ftLeague=abbr=>FT_CONFS.find(c=>c.schools.includes(abbr)).id;
 /* [id, city, nickname, abbr, primary, secondary, accent, prestige 1-6, mascot, badge shape, logo style, stadium, capacity, home-field vibe]
@@ -172,10 +174,75 @@ const FT_RAW={
   ['wwd','UCLA','Bruins','UCLA','#2774ae','#ffd100','#ffffff',4,'bear','circle','mascot','Arroyo Bowl',88000,'Sunset over the mountains and an eight-clap chant'],
   ['tem','Arizona State','Sun Devils','ASU','#8c1d40','#ffc627','#ffffff',4,'devil','shield','mascot','Desert Butte Stadium',53000,'Night games that start at a hundred degrees and a pitchfork salute'],
   ['tuc','Arizona','Wildcats','ARIZ','#0c234b','#ab0520','#ffffff',3,'cat','crest','mascot','Saguaro Bowl',50000,'Desert sunsets and a student section in red, white and blue'],
-  ['fre','Fresno State','Bulldogs','FRES','#db0032','#002e6d','#ffffff',2,'hound','shield','mascot','Valley Dog Field',41000,'A farm-valley crowd that loves to beat a power-conference visitor']]
+  ['fre','Fresno State','Bulldogs','FRES','#db0032','#002e6d','#ffffff',2,'hound','shield','mascot','Valley Dog Field',41000,'A farm-valley crowd that loves to beat a power-conference visitor']],
+ extra:[
+  ["fbs2636", "UTSA", "Roadrunners", "UTSA", "#0c2340", "#f15a22", "#ffffff", 3, "bull", "shield", "mono", "Alamodome", 65000, "Alamodome"],
+  ["fbs235", "Memphis", "Tigers", "MEM", "#004991", "#8e908f", "#ffffff", 4, "bull", "shield", "mono", "Simmons Bank Liberty Stadium", 58000, "Simmons Bank Liberty Stadium"],
+  ["fbs349", "Army", "Black Knights", "ARMY", "#000000", "#d3bc8d", "#ffffff", 3, "bull", "shield", "mono", "Michie Stadium", 38000, "Michie Stadium"],
+  ["fbs5", "UAB", "Blazers", "UAB", "#1a5632", "#fdb913", "#ffffff", 2, "bull", "shield", "mono", "Protective Stadium", 47000, "Protective Stadium"],
+  ["fbs2655", "Tulane", "Green Wave", "TULN", "#006747", "#418fde", "#ffffff", 4, "bull", "shield", "mono", "Yulman Stadium", 30000, "Yulman Stadium"],
+  ["fbs2426", "Navy", "Midshipmen", "NAVY", "#00225b", "#b5a67c", "#ffffff", 3, "bull", "shield", "mono", "Navy-Marine Corps Memorial Stadium", 34000, "Navy-Marine Corps Memorial Stadium"],
+  ["fbs218", "Temple", "Owls", "TEM", "#a41e35", "#ffffff", "#ffffff", 2, "bull", "shield", "mono", "Lincoln Financial Field", 69000, "Lincoln Financial Field"],
+  ["fbs242", "Rice", "Owls", "RICE", "#00205b", "#c1c6c8", "#ffffff", 2, "bull", "shield", "mono", "Rice Stadium", 47000, "Rice Stadium"],
+  ["fbs2429", "Charlotte", "49ers", "CLT", "#005035", "#a49665", "#ffffff", 2, "bull", "shield", "mono", "Jerry Richardson Stadium", 15000, "Jerry Richardson Stadium"],
+  ["fbs154", "Wake Forest", "Demon Deacons", "WAKE", "#ceb888", "#2c2a29", "#ffffff", 3, "bull", "shield", "mono", "Allegacy Federal Credit Union Stadium", 31000, "Allegacy Federal Credit Union Stadium"],
+  ["fbs24", "Stanford", "Cardinal", "STAN", "#8c1515", "#ffffff", "#ffffff", 3, "bull", "shield", "mono", "Stanford Stadium", 50000, "Stanford Stadium"],
+  ["fbs103", "Boston College", "Eagles", "BC", "#8c2232", "#dbcca6", "#ffffff", 3, "bull", "shield", "mono", "Alumni Stadium", 44500, "Alumni Stadium"],
+  ["fbs183", "Syracuse", "Orange", "SYR", "#000e54", "#ff431b", "#ffffff", 3, "bull", "shield", "mono", "JMA Wireless Dome", 43000, "JMA Wireless Dome"],
+  ["fbs84", "Indiana", "Hoosiers", "IU", "#970310", "#ffffff", "#ffffff", 6, "bull", "shield", "mono", "Memorial Stadium", 53000, "Memorial Stadium"],
+  ["fbs356", "Illinois", "Fighting Illini", "ILL", "#ff5f05", "#13294b", "#ffffff", 4, "bull", "shield", "mono", "Memorial Stadium", 60670, "Memorial Stadium"],
+  ["fbs2335", "Liberty", "Flames", "LIB", "#0a254e", "#b72025", "#ffffff", 3, "bull", "shield", "mono", "Williams Stadium", 25000, "Williams Stadium"],
+  ["fbs55", "Jacksonville State", "Gamecocks", "JXST", "#cc0000", "#000000", "#ffffff", 3, "bull", "shield", "mono", "AmFirst Stadium", 24000, "AmFirst Stadium"],
+  ["fbs2393", "Middle Tennessee", "Blue Raiders", "MTSU", "#036eb7", "#ffffff", "#ffffff", 2, "bull", "shield", "mono", "Floyd Stadium", 31000, "Floyd Stadium"],
+  ["fbs338", "Kennesaw State", "Owls", "KENN", "#fdbb30", "#0b1315", "#ffffff", 2, "bull", "shield", "mono", "Fifth Third Stadium", 11000, "Fifth Third Stadium"],
+  ["fbs48", "Delaware", "Blue Hens", "DEL", "#00539f", "#ffd200", "#ffffff", 2, "bull", "shield", "mono", "Delaware Stadium", 18000, "Delaware Stadium"],
+  ["fbs2229", "Florida International", "Panthers", "FIU", "#091f3f", "#c3993f", "#ffffff", 2, "bull", "shield", "mono", "Pitbull Stadium", 20000, "Pitbull Stadium"],
+  ["fbs98", "Western Kentucky", "Hilltoppers", "WKU", "#e13a3e", "#ffffff", "#ffffff", 3, "bull", "shield", "mono", "Houchens Industries–L.T. Smith Stadium", 22000, "Houchens Industries–L.T. Smith Stadium"],
+  ["fbs2623", "Missouri State", "Bears", "MOST", "#5e0009", "#ffffff", "#ffffff", 2, "bull", "shield", "mono", "Plaster Stadium", 17500, "Plaster Stadium"],
+  ["fbs166", "New Mexico State", "Aggies", "NMSU", "#7e141b", "#231f20", "#ffffff", 2, "bull", "shield", "mono", "Aggie Memorial Stadium", 28000, "Aggie Memorial Stadium"],
+  ["fbs2534", "Sam Houston", "Bearkats", "SHSU", "#f56423", "#ffffff", "#ffffff", 2, "bull", "shield", "mono", "Bowers Stadium", 14000, "Bowers Stadium"],
+  ["fbs41", "UConn", "Huskies", "CONN", "#0c2340", "#a2aaad", "#ffffff", 3, "bull", "shield", "mono", "Rentschler Field", 40000, "Rentschler Field"],
+  ["fbs2649", "Toledo", "Rockets", "TOL", "#0b2240", "#ffcd00", "#ffffff", 3, "bull", "shield", "mono", "Glass Bowl", 26000, "Glass Bowl"],
+  ["fbs193", "Miami (OH)", "RedHawks", "M-OH", "#c41230", "#ffffff", "#ffffff", 3, "bull", "shield", "mono", "Yager Stadium", 24000, "Yager Stadium"],
+  ["fbs195", "Ohio", "Bobcats", "OHIO", "#154734", "#ffffff", "#ffffff", 3, "bull", "shield", "mono", "Peden Stadium", 24000, "Peden Stadium"],
+  ["fbs2084", "Buffalo", "Bulls", "BUFF", "#005bbb", "#ffffff", "#ffffff", 2, "bull", "shield", "mono", "UB Stadium", 29000, "UB Stadium"],
+  ["fbs2711", "Western Michigan", "Broncos", "WMU", "#532e1f", "#f1c500", "#ffffff", 3, "bull", "shield", "mono", "Waldo Stadium", 30000, "Waldo Stadium"],
+  ["fbs113", "Massachusetts", "Minutemen", "MASS", "#881c1c", "#ffffff", "#ffffff", 1, "bull", "shield", "mono", "McGuirk Alumni Stadium", 17000, "McGuirk Alumni Stadium"],
+  ["fbs2117", "Central Michigan", "Chippewas", "CMU", "#4c0027", "#fbab18", "#ffffff", 2, "bull", "shield", "mono", "Kelly/Shorts Stadium", 30000, "Kelly/Shorts Stadium"],
+  ["fbs2199", "Eastern Michigan", "Eagles", "EMU", "#006938", "#ffffff", "#ffffff", 2, "bull", "shield", "mono", "Rynearson Stadium", 30000, "Rynearson Stadium"],
+  ["fbs189", "Bowling Green", "Falcons", "BGSU", "#fd5000", "#4f2c1d", "#ffffff", 2, "bull", "shield", "mono", "Doyt Perry Stadium", 24000, "Doyt Perry Stadium"],
+  ["fbs2309", "Kent State", "Golden Flashes", "KENT", "#002664", "#eaab00", "#ffffff", 1, "bull", "shield", "mono", "Dix Stadium", 25000, "Dix Stadium"],
+  ["fbs2050", "Ball State", "Cardinals", "BALL", "#ba0c2f", "#ffffff", "#ffffff", 2, "bull", "shield", "mono", "Scheumann Stadium", 22000, "Scheumann Stadium"],
+  ["fbs2006", "Akron", "Zips", "AKR", "#041e42", "#c5b783", "#ffffff", 1, "bull", "shield", "mono", "InfoCision Stadium", 30000, "InfoCision Stadium"],
+  ["fbs16", "Sacramento State", "Hornets", "SAC", "#00573C", "#cdb97d", "#ffffff", 2, "bull", "shield", "mono", "Hornet Stadium", 21000, "Hornet Stadium"],
+  ["fbs2439", "UNLV", "Rebels", "UNLV", "#cf0a2c", "#cac8c8", "#ffffff", 4, "bull", "shield", "mono", "Allegiant Stadium", 65000, "Allegiant Stadium"],
+  ["fbs2440", "Nevada", "Wolf Pack", "NEV", "#041e42", "#8a8d8f", "#ffffff", 2, "bull", "shield", "mono", "Mackay Stadium", 27000, "Mackay Stadium"],
+  ["fbs23", "San José State", "Spartans", "SJSU", "#0038a8", "#ffb81a", "#ffffff", 2, "bull", "shield", "mono", "CEFCU Stadium", 18000, "CEFCU Stadium"],
+  ["fbs62", "Hawai'i", "Rainbow Warriors", "HAW", "#005737", "#000000", "#ffffff", 3, "bull", "shield", "mono", "Clarence T.C. Ching Athletics Complex", 17000, "Clarence T.C. Ching Athletics Complex"],
+  ["fbs2459", "Northern Illinois", "Huskies", "NIU", "#c8102e", "#000000", "#ffffff", 3, "bull", "shield", "mono", "Huskie Stadium", 23000, "Huskie Stadium"],
+  ["fbs2638", "UTEP", "Miners", "UTEP", "#ff8200", "#041e42", "#ffffff", 2, "bull", "shield", "mono", "Sun Bowl", 46000, "Sun Bowl"],
+  ["fbs21", "San Diego State", "Aztecs", "SDSU", "#a6192e", "#000000", "#ffffff", 3, "bull", "shield", "mono", "Snapdragon Stadium", 35000, "Snapdragon Stadium"],
+  ["fbs96", "Kentucky", "Wildcats", "UK", "#0033a0", "#ffffff", "#ffffff", 4, "bull", "shield", "mono", "Kroger Field", 61000, "Kroger Field"],
+  ["fbs142", "Missouri", "Tigers", "MIZ", "#f1b82d", "#000000", "#ffffff", 4, "bull", "shield", "mono", "Faurot Field", 62000, "Faurot Field"],
+  ["fbs238", "Vanderbilt", "Commodores", "VAN", "#000000", "#cfae70", "#ffffff", 4, "bull", "shield", "mono", "FirstBank Stadium", 40000, "FirstBank Stadium"],
+  ["fbs256", "James Madison", "Dukes", "JMU", "#450084", "#cbb677", "#ffffff", 4, "bull", "shield", "mono", "Bridgeforth Stadium", 25000, "Bridgeforth Stadium"],
+  ["fbs276", "Marshall", "Thundering Herd", "MRSH", "#00b140", "#000000", "#ffffff", 3, "bull", "shield", "mono", "Joan C. Edwards Stadium", 38000, "Joan C. Edwards Stadium"],
+  ["fbs2247", "Georgia State", "Panthers", "GAST", "#0039a6", "#ffffff", "#ffffff", 2, "bull", "shield", "mono", "Center Parc Stadium", 25000, "Center Parc Stadium"],
+  ["fbs324", "Coastal Carolina", "Chanticleers", "CCU", "#006f71", "#a27752", "#ffffff", 3, "bull", "shield", "mono", "Brooks Stadium", 21000, "Brooks Stadium"],
+  ["fbs295", "Old Dominion", "Monarchs", "ODU", "#003768", "#a1d2f1", "#ffffff", 3, "bull", "shield", "mono", "S.B. Ballard Stadium", 22000, "S.B. Ballard Stadium"],
+  ["fbs309", "Louisiana", "Ragin' Cajuns", "UL", "#ce181e", "#000000", "#ffffff", 3, "bull", "shield", "mono", "Cajun Field", 30000, "Cajun Field"],
+  ["fbs2348", "Louisiana Tech", "Bulldogs", "LT", "#003087", "#cb333b", "#ffffff", 2, "bull", "shield", "mono", "Joe Aillet Stadium", 28000, "Joe Aillet Stadium"],
+  ["fbs2032", "Arkansas State", "Red Wolves", "ARST", "#cc092f", "#000000", "#ffffff", 2, "bull", "shield", "mono", "Centennial Bank Stadium", 30000, "Centennial Bank Stadium"],
+  ["fbs2433", "UL Monroe", "Warhawks", "ULM", "#840029", "#fdb913", "#ffffff", 2, "bull", "shield", "mono", "Malone Stadium", 30000, "Malone Stadium"]
+ ]
 };
 /* rivalries [a, b, game, trophy]: mirror real regional pairings with original trophy names. The first pair per team sets team.rival; extra pairs are trophy games only. */
 const FT_RIVALS=[
+ ['fbs349','fbs2426','Army–Navy Game','Thompson Cup'],
+ ['fbs84','wla','Indiana–Purdue','Old Oaken Bucket'],
+ ['fbs356','evn','Illinois–Northwestern','Land of Lincoln Trophy'],
+ ['fbs24','brk','Big Game','Stanford Axe'],
+ ['fbs96','lou','Kentucky–Louisville','Governor’s Cup'],
  ['oxf','stk','The Magnolia Brawl','The Magnolia Bell'],['aub','try','The Alabama Plains Game',''],['fay','cola','The Ozark-Palmetto Game',''],['hat','mob','The Gulf Pines Game',''],['aub','cola','The Iron Gin Classic','The Iron Gin'],
  ['tpa','orl','The I-4 Clash','The Citrus Cannon'],['sbo','boo','The Old Hate','The Longleaf Lantern'],['mia','boc','The Gold Coast Game',''],['atl','grn','The Piedmont Pirate Game',''],
  ['bla','cvl','The Shenandoah Showdown','The Shenandoah Cup'],['mgt','pit','The Backyard Bash','The Coal Lantern'],['chh','ral','The Triangle Game',''],['dur','lou','The Bluegrass Devil Game',''],
@@ -652,7 +719,40 @@ const FT_RT={QB:[6.9,.8,55,40,88,40,20,30,85,60],RB:[8.6,1,62,70,20,40,20,55,70,
  DE:[7.65,.9,82,20,5,80,30,30,70,50],DT:[6.6,.75,90,20,5,80,25,30,70,40],LB:[7.9,.94,74,40,5,85,63,40,77,54],CB:[9.1,1.08,45,62,5,62,86,25,75,70],S:[8.7,1.01,55,59,5,79,78,25,79,61],K:[6.5,.7,40,20,5,20,10,10,60,20],P:[6.8,.75,45,30,40,25,10,10,60,30]};
 const FT_RK=['spd','acc','str','cat','thr','tak','cov','blk','awr','elu'];
 const FT_CLS=['FR','SO','JR','SR'];
-function ftRoster(team,seed){const T=typeof team==='string'?ftTeam(team):team;if(!T)return null;const pr=Math.max(1,Math.min(6,T.prestige|0||3));
+// Position templates define the gameplay scale. Production is based on yards,
+// touchdowns, tackles, sacks, passes defended and kicking, not an official grade.
+function ftRoster(team,seed){
+ const T=typeof team==='string'?ftTeam(team):team, rows=window.cfbRosters?.[T?.espn];
+ if(!rows)return ftGeneratedRoster(team,seed);
+ const players=[],depth={};
+ const needed={QB:1,RB:1,WR:3,TE:1,OL:5,DE:2,DT:2,LB:3,CB:2,S:2,K:1,P:1};
+ for(const [j,row] of rows.entries()){
+  const [name,pos,jersey,h,w,yr,prod,listed]=row,base=FT_RT[pos];
+  if(!base)continue;
+  const hw=FT_HW[pos],ht=h||hw[0],wt=w||hw[2],size=clamp((wt-(hw[2]+hw[3])/2)/30,-1,1);
+  const experience=2*(yr-1),floor=55+T.prestige*3+experience;
+  const ovr=clamp(Math.round(prod>0?Math.max(floor,68+T.prestige+prod*.7):floor+(pos==='OL'||pos==='P'?5:0)),45,98);
+  const r={},d=ovr-78;
+  FT_RK.forEach((k,i)=>{
+   if(k==='spd'||k==='acc')r[k]=+(base[i]*(1+d/310-size*.025)).toFixed(2);
+   else r[k]=clamp(Math.round(base[i]+d*.68+(k==='str'?size*5:k==='elu'?-size*3:0)),5,99);
+  });
+  const num=jersey??(j%100);
+  players.push({id:T.id+'_p'+j,name,first:name.split(' ')[0],last:name.split(' ').slice(1).join(' '),pos,listed,num,yr,cls:FT_CLS[yr-1],ht,wt,r,stars:clamp(Math.round((ovr-48)/10),1,5),ovr,prod});
+ }
+ let fallback;
+ const starters=[];
+ for(const [pos] of FT_POS){
+  const list=players.filter(p=>p.pos===pos).sort((a,b)=>b.ovr-a.ovr||b.prod-a.prod);
+  while(list.length<needed[pos]){
+   fallback=fallback||ftGeneratedRoster(T,1);
+   const p=fallback.players.filter(p=>p.pos===pos)[list.length];p.ovr=50;p.fill=true;players.push(p);list.push(p);
+  }
+  depth[pos]=list.map(p=>p.id);starters.push(...list.slice(0,needed[pos]));
+ }
+ return {team:T.id,seed,players,depth,size:players.length,ovr:Math.round(starters.reduce((n,p)=>n+p.ovr,0)/starters.length)};
+}
+function ftGeneratedRoster(team,seed){const T=typeof team==='string'?ftTeam(team):team;if(!T)return null;const pr=Math.max(1,Math.min(6,T.prestige|0||3));
  const rng=ftRng(ftHash((T.id||T.city)+'|'+(seed|0)));const gauss=()=>(rng()+rng()+rng()-1.5)*1.15;
  const FN=(typeof DR_FN!=='undefined'&&DR_FN.length>20)?FT_FN.concat(DR_FN):FT_FN,LN=(typeof DR_LN!=='undefined'&&DR_LN.length>20)?FT_LN.concat(DR_LN):FT_LN;
  const usedN={},usedNm={};const players=[];let pid=0;
@@ -672,7 +772,7 @@ function ftRoster(team,seed){const T=typeof team==='string'?ftTeam(team):team;if
  return{team:T.id,seed:seed|0,players,depth,ovr:ovrT,size:players.length}}
 /* convert to the sim's roster shape ({o:[11],d:[11],k,p} of {num,r,role,nm}) keyed like OKEYS / DKEYS */
 function ftGameRoster(R){if(!R)return null;const by=id=>R.players.find(p=>p.id===id);const g=(pos,k)=>by(R.depth[pos][k]||R.depth[pos][0]);
- const m=(p,role)=>({num:p.num,r:Object.assign({},p.r),role,nm:p.name,ftId:p.id});
+ const m=(p,role)=>({num:p.num,r:Object.assign({},p.r),role,nm:p.name,ftId:p.id,ht:p.ht,wt:p.wt,ovr:p.ovr});
  const oMap=[['QB','QB',0],['RB','RB',0],['X','WR',0],['Z','WR',1],['S','WR',2],['TE','TE',0],['LT','OL',0],['LG','OL',2],['C','OL',4],['RG','OL',3],['RT','OL',1]];
  const dMap=[['DEL','DE',0],['DTL','DT',0],['DTR','DT',1],['DER','DE',1],['LBW','LB',1],['LBM','LB',0],['LBS','LB',2],['CBL','CB',0],['CBR','CB',1],['FS','S',0],['SS','S',1]];
  return{o:oMap.map(([role,pos,k])=>m(g(pos,k),role)),d:dMap.map(([role,pos,k])=>m(g(pos,k),role)),k:m(g('K',0),'K'),p:m(g('P',0),'P')}}
@@ -688,7 +788,7 @@ const FT_API={idmap:FT_IDMAP,confs:FT_CONFS,teams:FT_TEAMS,rivals:FT_RIVALS,masc
 try{if(typeof window!=='undefined')window.SRTeams=FT_API}catch(e){}
 /* ===== 64 college programs from f_teams.js replace the 16 v1 teams (TEAMS[0..63] = FT_TEAMS order).
    teamKey(i) is a stable id for saves (FT id, custom id, 'lm:' team builder id, 'hs:' high school id); teamIdx(key) finds it again. ===== */
-FT_TEAMS.forEach(t=>TEAMS.push(ftGameTeam(t)));
+FT_TEAMS.slice(0,64).forEach(t=>TEAMS.push(ftGameTeam(t)));
 // Keep the last 16 indices stable for existing saves.
 const CL_BASE=TEAMS.length;
 TEAMS_V1.forEach((o,k)=>{const G=JSON.parse(JSON.stringify(o));const avg=(o.r[0]+o.r[1]+o.r[2])/3;
@@ -696,6 +796,64 @@ TEAMS_V1.forEach((o,k)=>{const G=JSON.parse(JSON.stringify(o));const avg=(o.r[0]
   stadium:{name:o.c+' Stadium',cap:Math.round((avg-60)*2)*1000+40000},vibe:'College football',rivalry:null,rival:'',cls:1,logo:{ms:o.ms||'',mono:o.lg[1]},uni:{helmet:'h',jersey:'p',pants:'w',mask:'k',stripe:'single'}};TEAMS.push(G)});
 // Home venue and helmet/pants palette keyed by scoreboard abbreviation.
 const collegeKits={
+ "UTSA": ["Alamodome", "pw"],
+ "MEM": ["Simmons Bank Liberty Stadium", "gw"],
+ "ARMY": ["Michie Stadium", "ss"],
+ "UAB": ["Protective Stadium", "pw"],
+ "TULN": ["Yulman Stadium", "ww"],
+ "NAVY": ["Navy-Marine Corps Memorial Stadium", "ss"],
+ "TEM": ["Lincoln Financial Field", "pw"],
+ "RICE": ["Rice Stadium", "pw"],
+ "CLT": ["Jerry Richardson Stadium", "sw"],
+ "WAKE": ["Allegacy Federal Credit Union Stadium", "ss"],
+ "STAN": ["Stanford Stadium", "ww"],
+ "BC": ["Alumni Stadium", "ss"],
+ "SYR": ["JMA Wireless Dome", "ss"],
+ "IU": ["Memorial Stadium", "pw"],
+ "ILL": ["Memorial Stadium", "pw"],
+ "LIB": ["Williams Stadium", "ww"],
+ "JXST": ["AmFirst Stadium", "pw"],
+ "MTSU": ["Floyd Stadium", "gw"],
+ "KENN": ["Fifth Third Stadium", "ss"],
+ "DEL": ["Delaware Stadium", "ps"],
+ "FIU": ["Pitbull Stadium", "sp"],
+ "WKU": ["Houchens Industries\u2013L.T. Smith Stadium", "gw"],
+ "MOST": ["Plaster Stadium", "pw"],
+ "NMSU": ["Aggie Memorial Stadium", "pw"],
+ "SHSU": ["Bowers Stadium", "pw"],
+ "CONN": ["Rentschler Field", "pw"],
+ "TOL": ["Glass Bowl", "pp"],
+ "M-OH": ["Yager Stadium", "ww"],
+ "OHIO": ["Peden Stadium", "ww"],
+ "BUFF": ["UB Stadium", "ww"],
+ "WMU": ["Waldo Stadium", "ps"],
+ "MASS": ["McGuirk Alumni Stadium", "ww"],
+ "CMU": ["Kelly/Shorts Stadium", "ps"],
+ "EMU": ["Rynearson Stadium", "gg"],
+ "BGSU": ["Doyt Perry Stadium", "pw"],
+ "KENT": ["Dix Stadium", "ss"],
+ "BALL": ["Scheumann Stadium", "ww"],
+ "AKR": ["InfoCision Stadium", "ss"],
+ "SAC": ["Hornet Stadium", "ss"],
+ "UNLV": ["Allegiant Stadium", "ss"],
+ "NEV": ["Mackay Stadium", "ps"],
+ "SJSU": ["CEFCU Stadium", "ss"],
+ "HAW": ["Clarence T.C. Ching Athletics Complex", "ss"],
+ "NIU": ["Huskie Stadium", "sp"],
+ "UTEP": ["Sun Bowl", "sp"],
+ "SDSU": ["Snapdragon Stadium", "ps"],
+ "UK": ["Kroger Field", "pw"],
+ "MIZ": ["Faurot Field", "ss"],
+ "VAN": ["FirstBank Stadium", "ss"],
+ "JMU": ["Bridgeforth Stadium", "ss"],
+ "MRSH": ["Joan C. Edwards Stadium", "ww"],
+ "GAST": ["Center Parc Stadium", "pw"],
+ "CCU": ["Brooks Stadium", "ss"],
+ "ODU": ["S.B. Ballard Stadium", "pw"],
+ "UL": ["Cajun Field", "pw"],
+ "LT": ["Joe Aillet Stadium", "sw"],
+ "ARST": ["Centennial Bank Stadium", "sp"],
+ "ULM": ["Malone Stadium", "ps"],
  "AUB": ["Jordan-Hare Stadium","ww"],
  "MISS": ["Vaught-Hemingway Stadium","sg"],
  "MSST": ["Davis Wade Stadium","pw"],
@@ -777,14 +935,17 @@ const collegeKits={
  "NEB": ["Memorial Stadium","ww"],
  "TENN": ["Neyland Stadium","ww"]
 };
-for(const t of TEAMS){
+// Append expansion schools after the original save slots.
+FT_TEAMS.slice(64).forEach(t=>TEAMS.push(ftGameTeam(t)));
+const collegeIds=["2", "145", "344", "8", "2579", "2572", "6", "2653", "2390", "58", "2116", "59", "2226", "290", "151", "2026", "153", "152", "150", "259", "258", "97", "277", "221", "275", "127", "135", "2509", "77", "120", "164", "2132", "197", "2306", "2305", "66", "2294", "202", "38", "2449", "2641", "239", "2628", "245", "248", "2567", "249", "326", "68", "252", "254", "2751", "36", "167", "2005", "328", "264", "265", "204", "25", "26", "9", "12", "278", "194", "130", "333", "61", "251", "99", "87", "2483", "201", "228", "213", "52", "30", "57", "158", "2633", "2636", "235", "349", "5", "2655", "2426", "218", "242", "2429", "154", "24", "103", "183", "84", "356", "2335", "55", "2393", "338", "48", "2229", "98", "2623", "166", "2534", "41", "2649", "193", "195", "2084", "2711", "113", "2117", "2199", "189", "2309", "2050", "2006", "16", "2439", "2440", "23", "62", "2459", "2638", "21", "96", "142", "238", "256", "276", "2247", "324", "295", "309", "2348", "2032", "2433"];
+for(const [index,t] of TEAMS.entries()){
  const [venue,kit]=collegeKits[t.a],school=t.ftT;
- school.badge='img/cfb/'+t.a+'.png';
+ school.espn=collegeIds[index];school.badge='img/cfb/'+t.a+'.png';
  school.stadium.name=venue;
  school.uni.helmet=kit[0];school.uni.pants=kit[1];
  FT_BYID[school.id]=school;t.h=ftUniCol(school,kit[0]);t.pt=ftUniCol(school,kit[1]);
 }
-const FT_BASE=TEAMS.length;/* league teams: 64 FT + 16 classic */
+const FT_BASE=TEAMS.length;
 /* rivalry trophy game between two TEAMS indices (FT_RIVALS pairs with a trophy, or a classic pair), or null */
 const CL_RIV=[['CLB','AAG','The Line Game','the Rust Bucket'],['TUS','BTR','The Bayou Brawl','the Iron Gator Tooth'],['ATH','GNV','The Riverbank Rumble','the Clay Bowl'],['AUS','NOR','The Red Dirt Rivalry','the Golden Spur'],['UPS','TAL','The Coastal Clash','the Lantern'],['SBG','LAC','The Coast to Coast','the Mariner Bell'],['EUG','LIN','The Plains to Pines','the Timber Axe'],['HVB','KNX','The Mountain Line','the Stone Boot']];
 function ftTrophy(i,j){const A=TEAMS[i],B=TEAMS[j];if(!A||!B||!A.ftT||!B.ftT)return null;if(A.cls&&B.cls){const r=CL_RIV.find(r=>r[0]===A.slot&&r[1]===B.slot||r[1]===A.slot&&r[0]===B.slot);return r?{name:r[2],trophy:r[3]}:null}
@@ -822,7 +983,7 @@ const RK=['spd','acc','str','cat','thr','tak','cov','blk','awr','elu'];
 function mkPlayerR(role,tr,rng,used){const b=ROLE_R[role];const r={};const off=/^(QB|RB|X|Z|S|TE|LT|LG|C|RG|RT|K|P)$/.test(role);const tv=off?tr[0]:tr[2],ta=tr[1];
  RK.forEach((k,i)=>{let v=b[i];if(k==='spd')v=v*(0.95+(ta-80)/220)+(rng()-.5)*0.4;else if(k==='acc')v=v*(0.96+(ta-80)/300);else v=clamp(v+(tv-85)*0.6+(rng()-.5)*8,15,99);r[k]=k==='spd'||k==='acc'?+v.toFixed(2):Math.round(v)});
  const nr=ROLE_NUM[role]||[1,99];let n,g=0;do{n=nr[0]+Math.floor(rng()*(nr[1]-nr[0]+1));g++}while(used[n]&&g<40);used[n]=1;return{num:n,r,role}}
-function mkRoster(ti,seed){const T=TEAMS[ti];/* FT programs: their own named roster (same players every game) */if(T&&T.ftT&&!T.cls&&typeof ftRoster==='function'){try{const R=ftGameRoster(ftRoster(T.ftT,T.rsd||1));if(R)return R}catch(e){console.warn(e)}}const rng=mkRng(seed*31+(T&&T.cls?T.v1k:ti)*977+5);/* classic teams: the exact v10 generator */const used={};
+function mkRoster(ti,seed){const T=TEAMS[ti];/* FT programs: their own named roster (same players every game) */if(T&&T.ftT&&typeof ftRoster==='function'){try{const R=ftGameRoster(ftRoster(T.ftT,T.rsd||1));if(R)return R}catch(e){console.warn(e)}}const rng=mkRng(seed*31+(T&&T.cls?T.v1k:ti)*977+5);/* classic teams: the exact v10 generator */const used={};
  return{o:OKEYS.map(k=>mkPlayerR(k,T.r,rng,used)),d:DKEYS.map(k=>mkPlayerR(k,T.r,rng,used)),k:mkPlayerR('K',T.r,rng,used),p:mkPlayerR('P',T.r,rng,used)}}
 
 function newSim(cfg){const seed=cfg.seed||((Math.random()*1e9)|0)+1;const S={seed,rng:mkRng(seed),cfg,t:0,ev:[],cm:[],P:[],B:null,force:{},
@@ -851,7 +1012,7 @@ const evt=(S,k,o)=>{if(k==='tackle'&&o&&S.g&&S.g.play)S.g.play.tkBy=o.p;S.ev.pus
 const opp=t=>1-t;
 const team=(S,t)=>TEAMS[S.cfg.t[t]];
 /* ---------- lineups ---------- */
-function setP(p,ros,role,x,z,f){p.role=role;p.num=ros.num;p.r=ros.r;p.x=x;p.z=z;p.vx=p.vz=p.dvx=p.dvz=0;p.f=f;p.st=0;p.dn=0;p.eng=-1;p.engN=0;p.sh=0;p.cool={};p.tkc=0;p.mv=null;p.mvc=0;p.job=null;p.hold=0;p.air=0;p.cele=0;p.lean=0;p.ri=0;p.pts=null;p.read=0;p.bt=-1}
+function setP(p,ros,role,x,z,f){p.ftId=ros.ftId;p.ht=ros.ht;p.wt=ros.wt;p.role=role;p.num=ros.num;p.r=ros.r;p.x=x;p.z=z;p.vx=p.vz=p.dvx=p.dvz=0;p.f=f;p.st=0;p.dn=0;p.eng=-1;p.engN=0;p.sh=0;p.cool={};p.tkc=0;p.mv=null;p.mvc=0;p.job=null;p.hold=0;p.air=0;p.cele=0;p.lean=0;p.ri=0;p.pts=null;p.read=0;p.bt=-1}
 function lineUp(S){const g=S.g,pl=g.play,o=pl.o,d=pl.d,A=g.A[o];const ro=S.ro[o],rd=S.ro[d];
  const fo=pl.oP.f,F=FORMS[fo]||FORMS.SG;const yl=pl.los,hs=g.hash;
  const fo_=A>0?0:PI;/* facing angle: f = atan2(dx,dz) */
@@ -1526,7 +1687,11 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
   const losZ=A*((pl.los!=null&&g.ph!=='call'?pl.los:g.yl)-50);losM.position.z=losZ;losM.visible=g.ph!=='end'&&pl.k!=='ko'&&!view.replay;
   const fdYl=(pl.los!=null&&g.ph!=='call'?pl.los:g.yl)+g.togo;fdM.position.z=A*(fdYl-50);fdM.visible=losM.visible&&fdYl<100&&!g.try&&!(pl.oP&&(pl.oP.k==='fg'||pl.oP.k==='punt'));
   for(let i=0;i<22;i++){const p=P[i],m=PM[i];if(!p)continue;if(m.num!==p.num){m.num=p.num;const mt=numTex(p.tm,p.num);m.nF.material=mt;m.nB.material=mt}gearSync(m,p,TM,st);
-   m.g.position.set(p.x,0,p.z);m.sh.position.set(p.x,0.02,p.z);if(m.big!==p.big){m.big=p.big;m.body.scale.set(p.big?1.28:1,p.big?1.04:1,p.big?1.15:1)}
+   m.g.position.set(p.x,0,p.z);m.sh.position.set(p.x,0.02,p.z);if(m.big!==p.big||m.ht!==p.ht||m.wt!==p.wt){
+    m.big=p.big;m.ht=p.ht;m.wt=p.wt;
+    const width=p.wt?clamp(1+(p.wt-200)/460,.92,1.32):p.big?1.28:1;
+    m.body.scale.set(width,p.ht?clamp(p.ht/73,.92,1.1):p.big?1.04:1,1+(width-1)*.65);
+   }
    const sp=hyp(p.vx||0,p.vz||0);const ph=p.an||0;const sw=Math.min(1,sp/7)*0.9;
    let rotY=p.f;const mk=p.mk||'';
    if(mk==='spin'){m.spin+=dt*16}else m.spin=0;m.g.rotation.y=rotY+m.spin;
@@ -1903,8 +2068,8 @@ function gearApply(m,L,T,tm){const T3=THREE,M=grMats();m._look=L;
  m._ho=null;gearHelm(m,false)}
 function gearHelm(m,off){if(!m._gm||m._ho===off)return;m._ho=off;if(m.decals)m.decals.forEach(o=>o.visible=!off);const g=m._gm;g.hS.visible=g.hM.visible=!off;g.bare.visible=g.carry.visible=g.carryM.visible=off}
 /* per frame, per player (cheap): re-dress when the player in this slot changes, helmet off while celebrating */
-function gearSync(m,p,TM,st){try{const key=p.tm+':'+p.num;if(m._gk!==key){const ro=st&&st.ro&&st.ro[p.tm];if(!ro&&m._look)return;m._gk=key;const ti=st&&st.cfg?st.cfg.t[p.tm]:p.tm;let L=null;
-   if(ro){const e=[].concat(ro.o||[],ro.d||[],[ro.k,ro.p]).find(x=>x&&x.num===p.num);if(e)L=e.look||gearLook(ti,e.role,st.cfg&&st.cfg.net&&GEAR_FORCE?GEAR_FORCE[p.tm]:GS.t[ti])}
+function gearSync(m,p,TM,st){try{const key=p.tm+':'+p.role+':'+p.num;if(m._gk!==key){const ro=st&&st.ro&&st.ro[p.tm];if(!ro&&m._look)return;m._gk=key;const ti=st&&st.cfg?st.cfg.t[p.tm]:p.tm;let L=null;
+   if(ro){const e=[].concat(ro.o||[],ro.d||[],[ro.k,ro.p]).find(x=>x&&(p.ftId?x.ftId===p.ftId:x.num===p.num&&x.role===p.role));if(e)L=e.look||gearLook(ti,e.role,st.cfg&&st.cfg.net&&GEAR_FORCE?GEAR_FORCE[p.tm]:GS.t[ti])}
    if(!L)L=gearLook(ti,'n'+p.num,null);gearApply(m,L,TM[p.tm],p.tm)}
   gearHelm(m,!!(p.cele&&m._look&&m._look.ho))}catch(e){if(!gearSync.w){gearSync.w=1;console.warn('gear',e)}}}
 /* ---------- a stand-alone rig (Locker Room preview, test line-ups) ---------- */
@@ -1958,13 +2123,13 @@ const GR_UI=[['Player',[['nm','Name','text'],['num','Number','num']]],
  ['Legs',[['tw','Waist towel','bool'],['ks','Leg sleeves','opt'],['ksc','Leg sleeve colour','col'],['so','Socks','opt'],['soc','Sock colour','col'],['cl','Cleats','col']]]];
 function gearLocker(panel,o){const ti=o.ti|0,T=TEAMS[ti];if(!document.getElementById('grCss')){const s=document.createElement('style');s.id='grCss';s.textContent=GR_CSS;document.head.appendChild(s)}
  const D=GS.t[ti]||(GS.t[ti]={def:{},pl:{}});D.def=D.def||{};D.pl=D.pl||{};let role=GS.sel&&GS.sel[ti]||'QB',helmOff=false,face=false,pv=null,saveT=0;
- const sample=mkRoster(ti,1);const sampleNum=r=>{const e=[].concat(sample.o,sample.d,[sample.k,sample.p]).find(x=>x.role===r);return e?e.num:0};
+ const sample=mkRoster(ti,1);const sampleName=r=>[...sample.o,...sample.d,sample.k,sample.p].find(e=>e.role===r)?.nm||"";const sampleNum=r=>{const e=[].concat(sample.o,sample.d,[sample.k,sample.p]).find(x=>x.role===r);return e?e.num:0};
  const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const enc=v=>encodeURIComponent(JSON.stringify(v));
  const cHex=v=>v==='p'?T.p:v==='s'?T.s:v;const look=()=>gearLook(ti,role,D);const cur=()=>D.pl[role]||{};
  const flash=t=>{const e=panel.querySelector('#grSaved');if(e){e.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{e.textContent=''},1400)}};
  const persist=quiet=>{GS.sel=GS.sel||{};GS.sel[ti]=role;gearSave();if(!quiet)flash('Saved \u2713')};
  const later=()=>{clearTimeout(saveT);saveT=setTimeout(()=>persist(true),250)};
- const label=r=>{const c=D.pl[r]||{};return c.nm||(r==='QB'?'Your star':'')};
+ const label=r=>{const c=D.pl[r]||{};return c.nm||sampleName(r)||(r==='QB'?'Your star':'')};
  const sw=(k,v,c,sel,ttl,none)=>`<button class="grSw${none?' no':''}${sel?' on':''}" data-k="${k}" data-v="${enc(v)}" title="${E(ttl)}" style="${none?'':'background:'+c}"></button>`;
  const ctl=(k,kind,L)=>{const v=L[k];if(kind==='opt')return GR_OPT[k].map(([x,n])=>`<button class="o${String(x)===String(v)?' on':''}" data-k="${k}" data-v="${enc(x)}">${E(n)}</button>`).join('');
   if(kind==='bool')return [[0,'Off'],[1,'On']].map(([x,n])=>`<button class="o${(v?1:0)===x?' on':''}" data-k="${k}" data-v="${enc(x)}">${n}</button>`).join('');
@@ -3163,17 +3328,27 @@ function saturdayRivals(opts){opts=opts||{};
   let lobN=0;try{const L=window.gbLob&&gbLob();if(L&&L.on)lobN=L.peers.length}catch(e){}
   const paint=()=>{const tb=(sel,dk)=>srvPick(sel,dk);
    panel.innerHTML=`<div class="srPan" id="srMenu"><div class="srBox" style="max-width:860px"><div class="srHd" style="background:linear-gradient(90deg,#14213d,#1f3b73)"><div style="flex:1"><h2>Saturday Rivals</h2><div style="font:700 12.5px Nunito;opacity:.85">College football. Pick your program and your rival.</div></div><button class="srBtn" id="srLock" style="background:#7a4a12;min-height:44px">Locker Room</button><button class="srBtn" id="srGo" style="background:#2e9d4f;min-height:44px">Kick off</button></div>
-    <div class="srScroll"><div style="font:900 14px Nunito;margin:2px 0 6px">Your team: <span style="color:${TEAMS[my].p}">${esc(tName(TEAMS[my]))}</span></div>${tb(my,'my')}
+    <div class="srScroll"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button id="srOffense" class="srBtn" style="background:#16643f;flex:1;min-height:44px">Play All Offense</button><button id="srRoster" class="srBtn" style="background:#21437c;min-height:44px">View Roster</button></div><div style="font:900 14px Nunito;margin:2px 0 6px">Your team: <span style="color:${TEAMS[my].p}">${esc(tName(TEAMS[my]))}</span></div>${tb(my,'my')}
     <div style="font:900 14px Nunito;margin:12px 0 6px">Opponent: <span style="color:${TEAMS[op].p}">${esc(tName(TEAMS[op]))}</span></div>${tb(op,'op')}
     <div class="srOpt">Quarter length: ${[2,4,6,8].map(v=>`<button data-q="${v}" class="${v===q?'on':''}">${v} min</button>`).join('')}</div>
     <div class="srOpt">Difficulty: ${SRV_DIFF.map((v,i)=>`<button data-d="${i}" class="${i===d?'on':''}${i===3?' srLgd':''}${i===4?' srIns':''}" title="${v[1]}">${v[0]}</button>`).join('')}</div>
     <div class="srOpt">You play: ${[['b','Both sides'],['o','Offense only'],['d','Defense only']].map(([k,l])=>`<button data-pm="${k}" class="${(SRV_PREF.pm||'b')===k?'on':''}" title="${k==='b'?'Play every snap':k==='o'?'Your defense is simmed, you play every offensive drive':'Your offense is simmed, you play every defensive drive'}">${l}</button>`).join('')}</div>
     <div class="srOpt srNetRow">Play a friend online: <button id="srHost" style="background:#1f3b73;color:#fff">Host a match</button><span style="color:#5a6274">or</span><input id="srJoinC" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="srJoin" style="background:#2e9d4f;color:#fff">Join</button></div>
     ${lobN?`<div style="font:800 12.5px Nunito;color:#1f3b73">${lobN} friend${lobN>1?'s are':' is'} in your party lobby. Host a match and they get an invite.</div>`:''}
-    <div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">80 college programs · 2026 football conferences · Simulated rosters · Unofficial fan game</div></div></div></div>`;
+    <div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">138 college programs · 2026 football conferences · Estimated ratings · Unofficial fan game</div></div></div></div>`;
    panel.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>{my=+b.dataset.my;if(op===my)op=srvNxT(my);paint()});
    panel.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{op=+b.dataset.op;if(op===my)my=srvNxT(op);paint()});
    panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=+b.dataset.q;paint()});panel.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{SRV_PREF.pm=b.dataset.pm==='b'?undefined:b.dataset.pm;savePref();paint()});panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;paint()});
+   $('srOffense').onclick=()=>{SRV_PREF.pm='o';$('srGo').click()};
+   $('srRoster').onclick=()=>{
+    const T=TEAMS[my],R=T.ftT&&ftRoster(T.ftT,1);
+    const list=R?R.players.filter(p=>!p.fill).sort((a,b)=>b.ovr-a.ovr):[];
+    panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:720px"><div class="srHd" style="background:#14213d"><h2>${esc(tName(T))}</h2><button id="srBackRoster" class="srBtn" style="background:#21614a">Back</button></div>
+    <div class="srScroll"><p>${T.ftT?.espn?'2026 roster · Estimated game ratings':'Custom roster'}</p><input type="search" id="srSearch" placeholder="Find player or position" style="font-size:16px;padding:10px;width:95%"><div id="srPlayers"></div></div></div></div>`;
+    const show=()=>{const q=$('srSearch').value.trim().toLowerCase();
+     $('srPlayers').innerHTML=list.filter(p=>(p.name+' '+(p.listed||p.pos)+' #'+p.num).toLowerCase().includes(q)).map(p=>`<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #dae2ee;font:800 14px Nunito"><span style="min-width:32px">#${p.num}</span><div style="flex:1">${esc(p.name)}<br><small>${esc(p.listed||p.pos)} · ${p.cls} · ${Math.floor(p.ht/12)}′${p.ht%12}″ · ${p.wt} lb</small></div><b>${p.ovr} OVR</b></div>`).join('')||'No matching players'};
+    $('srSearch').oninput=show;$('srBackRoster').onclick=paint;show();
+   };
    $('srGo').onclick=()=>{Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();closePanel();newGame({t:[my,op],qlen:q*60,diff:d,wx:wxPick(SRV_PREF.wx)})}
    $('srLock').onclick=()=>{Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();gearLocker(panel,{ti:my,back:()=>{paint();panelKey='menu'}})};
    $('srHost').onclick=()=>{Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();closePanel();NET=srvNetStart(api,{host:1,t:[my,op],q})};
@@ -3598,14 +3773,14 @@ function catF(p){const v=p&&p.r&&p.r.agi&&p.r.cat;return v?1.35-v*0.0045:1}
 function mateLv(S,tm){return isHum(S,tm)?(S.cfg.net||S.cfg.mates?2:-1):S.cfg.diff}
 function dF(S,tm,arr){const l=mateLv(S,tm);return l<0?1:arr[l]}
 const drMap=new WeakMap();
-function drFind(S,tm,num){const ro=S&&S.ro&&S.ro[tm];if(!ro)return null;let m=drMap.get(ro);if(!m){m={};[...ro.o,...ro.d,ro.k,ro.p,...(ro.b||[])].forEach(e=>{if(e)m[e.num]=e});drMap.set(ro,m)}return m[num]||null}
-function pN(S,p){if(!p)return '#?';const e=drFind(S,p.tm,p.num);return e&&e.nm?e.nm:'#'+p.num}
+function drFind(S,tm,num,player){const ro=S&&S.ro&&S.ro[tm];if(!ro)return null;let m=drMap.get(ro);if(!m){m={};[...ro.o,...ro.d,ro.k,ro.p,...(ro.b||[])].forEach(e=>{if(e){m[e.num]=e;if(e.ftId)m["id:"+e.ftId]=e;m[e.num+":"+e.role]=e}});drMap.set(ro,m)}return (player&&(m["id:"+player.ftId]||m[num+":"+player.role]))||m[num]||null}
+function pN(S,p){if(!p)return '#?';const e=drFind(S,p.tm,p.num,p);return e&&e.nm?e.nm:'#'+p.num}
 /* ---------- injuries ---------- */
 const INJ_L=['ankle','shoulder','knee','hamstring','wrist','ribs'];
 const INJ_SEV={sh:'shaken up',q:'out for the quarter',g:'out for the game'};
 function injBench(S,tm){const ro=S.ro[tm];if(ro.b)return ro.b;/* stock rosters: make a 2nd string once (host only) */const T=team(S,tm);const rng=mkRng(S.seed*3+tm*17+1);const used={};[...ro.o,...ro.d,ro.k,ro.p].forEach(e=>used[e.num]=1);
  const tr=T.r.map(v=>v-9);ro.b=Object.keys(DR_BENCH).map(pos=>{const e=mkPlayerR(DR_BENCH[pos],tr,rng,used);e.bench=1;e.pos=pos;return e});drMap.delete(ro);return ro.b}
-function injSlot(S,p){/* where in the roster is the player p (by number) */const ro=S.ro[p.tm];for(const sl of ['o','d']){const k=ro[sl].findIndex(e=>e.num===p.num);if(k>=0)return{sl,k,e:ro[sl][k]}}if(ro.k.num===p.num)return{sl:'k',k:0,e:ro.k};if(ro.p.num===p.num)return{sl:'p',k:0,e:ro.p};return null}
+function injSlot(S,p){const ro=S.ro[p.tm],who=drFind(S,p.tm,p.num,p);for(const sl of ['o','d']){const k=ro[sl].indexOf(who);if(k>=0)return{sl,k,e:ro[sl][k]}}if(ro.k===who)return{sl:'k',k:0,e:ro.k};if(ro.p===who)return{sl:'p',k:0,e:ro.p};return null}
 function injHit(S,q,c){/* q tackled c */const g=S.g;(S.tkLog=S.tkLog||[]).push({p:q.i,h:S.cfg.hum.map(h=>h.bot?-1:h.pid)});if(S.tkLog.length>80)S.tkLog.shift();if(S.cfg.inj===0||!g.play||g.play.k==='kneel')return;
  const pw=hyp(q.vx-c.vx,q.vz-c.vz)+(q.mv&&q.mv.k==='dive'?2:0);const f=S.force.inj;
  if(pw>14&&!f){g.play.bigHit=1;say(S,pickS(S,['BOOM! What a hit by '+pN(S,q)+'!','Ooh, that one is going to leave a mark!','He got lit up! Big hit by '+pN(S,q)+'.']),1);evt(S,'bighit',{p:q.i})}
@@ -3789,9 +3964,9 @@ SRVX.clientDraft=(N,api,d)=>{let cx=N.dcx;
 /* ---------- in-game: name + stars over the player you control; replay caption; injury report ---------- */
 SRVX.hud=(st,me,view,H,cpuOnly)=>{let tg=H.querySelector('#drTag');if(!tg){drCss();tg=document.createElement('div');tg.id='drTag';tg.className='drTag';H.appendChild(tg);const r=document.createElement('div');r.id='drRepC';r.className='drRep';H.appendChild(r);const ij=document.createElement('div');ij.id='drInj';ij.className='drInj';H.appendChild(ij)}
  const rc=H.querySelector('#drRepC'),ij=H.querySelector('#drInj');const g=st.g;
- const mp=!cpuOnly&&me.pid>=0&&st.P?st.P[me.pid]:null;let e=mp?drFind(st,mp.tm,mp.num):null;
+ const mp=!cpuOnly&&me.pid>=0&&st.P?st.P[me.pid]:null;let e=mp?drFind(st,mp.tm,mp.num,mp):null;
  /* classic programs have no named roster: the tag still shows the number and position */if(mp&&!(e&&e.nm))e={nm:'#'+mp.num,sr:0,pos:mp.role};if(e&&e.nm&&(g.ph==='live'||g.ph==='pre')&&!(g.ph==='pre'&&g.km&&g.km.hum)/* kick meter owns that space */&&view&&view.toScreen){const s=view.toScreen(mp.x,3.3,mp.z);if(s.on){const k=e.nm+e.sr+mp.i;if(tg.dataset.k!==k){tg.dataset.k=k;tg.innerHTML=(e.sr?drStars(e.sr,11)+' ':'')+drEsc(e.nm)+((e.pos||e.role||mp.role)?' <span style="opacity:.85;color:#ffd54f">'+drEsc(drPosL(e.pos||e.role||mp.role))+'</span>':'')}tg.style.display='block';{/* keep the tag on screen near the edges */const hw=tg.offsetWidth/2,W=H.clientWidth||innerWidth;tg.style.left=clamp(s.x,hw+4,W-hw-4)+'px';tg.style.top=clamp(s.y,tg.offsetHeight+4,(H.clientHeight||innerHeight)-48)+'px'/* stays above the commentary ticker */}}else tg.style.display='none'}else tg.style.display='none';
- if(g.ph==='replay'&&st.B&&st.B.c>=0&&st.P[st.B.c]){const p=st.P[st.B.c];const q=drFind(st,p.tm,p.num);if(q&&q.nm){const k='r'+q.nm;if(rc.dataset.k!==k){rc.dataset.k=k;rc.innerHTML=drStars(q.sr,12)+' '+drEsc(q.nm)+' &middot; '+drEsc(TEAMS[st.cfg.t[p.tm]].a)}rc.style.display='block'}else rc.style.display='none'}else rc.style.display='none';
+ if(g.ph==='replay'&&st.B&&st.B.c>=0&&st.P[st.B.c]){const p=st.P[st.B.c];const q=drFind(st,p.tm,p.num,p);if(q&&q.nm){const k='r'+q.nm;if(rc.dataset.k!==k){rc.dataset.k=k;rc.innerHTML=drStars(q.sr,12)+' '+drEsc(q.nm)+' &middot; '+drEsc(TEAMS[st.cfg.t[p.tm]].a)}rc.style.display='block'}else rc.style.display='none'}else rc.style.display='none';
  const L=g.inj||[];const k2=L.map(I=>I.num+I.sev).join(',');if(ij.dataset.k!==k2){ij.dataset.k=k2;ij.innerHTML=L.length?'<b>INJURY REPORT</b><br>'+L.map(I=>`<span class="injI">+</span>${drEsc(TEAMS[st.cfg.t[I.tm]].a)} ${drEsc(I.nm)} (${drEsc(I.lbl)}) - ${INJ_SEV[I.sev]}`).join('<br>'):''}
  ij.style.display=L.length&&(g.ph==='call'||g.ph==='pre'||g.ph==='dead')?'block':'none'};
 /* ---------- menu: Draft vs CPU + Team Builder buttons + injuries toggle ---------- */
@@ -4002,6 +4177,10 @@ function ftSync(){const L=ftCustomList();const ids={};L.forEach(t=>{ids[t.id]=1;
 ftSync();
 /* saved preferences from v10 and older index the 16 v1 teams */
 /* v15: the 16 classic programs are back at CL_BASE.. (64-79); everything that was after the 64 FT teams moved up by 16 */
+if(!SRV_PREF.expanded){
+ if(SRV_PREF.tv===3||SRV_PREF.tv===2)for(const k of ['t','o'])if(SRV_PREF[k]>=(SRV_PREF.tv===3?80:64))SRV_PREF[k]+=FT_BASE-80;
+ SRV_PREF.expanded=true;savePref();
+}
 if(SRV_PREF.tv===2){['t','o'].forEach(k=>{if(SRV_PREF[k]!=null&&SRV_PREF[k]>=CL_BASE)SRV_PREF[k]+=TEAMS_V1.length});SRV_PREF.tv=3;['t','o'].forEach(k=>{if(SRV_PREF[k]!=null&&!TEAMS[SRV_PREF[k]])delete SRV_PREF[k]});savePref()}
 if(SRV_PREF.tv!==3){['t','o'].forEach(k=>{if(SRV_PREF[k]!=null)SRV_PREF[k]=teamV1(SRV_PREF[k])});SRV_PREF.tv=3;['t','o'].forEach(k=>{if(SRV_PREF[k]!=null&&!TEAMS[SRV_PREF[k]])delete SRV_PREF[k]});savePref()}
 if(SRV_PREF.ftv!==FT_TV){['t','o'].forEach(k=>{if(SRV_PREF[k]!=null&&SRV_PREF[k]<FT_V1IDS.length)SRV_PREF[k]=ftMigIdx(SRV_PREF[k])});if(SRV_PREF.o===SRV_PREF.t&&SRV_PREF.t!=null){const cf=(TEAMS[SRV_PREF.t].ftT||{}).conf;let j=TEAMS.findIndex((T,i)=>i!==SRV_PREF.t&&i<FT_BASE&&T.ftT&&T.ftT.conf===cf);SRV_PREF.o=j>=0?j:CL_BASE+1}SRV_PREF.ftv=FT_TV;savePref()}
@@ -4506,7 +4685,7 @@ const CR_WEEKS=4;
 /* v10 careers used the 16 old teams: map them onto the 64 programs (tv 2) */
 /* team data v2: a v1 career keeps its school / offers / interest, mapped to the program in the same town */
 function crMigFT(c){if(c.ftv===FT_TV)return;if(c.tv===2||c.tv===3){const f=i=>typeof i==='number'?ftMigIdx(i):i;if(c.ints){const n={};for(const k in c.ints){const j=f(+k);n[j]=Math.max(n[j]||0,c.ints[k])}c.ints=n}if(c.commit>=0)c.commit=f(c.commit);['visits','offers','vsel'].forEach(k=>{if(Array.isArray(c[k]))c[k]=[...new Set(c[k].map(f))]})}c.ftv=FT_TV}
-function crMig(c){crMigFT(c);if(c.tv===3)return c;if(c.tv===2){/* v15: classic programs joined the league, give them recruiting interest */const R=mkRng((c.seed||7)+99);c.ints=c.ints||{};for(let i=0;i<FT_BASE;i++)if(c.ints[i]==null)c.ints[i]=Math.round(4+R()*10+(crTier(i)<=c.st?8:0));c.tv=3;return c}const m=i=>i>=0&&i<16?teamV1(i):i;const ni={};const R=mkRng(c.seed||7);for(let i=0;i<FT_BASE;i++)ni[i]=Math.round(4+R()*10+(crTier(i)<=c.st?8:0));
+function crMig(c){crMigFT(c);if(c.tv===3||c.tv===2){/* v15: classic programs joined the league, give them recruiting interest */const R=mkRng((c.seed||7)+99);c.ints=c.ints||{};for(let i=0;i<FT_BASE;i++)if(c.ints[i]==null)c.ints[i]=Math.round(4+R()*10+(crTier(i)<=c.st?8:0));c.tv=3;return c}const m=i=>i>=0&&i<16?teamV1(i):i;const ni={};const R=mkRng(c.seed||7);for(let i=0;i<FT_BASE;i++)ni[i]=Math.round(4+R()*10+(crTier(i)<=c.st?8:0));
  for(const k in (c.ints||{}))if(+k<16)ni[m(+k)]=c.ints[k];c.ints=ni;if(c.commit>=0)c.commit=m(c.commit);['visits','offers'].forEach(k=>{if(Array.isArray(c[k]))c[k]=c[k].map(x=>typeof x==='number'?m(x):x)});c.tv=3;return c}
 const crLoad=()=>{try{const c=JSON.parse(localStorage.getItem(CR_KEY)||'null');return c&&c.v===1&&CR_POS[c.pos]?crMig(c):null}catch(e){return null}};
 const crSave=c=>{try{localStorage.setItem(CR_KEY,JSON.stringify(c))}catch(e){}};
@@ -4908,7 +5087,7 @@ function dyAutoDepth(ro){ro.dep={};return dyDepth(ro)}
 function dyStarters(ro){const by=id=>ro.pl.find(p=>p.id===id);const s=(pos,k)=>by(ro.dep[pos][k]||ro.dep[pos][0]);
  return [s('QB',0),s('RB',0),s('WR',0),s('WR',1),s('WR',2),s('TE',0)].concat([0,1,2,3,4].map(k=>s('OL',k))).concat([s('DE',0),s('DT',0),s('DT',1),s('DE',1),s('LB',0),s('LB',1),s('LB',2),s('CB',0),s('CB',1),s('S',0),s('S',1),s('K',0),s('P',0)]).filter(Boolean)}
 function dyOvr(ro){const S=dyStarters(ro);return S.length?Math.round(S.reduce((a,p)=>a+p.ovr,0)/S.length):60}
-function dyGameRo(ro,lk){const R={players:ro.pl.map(p=>({id:p.id,name:p.nm,pos:p.pos,num:p.num,r:p.r,ovr:p.ovr})),depth:ro.dep};const G=ftGameRoster(R);
+function dyGameRo(ro,lk){const R={players:ro.pl.map(p=>({id:p.id,name:p.nm,pos:p.pos,num:p.num,ht:p.ht,wt:p.wt,r:p.r,ovr:p.ovr})),depth:ro.dep};const G=ftGameRoster(R);
  if(G&&lk)for(const e of [...G.o,...G.d,G.k,G.p])if(e&&lk[e.ftId])e.plk=Object.assign({},lk[e.ftId]);return G}
 /* default appearance of a roster player (what the game shows when no custom look is saved) */
 const DY_LKROLE={QB:'QB',RB:'RB',WR:'X',TE:'TE',OL:'LT',DE:'DEL',DT:'DTL',LB:'LBM',CB:'CBL',S:'FS',K:'K',P:'P'};
@@ -5124,18 +5303,18 @@ function dyPortal(d){/* who leaves (buried on the depth chart) and who is availa
  pool.sort((a,b)=>b.ovr-a.ovr);d.portal={left,pool,adds:0};return d.portal}
 function dyPortalTry(d,id){const P=d.portal;const x=P.pool.find(q=>q.id===id);if(!x||x.st)return '';if(P.adds>=4)return 'Portal limit: 4 transfers a year.';const nilLeft=d.nilB-dyNilUsed(d)-(P.spent||0);
  const p=d.pres[d.ti];const ch=clamp(0.35+(p-x.wantP)*0.2+(nilLeft>=x.ask?0.25:-0.15)+d.coach.sk.rec*0.04,0.05,0.95);const rng=mkRng(d.seed+d.yr*7+id.length*13+P.adds*101+(P.tries=(P.tries||0)+1));
- if(rng()<ch){x.st=1;P.adds++;if(nilLeft>=x.ask)P.spent=(P.spent||0)+x.ask;const R=ftRoster(dyFT(d.ti),d.seed+d.yr*3+P.adds);const base=R.players.find(q=>q.pos===x.pos)||R.players[0];
+ if(rng()<ch){x.st=1;P.adds++;if(nilLeft>=x.ask)P.spent=(P.spent||0)+x.ask;const R=ftGeneratedRoster(dyFT(d.ti),d.seed+d.yr*3+P.adds);const base=R.players.find(q=>q.pos===x.pos)||R.players[0];
   const pl=dyPlayerFrom(Object.assign({},base,{id:x.id,name:x.nm,yr:x.yr,stars:3,ovr:x.ovr,num:base.num,r:JSON.parse(JSON.stringify(base.r))}),1);dyRerate(pl,x.ovr-base.ovr);d.ro.pl.push(pl);dyDepth(d.ro);return 'ok'}
  x.st=-1;return 'no'}
 function dySign(d){/* signing day: uncommitted recruits pick, soft commits can flip; my class joins the roster */if(d.signDone)return d.signDone;const rng=mkRng(d.seed+d.yr*71);const res={signed:[],lost:[],flip:[]};
  for(const r of d.recP){if(r.cm<0){const top=r.riv.filter(v=>!v.cut).sort((a,b)=>b.i-a.i)[0]||r.riv.slice().sort((a,b)=>b.i-a.i)[0];if(r.off&&!r.cut&&dyDbOk(d,r)&&r.i>=48&&(!top||r.i>=top.i-4+dyPitch(d,r)*10)){r.cm=d.ti}else if(top)r.cm=top.t;if(r.off&&r.cm!==d.ti&&r.i>=30)res.lost.push([r.nm,r.pos,r.st,r.cm])}
   else if(r.cm===d.ti&&!dySg(r)){const top=r.riv.slice().sort((a,b)=>b.i-a.i)[0];if(top&&top.i>r.i+12&&rng()<0.4){r.cm=top.t;res.flip.push([r.nm,r.pos,r.st,top.t])}}
   if(r.cm===d.ti)res.signed.push(r)}
- const R=ftRoster(dyFT(d.ti),d.seed+d.yr*5);for(const r of res.signed){const base=R.players.filter(p=>p.pos===r.pos)[0]||R.players[0];const used=new Set(d.ro.pl.map(p=>p.num));let num=base.num;let g=0;while(used.has(num)&&g++<99)num=(num%99)+1;
+ const R=ftGeneratedRoster(dyFT(d.ti),d.seed+d.yr*5);for(const r of res.signed){const base=R.players.filter(p=>p.pos===r.pos)[0]||R.players[0];const used=new Set(d.ro.pl.map(p=>p.num));let num=base.num;let g=0;while(used.has(num)&&g++<99)num=(num%99)+1;
   const pl=dyPlayerFrom(Object.assign({},base,{id:r.id,name:r.nm,yr:1,stars:r.st,ovr:r.ovr,num,r:JSON.parse(JSON.stringify(base.r))}),r.dev);dyRerate(pl,r.ovr-base.ovr);pl.fr=1;d.ro.pl.push(pl)}
  res.walk=dyFill(d);dyDepth(d.ro);const pts=res.signed.reduce((a,r)=>a+[0,1,3,7,14,24][r.st],0);let better=0;for(let i=0;i<FT_BASE;i++){if(i===d.ti)continue;const v=(d.pres[i]||3)*22+mkRng(d.seed+i*3+d.yr)()*40-4;if(v>pts)better++}
  res.rank=better+1;res.pts=pts;res.signed=res.signed.map(r=>[r.nm,r.pos,r.st,r.ovr]);d.hist[d.hist.length-1].cls=res.rank;d.coach.xp+=Math.max(0,(40-res.rank)*12);dyLevel(d);d.signDone=res;return res}
-function dyFill(d){/* walk-ons keep every position group playable */const R=ftRoster(dyFT(d.ti),d.seed+d.yr*9+1);let n=0;const used=new Set(d.ro.pl.map(p=>p.num));
+function dyFill(d){/* walk-ons keep every position group playable */const R=ftGeneratedRoster(dyFT(d.ti),d.seed+d.yr*9+1);let n=0;const used=new Set(d.ro.pl.map(p=>p.num));
  for(const [pos,t] of FT_POS){let have=d.ro.pl.filter(p=>p.pos===pos).length;const want=Math.max(pos==='K'||pos==='P'?1:2,Math.round(t*0.8));const src=R.players.filter(p=>p.pos===pos).sort((a,b)=>a.ovr-b.ovr);let k=0;
   while(have<want&&k<src.length){const b=src[k++];let num=b.num,g=0;while(used.has(num)&&g++<99)num=(num%99)+1;used.add(num);const o=clamp(Math.round(48+Math.random()*8),40,60);const pl=dyPlayerFrom(Object.assign({},b,{id:'w'+d.yr+'_'+pos+k,yr:1,stars:1,ovr:o,num,r:JSON.parse(JSON.stringify(b.r))}),0.8);dyRerate(pl,o-b.ovr);pl.wo=1;d.ro.pl.push(pl);have++;n++}}return n}
 function dyProg(d){if(d.progDone)return d.progDone;const rng=mkRng(d.seed+d.yr*83);const sk=d.coach.sk,st=d.staff;const up=[];
