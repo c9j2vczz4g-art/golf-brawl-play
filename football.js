@@ -771,7 +771,12 @@ function ftRoster(team,seed){
    if(k==='spd'||k==='acc')r[k]=+(base[i]*(1+d/310-size*.025)).toFixed(2);
    else r[k]=clamp(Math.round(base[i]+d*.68+(k==='str'?size*5:k==='elu'?-size*3:0)),5,99);
   });
-  rateTraits(r,pos,sc,j);const num=jersey??(j%100);
+  rateTraits(r,pos,sc,j);const speedBand=({WR:.58,CB:.56,S:.54,RB:.53,QB:.68,TE:.46,LB:.45,DE:.38,DT:.34,OL:.31})[pos]||.25;
+  const trait=k=>ftHash(k+'|'+name+'|'+T.espn)/2147483648-1;
+  const pace=trait('pace'),burst=trait('burst');
+  r.spd=+clamp(r.spd+speedBand*pace+d*.009+(pos==='CB'?.17:pos==='S'?.14:0),4.8,10.55).toFixed(2);
+  r.acc=+clamp(r.acc+.105*burst+.035*pace+d*.002,.48,1.32).toFixed(3);
+  const num=jersey??(j%100);
   players.push({id:T.id+'_p'+j,name,first:name.split(' ')[0],last:name.split(' ').slice(1).join(' '),pos,listed,num,yr,cls:FT_CLS[yr-1],ht,wt,r,stars:clamp(Math.round((ovr-48)/10),1,5),ovr,prod});
  }
  let fallback;
@@ -1367,8 +1372,10 @@ function ai(S,p,car){const g=S.g,pl=g.play,B=S.B,o=pl.o,A=g.A[o];const j=p.job;i
    if(pl.oP.screen&&t>1.2){const rb=S.P[o*11+1];tx=rb.x;tz=rb.z}
    steer(p,tx,tz,1);return}
   case 'man':{const r=S.P[j.tg];if(!r||r.job&&(r.job.t==='pblk'||r.job.t==='fake'&&t>0.6)){/* back stayed in: spy the QB */const w=toW(S,o,pl.los,g.hash,fromW(S,o,pl.los,g.hash,qb.x,qb.z).L,5);if(t>1.8){steer(p,qb.x,qb.z,1)}else steer(p,w.x,w.z,0.7);return}
-   const hl=mateLv(S,p.tm)>=2;const lag=(0.15+(1-p.r.cov/100)*0.9)*(hl?(!isHum(S,p.tm)&&S.cfg.diff>=3?(S.cfg.diff>=4?0.36:0.45):0.5):1);const rv=r.vx*lag,rz=r.vz*lag;const ld=hl?0.4:0.2;const tx=r.x+r.vx*ld,tz=r.z+r.vz*ld+A*(hl?0.7:1.1);/* cushion on the goal side */
-   const d=hyp(r.x-p.x,r.z-p.z);const sf=d>3?1:0.98;if(t<lag){steer(p,p.x,p.z,0);return}steer(p,tx-rv*0.4,tz-rz*0.4,sf*dfac,0.5);return}
+   const hl=mateLv(S,p.tm)>=2;const lag=(0.15+(1-p.r.cov/100)*0.9)*(hl?(!isHum(S,p.tm)&&S.cfg.diff>=3?(S.cfg.diff>=4?0.36:0.45):0.5):1);const rv=r.vx*lag,rz=r.vz*lag;const skill=clamp((p.r.cov+p.r.awr-120)/70,0,1);
+   const ld=(hl?.32:.17)+skill*.21;const tx=r.x+r.vx*ld,tz=r.z+r.vz*ld+A*(hl?0.7:1.1);/* cushion on the goal side */
+   const d=hyp(r.x-p.x,r.z-p.z);const vertical=r.vz*A>4&&A*(p.z-r.z)<4;
+   const sf=vertical?1.02+.075*skill:d>3?1:.98;if(t<lag){steer(p,p.x,p.z,0);return}steer(p,tx-rv*0.4,tz-rz*0.4,sf*Math.min(dfac,1.025),0.5);return}
   case 'zone':zoneAI(S,p,j,qb);return;
   case 'spy':{const w=toW(S,o,pl.los,g.hash,fromW(S,o,pl.los,g.hash,qb.x,qb.z).L,4.5);steer(p,w.x,w.z,0.8);return}
   case 'ret':return;
@@ -1422,19 +1429,25 @@ function blockHold(S,p,q,car){/* blocker p engaged with defender q */const g=S.g
  let fx=0,fz=0;if(run){const edge=p.blk_side||0;fx=-A*0;fz=A*(0.9*(p.r.blk-q.r.str)/40+0.25)}
  const gx=q.x-dx/d*0.85,gz=q.z-dz/d*0.85;p.dvx=(gx-p.x)*8+fx;p.dvz=(gz-p.z)*8+fz}
 function zoneAI(S,p,j,qb){const g=S.g,pl=g.play,o=pl.o,A=g.A[o];const deep=j.D>=14;const R=deep?13:j.D>=8?8:9;
- let tg=null,ts=-1e9;for(const ri of pl.rcv){const r=S.P[ri];if(r.st)continue;const d=hyp(r.x-j.x,r.z-j.z);if(d>R+(deep?4:2))continue;const D=fromW(S,o,pl.los,g.hash,r.x,r.z).D;const sc=deep?D:-d;if(sc>ts){ts=sc;tg=r}}
+ let tg=null,ts=-1e9;for(const ri of pl.rcv){const r=S.P[ri];if(r.st)continue;const lateral=Math.abs(r.x-j.x);
+  const d=deep?hyp(lateral,Math.min(0,(r.z-j.z)*A)):hyp(lateral,r.z-j.z);if(d>R+(deep?4:2))continue;const D=fromW(S,o,pl.los,g.hash,r.x,r.z).D;const sc=deep?D-.68*lateral:-d;if(sc>ts){ts=sc;tg=r}}
  /* RB/TE leaking out count too */
  if(!tg){const w=toW(S,o,pl.los,g.hash,fromW(S,o,pl.los,g.hash,j.x,j.z).L,j.D);let tz=w.z;if(deep){let md=-1e9;for(const ri of pl.rcv){const r=S.P[ri];const D=fromW(S,o,pl.los,g.hash,r.x,r.z).D;if(D>md)md=D}const zz=toW(S,o,pl.los,g.hash,0,Math.max(j.D,md+3)).z;tz=zz}
   /* eye the QB */const qL=fromW(S,o,pl.los,g.hash,qb.x,qb.z).L;const tx=lerp(j.x,toW(S,o,pl.los,g.hash,qL,0).x,deep?0.12:0.2);steer(p,tx,tz,0.75,1);return}
  const hz=mateLv(S,p.tm)>=2;let tx=tg.x+tg.vx*(hz?0.45:0.25),tz=tg.z+tg.vz*(hz?0.45:0.25)+A*(deep?2.2:0.6);
- const ox=tx-j.x,oz=tz-j.z,od=hyp(ox,oz),lim=(deep?10:7)+(hz?2.5:0);if(od>lim){tx=j.x+ox/od*lim;tz=j.z+oz/od*lim}
+ const ox=tx-j.x,oz=tz-j.z,od=hyp(ox,oz),lim=(deep?10:7)+(hz?2.5:0);if(deep&&A*(tz-j.z)>0){
+  // Carry vertical routes past the zone landmark. Keep horizontal responsibility.
+  const read=clamp((p.r.awr+p.r.cov-115)/70,0,1);
+  steer(p,j.x+clamp(ox,-lim,lim),tz,1+.085*read,.45);return
+ }
+ if(od>lim){tx=j.x+ox/od*lim;tz=j.z+oz/od*lim}
  steer(p,tx,tz,1,0.4)}
 function ballHawk(S,p){const g=S.g,pl=g.play,B=S.B;const rem=Math.max(0.05,B.T-B.t);
  if(!p.react)p.react=pl.t+(0.2+(1-p.r.awr/100)*0.5)*(mateLv(S,p.tm)>=2?0.7:1)*(S.cfg.diff>=3&&!isHum(S,p.tm)&&typeof lgReact==='function'?lgReact(S,B.tgt):1);if(pl.t<p.react&&!(p.job&&p.job.t==='man'&&p.job.tg===B.tgt)){/* keep doing the job */if(p.job.t==='man'){const r=S.P[p.job.tg];if(r)steer(p,r.x,r.z+g.A[pl.o]*0.8,1)}return}
  const d=hyp(B.tx-p.x,B.tz-p.z);const reach=maxSp(p)*rem;
  if(d<reach+3)steer(p,B.tx,B.tz,1,0.2);else{const r=S.P[B.tgt];if(r)steer(p,lerp(r.x,B.tx,0.5),lerp(r.z,B.tz,0.5),1)}}
 function pursue(S,p,c){if(!c)return;const d=hyp(c.x-p.x,c.z-p.z);if(p.job&&p.job.t==='rush'&&d<2.5){steer(p,c.x,c.z,1);return}
- const it=intercept(p,c,d<4?0.4:1.8);/* keep leverage toward our own goal */const A=S.g.A[c.tm];steer(p,it.x,it.z+A*Math.min(1.2,d*0.08),1)}
+ const it=intercept(p,c,d<4?0.4:1.8);/* keep leverage toward our own goal */const A=S.g.A[c.tm];steer(p,it.x,it.z+A*Math.min(1.2,d*0.08),d>3?1+.065*clamp((p.r.awr-55)/40,0,1):1)}
 function escort(S,p,c){const g=S.g;if(p.eng>=0)return;
  if(!p.esc||((S.t*60)|0)%10===p.i%10){let best=-1,bs=1e9;const A=g.A[c.tm];for(let k=0;k<11;k++){const q=S.P[opp(p.tm)*11+k];if(q.st||q.engN>1)continue;const dq=hyp(q.x-c.x,q.z-c.z);const ahead=A*(q.z-c.z);if(dq>14)continue;const s=hyp(q.x-p.x,q.z-p.z)*0.8+dq*0.6-(ahead>0?2:0)+(q.engN?4:0);if(s<bs){bs=s;best=q.i}}p.esc=best>=0?best:-1;p.bt=p.esc}
  const q=p.bt>=0?S.P[p.bt]:null;if(!q){const A=g.A[c.tm];steer(p,c.x+(p.x>c.x?3:-3),c.z+A*4,0.9);return}
@@ -3481,29 +3494,32 @@ function saturdayRivals(opts){opts=opts||{};
  function setupMenu(){try{dyCustRestore()}catch(e){}/* a dynasty custom program only lives inside dynasty screens */const P=SRV_PREF;let my=P.t!=null&&TEAMS[P.t]&&!TEAMS[P.t].gone?P.t:0,op=P.o!=null&&TEAMS[P.o]&&!TEAMS[P.o].gone?P.o:1,q=P.q||4,d=P.d!=null?P.d:1;if(op===my)op=srvNxT(my);
   let lobN=0;try{const L=window.gbLob&&gbLob();if(L&&L.on)lobN=L.peers.length}catch(e){}
   const paint=()=>{const tb=(sel,dk)=>srvPick(sel,dk);
-   panel.innerHTML=`<div class="srPan" id="srMenu"><div class="srBox" style="max-width:860px"><div class="srHd" style="background:linear-gradient(90deg,#14213d,#1f3b73)"><div style="flex:1"><h2>Saturday Rivals</h2><div style="font:700 12.5px Nunito;opacity:.85">College football. Pick your program and your rival.</div></div><button class="srBtn" id="srLock" style="background:#7a4a12;min-height:44px">Locker Room</button><button class="srBtn" id="srGo" style="background:#2e9d4f;min-height:44px">Kick off</button></div>
-    <div class="srScroll"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button id="srOffense" class="srBtn" style="background:#16643f;flex:1;min-height:44px">Play All Offense</button><button id="srRoster" class="srBtn" style="background:#21437c;min-height:44px">View Roster</button></div><div style="font:900 14px Nunito;margin:2px 0 6px">Your team: <span style="color:${TEAMS[my].p}">${esc(tName(TEAMS[my]))}</span></div>${tb(my,'my')}
+   panel.innerHTML=`<div class="srPan" id="srMenu"><div class="srBox" style="max-width:860px"><div class="srHd" style="background:linear-gradient(90deg,#14213d,#1f3b73)"><div style="flex:1"><h2>Saturday Rivals</h2><div style="font:700 12.5px Nunito;opacity:.85">College football. Pick your program and your rival.</div></div><button class="srBtn" id="srLock" style="background:#7a4a12;min-height:44px">Locker Room</button><button class="srBtn" id="srGo" style="background:#2e9d4f;min-height:44px">Full game</button></div>
+    <div class="srScroll"><dialog id="srRolePicker" style="pointer-events:auto;border:0;border-radius:16px;padding:20px;margin:auto;width:min(90vw,450px);box-shadow:0 10px 80px #0009;background:white;color:#14213d">
+    <div style="font:900 15px Nunito;color:#354564;margin-bottom:12px">QUICK PLAY · CHOOSE YOUR ROLE</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+    ${[['b','srFull','Full game'],['o','srOffense','Offense only'],['d','srDefense','Defense only']].map(([k,id,label])=>`<button id="${id}" data-pm="${k}" class="srBtn" style="background:${k==='o'?'#126044':k==='d'?'#233e85':'#162335'};flex:1 1 85px;padding:8px 4px;min-height:46px;font-size:14px">${label}</button>`).join('')}</div>
+    <p style="font:700 14px Nunito">In one-side modes, you play your unit’s drives and the CPU handles the other side.</p><form method="dialog"><button class="srBtn" style="background:#49546c;min-height:42px">Back</button></form></dialog><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button id="srRoster" class="srBtn" style="background:#21437c;min-height:44px">View Roster</button></div><div style="font:900 14px Nunito;margin:2px 0 6px">Your team: <span style="color:${TEAMS[my].p}">${esc(tName(TEAMS[my]))}</span></div>${tb(my,'my')}
     <div style="font:900 14px Nunito;margin:12px 0 6px">Opponent: <span style="color:${TEAMS[op].p}">${esc(tName(TEAMS[op]))}</span></div>${tb(op,'op')}
     <div class="srOpt">Quarter length: ${[2,4,6,8].map(v=>`<button data-q="${v}" class="${v===q?'on':''}">${v} min</button>`).join('')}</div>
     <div class="srOpt">Difficulty: ${SRV_DIFF.map((v,i)=>`<button data-d="${i}" class="${i===d?'on':''}${i===3?' srLgd':''}${i===4?' srIns':''}" title="${v[1]}">${v[0]}</button>`).join('')}</div>
-    <div class="srOpt">You play: ${[['b','Both sides'],['o','Offense only'],['d','Defense only']].map(([k,l])=>`<button data-pm="${k}" class="${(SRV_PREF.pm||'b')===k?'on':''}" title="${k==='b'?'Play every snap':k==='o'?'Your defense is simmed, you play every offensive drive':'Your offense is simmed, you play every defensive drive'}">${l}</button>`).join('')}</div>
+    <div class="srOpt">Season / Dynasty: ${[['b','Both sides'],['o','Offense only'],['d','Defense only']].map(([k,l])=>`<button data-seasonmode="${k}" class="${(SRV_PREF.pm||'b')===k?'on':''}" title="${k==='b'?'Play every snap':k==='o'?'Your defense is simmed, you play every offensive drive':'Your offense is simmed, you play every defensive drive'}">${l}</button>`).join('')}</div>
     <div class="srOpt srNetRow">Play a friend online: <button id="srHost" style="background:#1f3b73;color:#fff">Host a match</button><span style="color:#5a6274">or</span><input id="srJoinC" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="srJoin" style="background:#2e9d4f;color:#fff">Join</button></div>
     ${lobN?`<div style="font:800 12.5px Nunito;color:#1f3b73">${lobN} friend${lobN>1?'s are':' is'} in your party lobby. Host a match and they get an invite.</div>`:''}
     <div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">138 college programs · 2026 football conferences · Estimated ratings · Unofficial fan game</div></div></div></div>`;
    panel.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>{my=+b.dataset.my;if(op===my)op=srvNxT(my);paint()});
    panel.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{op=+b.dataset.op;if(op===my)my=srvNxT(op);paint()});
-   panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=+b.dataset.q;paint()});panel.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{SRV_PREF.pm=b.dataset.pm==='b'?undefined:b.dataset.pm;savePref();paint()});panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;paint()});
-   $('srOffense').onclick=()=>{SRV_PREF.pm='o';$('srGo').click()};
+   panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=+b.dataset.q;paint()});panel.querySelectorAll('[data-seasonmode]').forEach(b=>b.onclick=()=>{SRV_PREF.pm=b.dataset.seasonmode;savePref();paint()});panel.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{$('srRolePicker').close();kickoff(b.dataset.pm)});panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;paint()});
    $('srRoster').onclick=()=>{
     const T=TEAMS[my],R=T.ftT&&ftRoster(T.ftT,1);
     const list=R?R.players.filter(p=>!p.fill).sort((a,b)=>b.ovr-a.ovr):[];
     panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:720px"><div class="srHd" style="background:#14213d"><h2>${esc(tName(T))}</h2><button id="srBackRoster" class="srBtn" style="background:#21614a">Back</button></div>
     <div class="srScroll"><p>${T.ftT?.espn?'2026 roster · Estimated game ratings':'Custom roster'}</p><input type="search" id="srSearch" placeholder="Find player or position" style="font-size:16px;padding:10px;width:95%"><div id="srPlayers"></div></div></div></div>`;
     const show=()=>{const q=$('srSearch').value.trim().toLowerCase();
-     $('srPlayers').innerHTML=list.filter(p=>(p.name+' '+(p.listed||p.pos)+' #'+p.num).toLowerCase().includes(q)).map(p=>`<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #dae2ee;font:800 14px Nunito"><span style="min-width:32px">#${p.num}</span><div style="flex:1">${esc(p.name)}<br><small>${esc(p.listed||p.pos)} · ${p.cls} · ${Math.floor(p.ht/12)}′${p.ht%12}″ · ${p.wt} lb</small></div><b>${p.ovr} OVR</b></div>`).join('')||'No matching players'};
+     $('srPlayers').innerHTML=list.filter(p=>(p.name+' '+(p.listed||p.pos)+' #'+p.num).toLowerCase().includes(q)).map(p=>`<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #dae2ee;font:800 14px Nunito"><span style="min-width:32px">#${p.num}</span><div style="flex:1">${esc(p.name)}<br><small>${esc(p.listed||p.pos)} · ${p.cls} · ${Math.floor(p.ht/12)}′${p.ht%12}″ · ${p.wt} lb</small><br><small style="color:#375477">SPD ${clamp(Math.round((p.r.spd-5)*8+55),1,99)} · ACC ${clamp(Math.round(p.r.acc*80),1,99)}${['CB','S','LB'].includes(p.pos)?' · COV '+p.r.cov:''}</small></div><b>${p.ovr} OVR</b></div>`).join('')||'No matching players'};
     $('srSearch').oninput=show;$('srBackRoster').onclick=paint;show();
    };
-   $('srGo').onclick=()=>{Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();closePanel();newGame({t:[my,op],qlen:q*60,diff:d,wx:wxPick(SRV_PREF.wx)})}
+   $('srGo').onclick=()=>kickoff('b');function kickoff(role){Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();closePanel();newGame({quickRole:role,t:[my,op],qlen:q*60,diff:d,wx:wxPick(SRV_PREF.wx)})}
    $('srLock').onclick=()=>{Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();gearLocker(panel,{ti:my,back:()=>{paint();panelKey='menu'}})};
    $('srHost').onclick=()=>{Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();closePanel();NET=srvNetStart(api,{host:1,t:[my,op],q})};
    const jc=$('srJoinC');jc.oninput=()=>{jc.value=jc.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
@@ -3517,7 +3533,9 @@ function saturdayRivals(opts){opts=opts||{};
   /* online: the host also simulates the friend's team; the friend keeps a shadow sim that snapshots are written into */
   if(cfg.peer)hum=[me,{id:'peer',tm:1-me.tm,pid:-1,dpick:5}];if(cfg.peers)hum=[me,...cfg.peers.map(q=>({id:q.id,tm:q.tm,pid:-1,dpick:5}))];if(cfg.shadow)hum=[{id:'host',tm:1-me.tm,pid:-1,dpick:5},me];
   const onl=cfg.peer||cfg.peers||cfg.shadow;const hk=cfg.hook&&cfg.hook.kind;let rtgC=onl?null:cfg.rtg||null;
-  /* Play mode: offense only / defense only (the other side is simmed) */if(!rtgC&&!onl&&!cfg.lock&&!cfg.multi&&!cpuOnly&&(SRV_PREF.pm==='o'||SRV_PREF.pm==='d')&&(!hk||hk==='season'||hk==='dynasty'))rtgC=rtgModeCfg(SRV_PREF.pm,me.tm,cfg.qlen||240);
+  /* Play mode: offense only / defense only (the other side is simmed) */if(cfg.quickRole&&!onl&&!cpuOnly){
+   if(cfg.quickRole!=='b')rtgC={...rtgModeCfg(cfg.quickRole,me.tm,cfg.qlen||240),quick:true};
+  }else if(!rtgC&&!onl&&!cfg.lock&&!cfg.multi&&!cpuOnly&&(SRV_PREF.pm==='o'||SRV_PREF.pm==='d')&&(!hk||hk==='season'||hk==='dynasty'))rtgC=rtgModeCfg(SRV_PREF.pm,me.tm,cfg.qlen||240);
   S=newSim({multi:cfg.multi?1:0,ro:cfg.ro,inj:SRV_PREF.noInj?0:1,t:cfg.t,qlen:cfg.qlen||240,diff:cfg.diff!=null?cfg.diff:1,hum,seed:cfg.seed,fast:0,net:cfg.peer||cfg.peers||cfg.shadow?1:0,hook:cfg.hook||null,wx:cfg.peer||cfg.peers||cfg.shadow?null:cfg.wx||null,lock:cfg.peer||cfg.peers||cfg.shadow?null:cfg.lock||null,rtg:rtgC?JSON.parse(JSON.stringify(rtgC)):null});IN.me={mx:0,mz:0,spr:0,ax:0,ev:{}};if(cfg.peer)IN.peer={mx:0,mz:0,spr:0,ax:0,ev:{}};else delete IN.peer;if(cfg.peers)cfg.peers.forEach(q=>IN[q.id]={mx:0,mz:0,spr:0,ax:0,ev:{}});
   view=mkView(UI.cv,{t:cfg.t});VS.snapCam=1;$('srBug').style.display='flex';replayBuf.length=0;lastCm=-1;
   try{window.__srvTest&&(window.__srvTest.S=S)}catch(e){}
@@ -5137,10 +5155,10 @@ function rtgTurn(S,kind){const g=S.g,R=S.cfg.rtg;const lines=[];R.started=R.star
  const myT=R.tm,f0=rtgFrac(S);const fN=R.n<=1?0.1:Math.max(f0+0.03,0.04+0.72*R.dr/(R.n-1));const list=[];
  const offU=R.side==='o'?myT:1-myT;/* the team that has the ball on your drives */
  list.push(1-offU);/* after your drive the other side gets it */
- const extra=Math.max(0,Math.round((12-R.n)/R.n*(0.6+rtgRng(R)*0.8))-1);for(let i=0;i<extra;i++){list.push(offU);list.push(1-offU)}
+ const extra=R.quick?0:Math.max(0,Math.round((12-R.n)/R.n*(0.6+rtgRng(R)*0.8))-1);for(let i=0;i<extra;i++){list.push(offU);list.push(1-offU)}
  for(const t of list){const p=rtgPoss(S,t,R);rtgAddPts(S,t,p.pts);R.log.push({mine:0,t,res:p.res,plays:p.plays,yds:p.yds});lines.push(p)}
  if(fN<0.5&&f0<0.5){rtgSetFrac(S,fN)}else if(f0<0.5&&fN>=0.5){/* halftime falls in the gap */rtgSetFrac(S,Math.max(fN,0.5))}else rtgSetFrac(S,fN);
- if(R.dr===R.n-1&&Math.abs(g.sc[0]-g.sc[1])>8){/* keep the last drive meaningful: a late swing in the sim */const tr=g.sc[0]>g.sc[1]?1:0;const need=Math.abs(g.sc[0]-g.sc[1])-(rtgRng(R)<0.5?4:7);if(need>0&&rtgRng(R)<0.7){const p={t:tr,pts:need>=6?7:3,res:need>=6?'Touchdown':'Field goal',plays:5+Math.floor(rtgRng(R)*5),yds:40+Math.floor(rtgRng(R)*35)};rtgAddPts(S,tr,p.pts);R.log.push({mine:0,t:tr,res:p.res,plays:p.plays,yds:p.yds});lines.push(p)}}
+ if(!R.quick&&R.dr===R.n-1&&Math.abs(g.sc[0]-g.sc[1])>8){/* keep the last drive meaningful: a late swing in the sim */const tr=g.sc[0]>g.sc[1]?1:0;const need=Math.abs(g.sc[0]-g.sc[1])-(rtgRng(R)<0.5?4:7);if(need>0&&rtgRng(R)<0.7){const p={t:tr,pts:need>=6?7:3,res:need>=6?'Touchdown':'Field goal',plays:5+Math.floor(rtgRng(R)*5),yds:40+Math.floor(rtgRng(R)*35)};rtgAddPts(S,tr,p.pts);R.log.push({mine:0,t:tr,res:p.res,plays:p.plays,yds:p.yds});lines.push(p)}}
  rtgSetFrac(S,Math.max(rtgFrac(S),R.dr===R.n-1?Math.max(0.74,fN):fN));
  R.card={k:R.dr+1,n:R.n,last:S.rtgLast||null,lines:lines.map(p=>({who:p.t===myT?'you':'opp',t:p.t,res:p.res,plays:p.plays,yds:p.yds,pts:p.pts})),sc:g.sc.slice(),q:g.q,clk:g.clk,T:S.t};
  /* line up your next drive */
@@ -5155,7 +5173,10 @@ function rtgSuperSim(S,tm){if(!S||S.cfg.net)return false;const g=S.g;if(g.ph==='
  if(g.try){const t=g.tryT!=null?g.tryT:g.poss;if(rtgRng(R)<0.95)rtgAddPts(S,t,1);g.try=0;g.tryT=null}
  R.busy=1;try{rtgFinish(S)}catch(e){console.warn(e)}R.busy=0;return true}
 /* all your drives are done: the rest of the game in one go */
-function rtgFinish(S){const g=S.g,R=S.cfg.rtg;const f=rtgFrac(S);let left=Math.round((1-f)*10*(0.7+rtgRng(R)*0.5));const lines=[];let t=g.poss;for(let i=0;i<left;i++){t=1-t;const p=rtgPoss(S,t,R);rtgAddPts(S,t,p.pts);lines.push(p);R.log.push({mine:0,t,res:p.res,plays:p.plays,yds:p.yds})}
+function rtgFinish(S){const g=S.g,R=S.cfg.rtg;const f=rtgFrac(S);let left=Math.round((1-f)*10*(0.7+rtgRng(R)*0.5));const lines=[];let t=g.poss;
+ // Each played regulation possession has exactly one CPU counterpart.
+ if(R.quick&&!R.ss){left=1;t=R.side==='o'?R.tm:1-R.tm}
+ for(let i=0;i<left;i++){t=1-t;const p=rtgPoss(S,t,R);rtgAddPts(S,t,p.pts);lines.push(p);R.log.push({mine:0,t,res:p.res,plays:p.plays,yds:p.yds})}
  if(g.sc[0]===g.sc[1]){/* overtime, simmed */const w=rtgRng(R)<0.5+(rtgStr(S,0)-rtgStr(S,1))/60?0:1;const p={t:w,pts:rtgRng(R)<0.6?7:3,res:'Overtime winner',plays:6,yds:25};rtgAddPts(S,w,p.pts);lines.push(p);R.log.push({mine:0,t:w,res:p.res,plays:6,yds:25})}
  R.fin={lines:lines.map(p=>({who:p.t===R.tm?'you':'opp',t:p.t,res:p.res,pts:p.pts})),sc:g.sc.slice()};g.q=4;g.clk=0;R.done=1;endGame(S)}
 /* the real clock ran out on your last drive: it still counts */
@@ -5874,11 +5895,11 @@ function mdRow(panel,api,get){if(panel.querySelector('#mdRow'))return;const sc=p
  if(!document.getElementById('mdCss')){const st=document.createElement('style');st.id='mdCss';st.textContent=MD_CSS+SEA_CSS;(document.getElementById('srv')||document.body).appendChild(st)}
  const s=seaLoad(),c=typeof crLoad==='function'?crLoad():null,dy=typeof dyPeek==='function'?dyPeek():null;
  const d=document.createElement('div');d.className='mdRow';d.id='mdRow';
- d.innerHTML=`<button id="mdQuick" style="background:linear-gradient(135deg,#2e9d4f,#17602d)"><i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg></i>Quick Play<small>One tap: kick off now with the teams below</small></button><button id="mdSeason" style="background:linear-gradient(135deg,#b8860b,#7a5200)"><i>${seaCup('mdI')}</i>Season${s&&!s.done?'<b class="cont">CONTINUE</b>':''}<small>${s&&!s.done?esc(TEAMS[s.ti].a)+' '+seaRecTxt(s,s.ti)+' &middot; '+(s.w<SEA_WEEKS?'week '+(s.w+1):'playoffs'):'Schedule, standings, playoffs, trophy'}</small></button>
+ d.innerHTML=`<button id="mdQuick" style="background:linear-gradient(135deg,#2e9d4f,#17602d)"><i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg></i>Quick Play<small>Full game, offense only or defense only</small></button><button id="mdSeason" style="background:linear-gradient(135deg,#b8860b,#7a5200)"><i>${seaCup('mdI')}</i>Season${s&&!s.done?'<b class="cont">CONTINUE</b>':''}<small>${s&&!s.done?esc(TEAMS[s.ti].a)+' '+seaRecTxt(s,s.ti)+' &middot; '+(s.w<SEA_WEEKS?'week '+(s.w+1):'playoffs'):'Schedule, standings, playoffs, trophy'}</small></button>
   <button id="mdDynasty" style="background:linear-gradient(135deg,#a0441a,#4a1d08)"><i><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9h16v10H4z" fill="#ffcb05"/><path d="M3 9l9-5 9 5z" fill="#fff"/><path d="M7 11v6M10.5 11v6M13.5 11v6M17 11v6" stroke="#7a3b12" stroke-width="1.6"/></svg></i>Dynasty${dy?'<b class="cont">CONTINUE</b>':''}<small>${dy?esc(dy._ab||TEAMS[dy.ti].a)+' &middot; year '+dy.yr+' &middot; '+esc(dyStage(dy)):'Coach mode: recruit, NIL, portal, playoff'}</small></button>
   <button id="mdCareer" style="background:linear-gradient(135deg,#6a1b9a,#2a0f4a)"><i><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffcb05" stroke="#7a5200" stroke-width="1.2"/></svg></i>Prospect Path${c&&!c.done?'<b class="cont">CONTINUE</b>':''}<small>${c&&!c.done?esc(c.nm)+' &middot; '+crStage(c):'Your player: high school, recruiting, college, draft day'}</small></button>`;
  sc.insertBefore(d,sc.firstChild);
- d.querySelector('#mdQuick').onclick=()=>{const g=panel.querySelector('#srGo');if(g)g.click()};d.querySelector('#mdSeason').onclick=()=>{const o=get();Object.assign(SRV_PREF,{t:o.my,o:o.op,q:o.q,d:o.d});savePref();seaStart(panel,api,get)};
+ d.querySelector('#mdQuick').onclick=()=>{panel.querySelector('#srRolePicker').showModal()};d.querySelector('#mdSeason').onclick=()=>{const o=get();Object.assign(SRV_PREF,{t:o.my,o:o.op,q:o.q,d:o.d});savePref();seaStart(panel,api,get)};
  d.querySelector('#mdDynasty').onclick=()=>{const o=get();Object.assign(SRV_PREF,{t:o.my,o:o.op,q:o.q,d:o.d});savePref();dyOpen(panel,api)};d.querySelector('#mdCareer').onclick=()=>{if(typeof crOpen==='function')crOpen(panel,api)}}
 /* ---------- online 1v1 (host authoritative) ----------
    Room 'srv-<CODE>' through window.claude.use('room') (mpq.js).
