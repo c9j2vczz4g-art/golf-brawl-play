@@ -5839,8 +5839,7 @@ function dyNilEff(r,x){const e=dyAsk(r);if(!x)return 0;if(x<0.5*e-0.5)return -5;
 function dyNilBudget(d){const p=clamp(d.pres[d.ti]||3,1,6);const h=d.hist&&d.hist[d.hist.length-1];const boost=h&&h.ti===d.ti&&h.w>=10?1.1:1;return Math.round(1500*DY_PM[p-1]*(1+d.coach.sk.rec*0.05)*boost)}
 /* roster NIL and transfer risk */
 function dyNilAsk(p){const a=p.ovr>=85?120:p.ovr>=80?60:p.ovr>=75?25:p.ovr>=72?10:0;return Math.round(a*(p.pos==='QB'?1.6:1))}
-function dyRisk(d,p,S){if(p.yr>=4)return 0;const ask=dyNilAsk(p);const st=(S||dyStarters(d.ro)).includes(p);const mor=p.mor!=null?p.mor:70;
- return Math.round(clamp(40+(ask?(ask-(p.nilP|0))/ask*25:0)-mor*0.3+(!st&&p.ovr>=75?20:0)+(d.cl===d.yr?25:0),0,100))}
+function dyRisk(){return 0}
 function dyPay(d,p){const ask=dyNilAsk(p);if(!ask)return 'He is not asking for NIL money.';if(p.nilP)return '';if(dyNilUsed(d)+ask>d.nilB)return 'Over your NIL budget ('+dyMoney(d.nilB)+').';p.nilP=ask;return ''}
 function dyDoAct(d,r,a,cat){const A=DY_ACT[a];if(!A)return 'Unknown action.';if(r.cm>=0&&r.cm!==d.ti&&dySg(r))return 'This recruit has signed elsewhere.';if(r.cut)return 'He dropped you from his list.';if(dySg(r)&&r.cm===d.ti)return 'He has signed with you.';
  const cost=dyActCost(d,r,a);if(d.hrs<cost)return 'Not enough hours left this week.';
@@ -5949,11 +5948,19 @@ function dyJobOffers(d){/* hot coaches get calls from bigger programs; fired coa
  const pool=[];for(let i=0;i<FT_BASE;i++){if(i===me)continue;const q=d.pres[i];if(fired?(q<=Math.max(2,p-1)):(q>=p&&q<=p+2))pool.push(i)}pool.sort(()=>rng()-0.5);return pool.slice(0,3)}
 /* ---------- offseason ---------- */
 const DY_OS=[['awards','Awards night'],['grad','Graduation & draft'],['portal','Transfer portal'],['sign','Signing day'],['prog','Player progression'],['staff','Coach & staff'],['next','Next season']];
-function dyGrad(d){/* seniors leave; great juniors may declare for the draft */if(d.gradDone)return d.gradDone;const rng=mkRng(d.seed+d.yr*53);const out={sr:[],dr:[]};
- d.ro.pl=d.ro.pl.filter(p=>{if(p.yr>=4){out.sr.push(p);return false}if(p.yr===3&&p.ovr>=86&&out.dr.length<3&&rng()<0.4+(p.ovr-86)*0.06){out.dr.push(p);return false}return true});dyDepth(d.ro);
- d.gradDone={sr:out.sr.map(p=>[p.nm,p.pos,p.ovr]),dr:out.dr.map(p=>[p.nm,p.pos,p.ovr,['1st','2nd','3rd'][clamp(Math.floor((92-p.ovr)/3),0,2)]+' round'])};return d.gradDone}
-function dyPortal(d){/* who leaves (buried on the depth chart) and who is available */if(d.portal)return d.portal;const rng=mkRng(d.seed+d.yr*61);const left=[];
- {dyDepth(d.ro);let S0=[];try{S0=dyStarters(d.ro)}catch(e){}for(const p of d.ro.pl.slice()){if(p.yr<1||p.yr>3)continue;const rk=dyRisk(d,p,S0);if(rng()<rk/100*0.3){left.push([p.nm,p.pos,p.ovr,rk]);d.ro.pl=d.ro.pl.filter(x=>x!==p)}}}
+function dyGrad(d){
+ if(d.gradDone)return d.gradDone;
+ const sr=[],dr=[];
+ d.ro.pl=d.ro.pl.filter(p=>{
+  if(p.yr<4)return true;
+  if(p.ovr>=86)dr.push([p.nm,p.pos,p.ovr,['1st','2nd','3rd'][clamp(Math.floor((92-p.ovr)/3),0,2)]+' round']);
+  else sr.push([p.nm,p.pos,p.ovr]);
+  return false
+ });
+ dyDepth(d.ro);
+ return d.gradDone={sr,dr}
+}
+function dyPortal(d){/* Incoming transfers only */if(d.portal)return d.portal;const rng=mkRng(d.seed+d.yr*61);const left=[];
  dyDepth(d.ro);const pool=[];const FN=FT_FN,LN=FT_LN;for(let k=0;k<24;k++){const pos=FT_POS[Math.floor(rng()*10)][0];const ovr=Math.round(66+rng()*20);const from=Math.floor(rng()*FT_BASE);if(from===d.ti)continue;
   pool.push({id:'pt'+d.yr+'_'+k,nm:FN[Math.floor(rng()*FN.length)]+' '+LN[Math.floor(rng()*LN.length)],pos,ovr,yr:2+Math.floor(rng()*2),from,ask:Math.round((ovr-60)*(ovr-60)*0.9),wantP:clamp(Math.round((ovr-62)/4.5),1,6),st:0})}
  pool.sort((a,b)=>b.ovr-a.ovr);d.portal={left,pool,adds:0};return d.portal}
@@ -5975,7 +5982,7 @@ function dyFill(d){/* walk-ons keep every position group playable */const R=ftGe
   while(have<want&&k<src.length){const b=src[k++];let num=b.num,g=0;while(used.has(num)&&g++<99)num=(num%99)+1;used.add(num);const o=clamp(Math.round(48+Math.random()*8),40,60);const pl=dyPlayerFrom(Object.assign({},b,{id:'w'+d.yr+'_'+pos+k,yr:1,stars:1,ovr:o,num,r:JSON.parse(JSON.stringify(b.r))}),0.8);dyRerate(pl,o-b.ovr);pl.wo=1;d.ro.pl.push(pl);have++;n++}}return n}
 function dyProg(d){if(d.progDone)return d.progDone;const rng=mkRng(d.seed+d.yr*83);const sk=d.coach.sk,st=d.staff;const up=[];
  for(const p of d.ro.pl){const g=DY_GROUP[p.pos];const base=[0,4.2,3.2,2.2,1.2][p.yr]||1;const stf=g==='off'?(st.oc?st.oc.st:0):(st.dc?st.dc.st:0);
-  const mult=p.dev*(1+sk.dev*0.08+(g==='off'?sk.off:sk.def)*0.05+stf*0.03);if(p.pot==null)p.pot=clamp(p.ovr+Math.round(p.dev*14),55,99);let dv=base*mult+(rng()-0.4)*2.4+Math.min(3,Math.floor((p.ssn||0)/30));p.ssn=0;if(dv>0){dv*=(d.prg||1);if(p.ovr>=80)dv*=clamp(1-(p.ovr-80)/30,0.3,1)}dv=Math.round(dv);const o0=p.ovr;p.ovr=clamp(Math.min(p.ovr+dv,Math.max(p.pot,p.ovr)),40,99);dyRerate(p,p.ovr-o0);p.yr++;delete p.fr;up.push([p.nm,p.pos,o0,p.ovr])}
+  const mult=p.dev*(1+sk.dev*0.08+(g==='off'?sk.off:sk.def)*0.05+stf*0.03);if(p.pot==null)p.pot=clamp(p.ovr+Math.round(p.dev*14),55,99);let dv=base*mult+(rng()-0.4)*2.4+Math.min(3,Math.floor((p.ssn||0)/30));p.ssn=0;if(dv>0){dv*=(d.prg||1);if(p.ovr>=80)dv*=clamp(1-(p.ovr-80)/30,0.3,1)}dv=Math.round(dv);const o0=p.ovr;p.ovr=clamp(Math.min(p.ovr+dv,Math.max(p.pot,p.ovr)),40,99);dyRerate(p,p.ovr-o0);if(!p.fr)p.yr++;delete p.fr;up.push([p.nm,p.pos,o0,p.ovr])}
  dyDepth(d.ro);up.sort((a,b)=>(b[3]-b[2])-(a[3]-a[2]));d.progDone={top:up.slice(0,10),ovr:dyOvr(d.ro)};return d.progDone}
 function dyStaffPool(d){if(d.staffPool)return d.staffPool;const rng=mkRng(d.seed+d.yr*97);const FN=FT_FN,LN=FT_LN;const mk=k=>{const st=1+Math.floor(rng()*5);return{k,nm:FN[Math.floor(rng()*FN.length)]+' '+LN[Math.floor(rng()*LN.length)],st,cost:st*st*60+Math.round(rng()*40)}};
  d.staffPool={oc:[mk('oc'),mk('oc'),mk('oc')],dc:[mk('dc'),mk('dc'),mk('dc')]};return d.staffPool}
@@ -6056,7 +6063,7 @@ function dyCreate(panel,api){dyCss();dyCustRestore();api.panelKey='menu';let cf=
  const keep=()=>{const i=panel.querySelector('#dyCn');if(i){SRV_PREF.coach=i.value.replace(/[<>&"]/g,'').trim().slice(0,18);savePref()}};
  paint()}
 /* ---------- hub ---------- */
-const DY_TABS=[['home','Home'],['sch','Schedule'],['conf','Conference'],['top','Top 25'],['rec','Recruiting'],['ros','Roster'],['coach','Coach'],['hist','History']];
+const DY_TABS=[['home','Home'],['sch','Schedule'],['conf','Conference'],['top','Top 25'],['rec','Recruiting'],['ros','Roster'],['fantasy','Fantasy Portal'],['coach','Coach'],['hist','History']];
 function dyHub(panel,api,d,tab,opt){dyCss();api.panelKey='menu';d=d||dyLoad();if(d&&(d.cust||d.tsw))dyCustApply(d);if(!d){dyCreate(panel,api);return}tab=tab||'home';opt=opt||{};const me=d.ti,T=TEAMS[me];
  let body='';try{body=DY_VIEW[tab](d,opt)}catch(e){console.warn(e);body='<div class="seaNote">Could not show this page.</div>'}if(d.ph==='off')dySave(d);/* offseason steps compute (and keep) their results the first time they are shown */
  panel.innerHTML=`<div class="srPan" id="dyHub" style="--bp:${T.p};--bs:${T.s}"><div class="srBox seaBox" style="max-width:940px"><div class="srHd seaHd" style="background:linear-gradient(90deg,${T.p},${shade(T.p,-40)})">${logoSVG(T,44)}<div style="flex:1;min-width:0"><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${dyRkTxt(d,me)}${esc(tName(T))} &middot; ${dyRecTxt(d,me)}</h2><div class="sub">Year ${d.yr} &middot; ${esc(dyStage(d))} &middot; ${/^coach\b/i.test(d.coach.nm)?esc(d.coach.nm):'Coach '+esc(d.coach.nm)}</div></div><button class="srBtn" id="dyBack" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
@@ -6087,9 +6094,42 @@ DY_BIND.home=(panel,api,d)=>{const $=id=>panel.querySelector('#'+id);
  dyOffBind(panel,api,d)};
 function dyBracket(d){const P=d.po,me=d.ti;const g=(m,lab)=>{if(!m)return `<p><span>TBD</span><span>TBD</span></p>`;const w=m.s?dyWin(m):-1;const row=i=>`<span class="${i===w?'w':''}${i===me?' me':''}">${dyAb(i)} ${P.seeds.indexOf(i)>=0?'<small>('+(P.seeds.indexOf(i)+1)+')</small>':''}<b>${m.s?(i===m.a?m.s[0]:m.s[1]):''}</b></span>`;return `<p>${row(m.a)}${row(m.b)}</p>`};
  return `<div class="dyBk"><div><h5>FIRST ROUND</h5>${P.r1.map(m=>g(m)).join('')}</div><div><h5>QUARTERFINALS</h5>${[0,1,2,3].map(k=>P.qf?g(P.qf[k]):`<p><span>${dyAb(P.seeds[k])} <small>(${k+1})</small></span><span>TBD</span></p>`).join('')}</div><div><h5>SEMIFINALS</h5>${[0,1].map(k=>g(P.sf&&P.sf[k])).join('')}</div><div><h5>TITLE GAME</h5>${g(P.f&&P.f[0])}${d.champ!=null?`<p style="background:#fff6d6"><span><b>CHAMPION</b></span><span>${dyLg(d.champ,18)} ${dyNm(d.champ)}</span></p>`:''}</div></div>`}
+DY_VIEW.fantasy=d=>d.ph==='off'?'<div class="seaNote">Fantasy transfers reopen next season.</div>':`
+ <div class="seaH3">Fantasy Portal</div>
+ <p class="seaNote">Search college rosters and add a player immediately. This optional mode ignores real transfer availability. New starters go to the top of their position. Seniors graduate after this season.</p>
+ <input type="search" id="dyCollegeSearch" aria-label="Search college players" placeholder="Player or college" style="width:100%;padding:10px;font-size:16px;border:1px solid #aab4c3;border-radius:9px">
+ <div id="dyCollegeNotice" role="status"></div><div id="dyCollegeResults" class="dyList"></div>`;
+DY_BIND.fantasy=(panel,api,d)=>{
+ const search=panel.querySelector('#dyCollegeSearch');if(!search)return;
+ const list=panel.querySelector('#dyCollegeResults'),notice=panel.querySelector('#dyCollegeNotice'),pool=[];
+ for(let i=0;i<FT_BASE;i++){
+  const t=dyFT(i);if(i===d.ti||!window.cfbRosters?.[t?.espn])continue;
+  for(const p of ftRoster(t,1).players)if(!p.fill)pool.push({p,i,key:(p.name+' '+t.city+' '+t.nick).toLowerCase()})
+ }
+ pool.sort((a,b)=>b.p.ovr-a.p.ovr);
+ let limit=30;
+ function show(){
+  const q=search.value.trim().toLowerCase(),taken=new Set([...(d.fantasyIds||[]),...d.ro.pl.map(p=>p.id)]);
+  const hits=pool.filter(x=>x.key.includes(q)&&!taken.has(x.p.id));
+  list.innerHTML=hits.slice(0,limit).map(({p,i},j)=>`<button class="dyRec" data-addcollege="${j}"><span class="nm">${esc(p.name)} · ${p.pos}<small>${esc(dyFT(i).city)} · ${p.cls} · ${p.ovr} OVR</small></span><b>+ Add to roster</b></button>`).join('')||'<p>No available matches.</p>';
+  if(hits.length>limit){const more=document.createElement('button');more.className='srBtn';more.textContent='Show more';more.onclick=()=>{limit+=30;show()};list.append(more)}
+  list.querySelectorAll('[data-addcollege]').forEach(b=>b.onclick=()=>{
+   const {p}=hits[+b.dataset.addcollege];
+   if(d.ro.pl.some(x=>x.id===p.id))return;
+   const add=dyPlayerFrom(p,1);
+   d.ro.pl.push(add);dyDepth(d.ro);
+   d.ro.dep[p.pos]=[p.id,...d.ro.dep[p.pos].filter(id=>id!==p.id)];
+   (d.fantasyIds||=[]).push(p.id);dySave(d);
+   notice.textContent=p.name+' joined your roster as starting '+p.pos+'.';show()
+  })
+ }
+ search.oninput=()=>{limit=30;show()};show()
+};
 /* schedule */
 DY_VIEW.sch=d=>{const me=d.ti;const rows=d.sch.map((W,k)=>{const m=W.find(x=>x.a===me||x.b===me);if(!m)return '';const op=m.a===me?m.b:m.a;let r='';if(m.s){const my=m.a===me?m.s[0]:m.s[1],th=m.a===me?m.s[1]:m.s[0];r=`<em class="${my>th?'w':'l'}">${my>th?'W':'L'} ${my}-${th}</em>`}else r='<em></em>';
   return `<div class="${k===d.w&&d.ph==='reg'?'cur':''}"><span>${k===10?'Rivalry':'Week '+(k+1)}</span><span>${m.a===me?'vs':'at'} ${dyLg(op,20)} ${dyRkTxt(d,op)}${dyNm(op)}${m.cf?'':' <small style="color:#5a6274">(non-conf)</small>'}${m.tro?' <small style="color:#b8860b">'+esc(m.tro)+'</small>':''}</span>${r}</div>`});
+
+
  const post=[];if(d.ccg){const m=d.ccg.find(x=>x.a===me||x.b===me);if(m)post.push(m)}if(d.po)['r1','qf','sf','f'].forEach(k=>(d.po[k]||[]).forEach(m=>{if(m.a===me||m.b===me)post.push(m)}));if(d.bowls)d.bowls.forEach(m=>{if(m.a===me||m.b===me)post.push(m)});
  return `<div class="seaSch">${rows.join('')}${post.map(m=>{const op=m.a===me?m.b:m.a;let r='<em></em>';if(m.s){const my=m.a===me?m.s[0]:m.s[1],th=m.a===me?m.s[1]:m.s[0];r=`<em class="${my>th?'w':'l'}">${my>th?'W':'L'} ${my}-${th}</em>`}return `<div><span>Post</span><span>${dyLg(op,20)} ${dyNm(op)} <small style="color:#5a6274">${esc(m.k||'')}</small></span>${r}</div>`}).join('')}</div>`};
 /* conference standings */
@@ -6142,8 +6182,8 @@ function dyRecruitCard(panel,api,d,id,o,msg,ok){const r=d.recP.find(x=>x.id===id
 DY_VIEW.ros=(d,o)=>{const pos=o.pos||'QB';const ids=d.ro.dep[pos]||[];const by=id=>d.ro.pl.find(p=>p.id===id);const S0=dyStarters(d.ro);
  return `<div class="dyKpi"><div>Team OVR (starters)<b>${dyOvr(d.ro)}</b></div><div>Players<b>${d.ro.pl.length}</b></div><div>Seniors<b>${d.ro.pl.filter(p=>p.yr>=4).length}</b></div><div>Freshmen<b>${d.ro.pl.filter(p=>p.yr===1).length}</b></div></div>
  <div class="dyFlt">${FT_POS.map(([p])=>`<button data-rp="${p}" class="${p===pos?'on':''}">${p} <small>${(d.ro.dep[p]||[]).length}</small></button>`).join('')}<button id="dyAuto" style="background:#6b4a12;color:#fff">Auto depth chart</button></div>
- <div class="dyList">${ids.map((id,k)=>{const p=by(id);if(!p)return '';const st=k<({QB:1,RB:1,WR:3,TE:1,OL:5,DE:2,DT:2,LB:3,CB:2,S:2,K:1,P:1}[pos]||1);return `<div class="dyRow ${st?'me':''}"><span class="dyRk">${k+1}</span><span>#${p.num} ${esc(p.nm)} <small>${['','FR','SO','JR','SR'][p.yr]||'SR'} &middot; ${dyStars(p.st||2)}${p.wo?' &middot; walk-on':''}${p.bo===d.yr?' &middot; <b class="dyBO">BREAKOUT</b>':''}${(()=>{const rk=dyRisk(d,p,S0);if(p.yr>=4)return '';const a=dyNilAsk(p);return ' &middot; <span style="color:'+(rk>=50?'#c62828':rk>=35?'#e08a00':'#5a6274')+'">transfer risk '+rk+'%</span>'+(a?(p.nilP?' &middot; NIL '+dyMoney(p.nilP):' &middot; <a href="#" data-pay="'+p.id+'" style="color:#2e7d32;font-weight:900">pay NIL '+dyMoney(a)+'</a>'):'')})()}${p.dev>=1.3?' &middot; <b style="color:#6a1b9a">STAR DEV</b>':p.dev>=1.05?' &middot; quick dev':''}</small></span><span style="display:flex;gap:6px;align-items:center"><b style="font:900 15px Nunito">${p.ovr}</b><button class="srBtn" data-lk="${id}" title="Edit appearance" style="min-height:34px;padding:0 10px;font-size:12px;background:${d.lk&&d.lk[id]?'#6a1b9a':'#37474f'}">Look</button>${k?`<button class="srBtn" data-up="${id}" style="min-height:34px;padding:0 10px;font-size:12px;background:#1f3b73">Move up</button>`:'<small>STARTER</small>'}</span></div>`}).join('')}</div>
- <div class="seaNote">Highlighted players start. Your depth chart is used in every game you play or sim. Tap <b>Look</b> to change a player's hair, face, gear and number. Transfer risk rises for good players who are not starting or not paid NIL; the portal opens in the offseason. NIL left: <b>${dyMoney(d.nilB-dyNilUsed(d))}</b>.</div>`};
+ <div class="dyList">${ids.map((id,k)=>{const p=by(id);if(!p)return '';const st=k<({QB:1,RB:1,WR:3,TE:1,OL:5,DE:2,DT:2,LB:3,CB:2,S:2,K:1,P:1}[pos]||1);return `<div class="dyRow ${st?'me':''}"><span class="dyRk">${k+1}</span><span>#${p.num} ${esc(p.nm)} <small>${['','FR','SO','JR','SR'][p.yr]||'SR'} &middot; ${dyStars(p.st||2)}${p.wo?' &middot; walk-on':''}${p.bo===d.yr?' &middot; <b class="dyBO">BREAKOUT</b>':''}${p.dev>=1.3?' &middot; <b style="color:#6a1b9a">STAR DEV</b>':p.dev>=1.05?' &middot; quick dev':''}</small></span><span style="display:flex;gap:6px;align-items:center"><b style="font:900 15px Nunito">${p.ovr}</b><button class="srBtn" data-lk="${id}" title="Edit appearance" style="min-height:34px;padding:0 10px;font-size:12px;background:${d.lk&&d.lk[id]?'#6a1b9a':'#37474f'}">Look</button>${k?`<button class="srBtn" data-up="${id}" style="min-height:34px;padding:0 10px;font-size:12px;background:#1f3b73">Move up</button>`:'<small>STARTER</small>'}</span></div>`}).join('')}</div>
+ <div class="seaNote">Highlighted players start. Your depth chart is used in every game you play or sim. Tap <b>Look</b> to change a player's hair, face, gear and number. Players stay through senior year regardless of NIL or playing time. NIL left: <b>${dyMoney(d.nilB-dyNilUsed(d))}</b>.</div>`};
 DY_BIND.ros=(panel,api,d,o)=>{const pos=o.pos||'QB';panel.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>dyHub(panel,api,d,'ros',{pos:b.dataset.rp}));
  panel.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const L=d.ro.dep[pos];const k=L.indexOf(b.dataset.up);if(k>0){[L[k-1],L[k]]=[L[k],L[k-1]];dySave(d)}dyHub(panel,api,d,'ros',{pos})});
  const a=panel.querySelector('#dyAuto');if(a)a.onclick=()=>{dyAutoDepth(d.ro);dySave(d);dyHub(panel,api,d,'ros',{pos})}
@@ -6177,7 +6217,7 @@ function dyOffView(d){const k=DY_OS[d.os][0];const steps=`<div class="dySteps">$
  else if(k==='grad'){const G=dyGrad(d);const h0=d.hist[d.hist.length-1];const pd=Object.entries(d.presD||{});
   h=`<div class="dyKpi"><div>Season<b>${h0.w}-${h0.l}</b></div><div>Job security<b>${h0.dS>=0?'+':''}${h0.dS} &rarr; ${h0.sec}</b></div><div>Prestige<b style="color:#e0a200;letter-spacing:-1px">${dyPresTxt(d.pres[me])}</b></div></div>
   <div class="seaH3">Graduating seniors (${G.sr.length})</div><div class="seaRes">${G.sr.map(p=>`<div><span>${esc(p[0])} <small>${p[1]}</small></span><b>${p[2]}</b></div>`).join('')||'<div>None</div>'}</div>
-  <div class="seaH3">Declared for the pro draft (${G.dr.length})</div><div class="seaRes">${G.dr.map(p=>`<div><span>${esc(p[0])} <small>${p[1]} &middot; ${p[3]}</small></span><b>${p[2]}</b></div>`).join('')||'<div>Nobody left early</div>'}</div>
+  <div class="seaH3">Declared for the pro draft (${G.dr.length})</div><div class="seaRes">${G.dr.map(p=>`<div><span>${esc(p[0])} <small>${p[1]} &middot; ${p[3]}</small></span><b>${p[2]}</b></div>`).join('')||'<div>No senior draft picks</div>'}</div>
   ${pd.length?`<div class="seaH3">Prestige changes</div><div class="seaRes">${pd.map(([i,v])=>`<div class="${+i===me?'me':''}"><span>${dyNm(+i)}</span><b style="color:${v>0?'#2e7d32':'#c62828'}">${v>0?'&#9650;':'&#9660;'} ${'\u2605'.repeat(d.pres[i])}</b></div>`).join('')}</div>`:''}
   ${d.offers&&d.offers.length?`<div class="seaH3">Job offers: bigger programs are calling</div><div class="dyList">${d.offers.map(i=>`<div class="dyRow"><span>${dyLg(i,30)}</span><span>${dyNm(i)} <small style="color:#e0a200">${'\u2605'.repeat(d.pres[i])}</small></span><button class="srBtn" data-job="${i}" style="min-height:40px;background:#1f3b73">Take the job</button></div>`).join('')}</div><div class="seaNote">Taking a job means a new roster and a fresh start on job security. Your coach level, skills and history come with you.</div>`:''}`}
  else if(k==='portal'){const P=dyPortal(d);h=`<div class="dyKpi"><div>Transfers added<b>${P.adds} / 4</b></div><div>NIL left<b>${dyMoney(d.nilB-dyNilUsed(d)-(P.spent||0))}</b></div><div>Left your program<b>${P.left.length}</b></div></div>
@@ -6211,7 +6251,15 @@ function dyAwardsView(d){const A=d.awards;if(!A||!A.gh)return '<div class="seaNo
 /* weather: home side's region (neutral sites use yours), snow grows late in the year */
 function dyWx(d,m){return wxFor(wxConfOf(m.neu?d.ti:m.a),Math.min(1,d.w/13),d.seed+d.yr*977+d.w*31+m.a*7+m.b)}
 function dyGo(api,d){const m=dyMine(d);if(!m)return;const op=m.a===d.ti?m.b:m.a;const wk=d.w,yr=d.yr;const seed=((Math.random()*1e9)|0)+1;let ro;
- try{ro=[dyGameRo(d.ro,d.lk),ftGameRoster(ftRoster(dyFT(op),d.seed+d.yr))]}catch(e){console.warn(e);ro=undefined}
+ function dyOpponent(d,op){
+  const roster=ftRoster(dyFT(op),d.seed+d.yr);
+  for(const p of roster.players)if(d.fantasyIds?.includes(p.id)){
+   const depth=roster.depth[p.pos];
+   if(depth.length>1)roster.depth[p.pos]=depth.filter(id=>id!==p.id)
+  }
+  return ftGameRoster(roster)
+ }
+ try{ro=[dyGameRo(d.ro,d.lk),dyOpponent(d,op)]}catch(e){console.warn(e);ro=undefined}
  api.panelKey='';api.newGame({rehab:rehabList(d).filter(i=>i.until>injuryWeek(d)),t:[d.ti,op],qlen:(d.q||2)*60,diff:d.diff,seed,ro,wx:dyWx(d,m),hook:{kind:'dynasty',play:dyTrack,end:(st,panel,A)=>dyEnd(st,panel,A,wk,yr)}})}
 function dyEnd(st,panel,api,wk,yr){dyCss();const S=api.S;let d=dyLoad();if(!d)return;const g=st.g;const my=g.sc[0],th=g.sc[1];const op=S.cfg.t[1];
  if(!S.dyRec){S.dyRec=1;if(d.w===wk&&d.yr===yr&&dyMine(d)){saveRecovery(d,S);dyPlayed(d,[my,th],g.stats&&g.stats[0]);d=dyLoad();try{S.dyUp=dyStandouts(d,S.dyPS);dySave(d)}catch(e){console.warn(e)}}d=dyLoad()}
