@@ -1023,8 +1023,8 @@ const RK=['spd','acc','str','cat','thr','tak','cov','blk','awr','elu'];
 function mkPlayerR(role,tr,rng,used){const b=ROLE_R[role];const r={};const off=/^(QB|RB|X|Z|S|TE|LT|LG|C|RG|RT|K|P)$/.test(role);const tv=off?tr[0]:tr[2],ta=tr[1];
  RK.forEach((k,i)=>{let v=b[i];if(k==='spd')v=v*(0.95+(ta-80)/220)+(rng()-.5)*0.4;else if(k==='acc')v=v*(0.96+(ta-80)/300);else v=clamp(v+(tv-85)*0.6+(rng()-.5)*8,15,99);r[k]=k==='spd'||k==='acc'?+v.toFixed(2):Math.round(v)});
  const nr=ROLE_NUM[role]||[1,99];let n,g=0;do{n=nr[0]+Math.floor(rng()*(nr[1]-nr[0]+1));g++}while(used[n]&&g<40);used[n]=1;return{num:n,r,role}}
-function mkRoster(ti,seed){const T=TEAMS[ti];/* FT programs: their own named roster (same players every game) */if(T&&T.ftT&&typeof ftRoster==='function'){try{const R=ftGameRoster(ftRoster(T.ftT,T.rsd||1));if(R)return R}catch(e){console.warn(e)}}const rng=mkRng(seed*31+(T&&T.cls?T.v1k:ti)*977+5);/* classic teams: the exact v10 generator */const used={};
- return{o:OKEYS.map(k=>mkPlayerR(k,T.r,rng,used)),d:DKEYS.map(k=>mkPlayerR(k,T.r,rng,used)),k:mkPlayerR('K',T.r,rng,used),p:mkPlayerR('P',T.r,rng,used)}}
+function mkRoster(ti,seed){const T=TEAMS[ti];/* FT programs: their own named roster (same players every game) */if(T&&T.ftT&&typeof ftRoster==='function'){try{const R=ftGameRoster(ftRoster(T.ftT,T.rsd||1));if(R)return R}catch(e){console.warn(e)}}if(T?.prep)seed=ftHash(T.id)%100000;const rng=mkRng(seed*31+(T&&T.cls?T.v1k:T?.prep?0:ti)*977+5);/* classic teams: the exact v10 generator */const used={};
+ const team={o:OKEYS.map(k=>mkPlayerR(k,T.r,rng,used)),d:DKEYS.map(k=>mkPlayerR(k,T.r,rng,used)),k:mkPlayerR('K',T.r,rng,used),p:mkPlayerR('P',T.r,rng,used)};return T.prep?prepRoster(T,team):team}
 
 function newSim(cfg){const seed=cfg.seed||((Math.random()*1e9)|0)+1;const S={seed,rng:mkRng(seed),cfg,t:0,ev:[],cm:[],P:[],B:null,force:{},
   ro:cfg.ro?JSON.parse(JSON.stringify(cfg.ro)):[mkRoster(cfg.t[0],seed),mkRoster(cfg.t[1],seed+1)]};
@@ -4872,6 +4872,36 @@ const CR_HS=[
  {id:'hpm',c:'Harbor Point',n:'Mariners',a:'HPM',p:'#123a5e',s:'#7fd3e8',h:'#123a5e',lg:['round','HP'],r:[72,70,73]},
  {id:'scs',c:'Silver Creek',n:'Stallions',a:'SCS',p:'#5b5f66',s:'#c0392b',h:'#5b5f66',lg:['diamond','SC'],r:[76,74,75]},
  {id:'nff',c:'North Fork',n:'Foxes',a:'NFF',p:'#d2601a',s:'#1c1c1c',h:'#d2601a',lg:['check','NF'],r:[69,71,69]}];
+
+// Keep the original ids available for saved careers.
+const prepClass=window.cfbRecruits||[];
+const prepSchools=[
+ ['md26','Mater Dei','Monarchs','MD','CA','#ac162e','#bfc4ca'],
+ ['img26','IMG Academy','Ascenders','IMG','FL','#15437b','#e8edff'],
+ ['sfa26','St. Frances Academy','Panthers','SFA','MD','#171719','#e6b641'],
+ ['jax26','Jackson','Aggies','JAX','AL','#581c86','#efc453'],
+ ['sc26','Sierra Canyon','Trailblazers','SC','CA','#162947','#90cfff'],
+ ['tfa26','The First Academy','Royals','TFA','FL','#153375','#f7c44a'],
+ ['mn26','Miami Northwestern','Bulls','MNW','FL','#143fa0','#ffc928'],
+ ['dc26','Douglas County','Tigers','DC','GA','#172459','#d7d9df'],
+ ['gr26','Grimsley','Whirlies','GRI','NC','#164b91','#91c5f8']
+].map(([id,c,n,a,prep,p,s])=>({id,c,n,a,prep,p,s,h:p,lg:['shield',a.slice(0,2)],r:[72,72,72]}));
+CR_HS.push(...prepSchools);
+function prepRoster(T,ro){
+ const slots={QB:[0],RB:[1],WR:[2,3,4],TE:[5],OT:[6,10],IOL:[7,9,8],Edge:[11,14],DL:[12,13],LB:[16,15,17],CB:[18,19],S:[20,21]};
+ const line=ro.o.concat(ro.d);
+ for(const [rank,name,pos,school,state] of prepClass){
+  if(school!==T.c||state!==T.prep)continue;
+  const player=line[slots[pos]?.shift()];if(!player)continue;
+  player.nm=name;player.ovr=Math.round(96-12*rank/300);
+  const bonus=player.ovr-72;
+  for(const key of RK){
+   if(key==='spd'||key==='acc')player.r[key]*=1+bonus/320;
+   else player.r[key]=clamp(Math.round(player.r[key]+bonus*.6),5,99)
+  }
+ }
+ return ro
+}
 const CR_PRO=['Harbor City Krakens','Copper Canyon Coyotes','Northgate Huskies','Prairie Storm','Coastline Riptide','Iron Bay Anchors','Summit Peaks','Capital Sentinels','Delta Thunder','Redwood Rangers','Gulf Shore Pelicans','Ironwood Bison'];
 const CR_PH=[{k:'hs',y:1,n:'High School Junior'},{k:'hs',y:2,n:'High School Senior'},{k:'col',y:1,n:'College Freshman'},{k:'col',y:2,n:'College Sophomore'}];
 const CR_WEEKS=4;
@@ -4927,7 +4957,7 @@ function crLook(c){const L=gearProspectLook('cr'+(c.seed|0))||{};return Object.a
 function crLookEdit(panel,api,c,tab){const ti=crTeam(c);api.panelKey='menu';gearLookEditor(panel,{ti,look:crLook(c),num:c.num|0,nm:c.nm,sub:c.pos+' \u00b7 '+(TEAMS[ti]?TEAMS[ti].c:''),title:'Appearance',
  onSave:(L,n)=>{const k=crLoad()||c;k.lk=L;if(n>=0&&n<=99)k.num=n;crSave(k)},back:()=>crHub(panel,api,tab||'pl')})}
 function crTeam(c){return c.ph<2?crHsIdx(c.hs):c.commit}
-function crOpp(c){const R=mkRng(c.seed+c.ph*31+c.wk*7+3);if(c.ph<2){const L=CR_HS.filter(h=>h.id!==c.hs);return crHsIdx(L[(c.wk*2+c.ph*3+Math.floor(R()*2))%L.length].id)}
+function crOpp(c){const R=mkRng(c.seed+c.ph*31+c.wk*7+3);if(c.ph<2){const L=CR_HS.filter(h=>h.id!==c.hs&&!!h.prep===!!TEAMS[crTeam(c)].prep);return crHsIdx(L[(c.wk*2+c.ph*3+Math.floor(R()*2))%L.length].id)}
  const me=TEAMS[c.commit];const cf=me&&me.ftT?me.ftT.conf:'';const L=[];for(let i=0;i<FT_BASE;i++)if(i!==c.commit&&(!cf||cf==="ind"||TEAMS[i].ftT.conf===cf))L.push(i);return L[(c.wk*3+c.ph*5+Math.floor(R()*L.length))%L.length]}
 /* ---------- progression ---------- */
 const crLvlXp=l=>200+l*60;
@@ -4944,6 +4974,7 @@ function crAward(c,res){/* res: {done:[bools], won, stats}; applies XP, stars, i
 const crHeat=v=>v>=70?'Hot':v>=35?'Warm':'Cold';
 /* ---------- rankings: state / national / position, weekly arrows; college: position + award watch + draft round ---------- */
 const CR_STATE={gfg:['Montana',14],crc:['Ohio',120],ivm:['Pennsylvania',95],lvl:['Michigan',75],php:['Georgia',170],rmr:['Texas',260],hpm:['Florida',240],scs:['California',230],nff:['Alabama',85]};
+for(const h of prepSchools)CR_STATE[h.id]=({CA:['California',230],FL:['Florida',240],AL:['Alabama',85],MD:['Maryland',55],GA:['Georgia',170],NC:['North Carolina',95]})[h.prep];
 const CR_PSH={QB:.07,RB:.08,WR:.14,TE:.05,OL:.2,DL:.12,LB:.1,CB:.1,S:.08};
 const CR_CLASS=2400;
 function crComp(c){const ovr=crOvr(c);const g=c.tot.g||0;const rate=g?c.tot.m/(g*3):0.4;return clamp(0.78+(c.st-1)/4*0.2+0.0009*(ovr-60)+(rate-0.4)*0.012,0.75,0.9999)}
@@ -4958,9 +4989,19 @@ function crRankSnap(c){const r=crRanks(c);c.rk=c.rk||[];c.rk.push({ph:c.ph,wk:c.
 function crArrow(now,prev){if(prev==null||!now||!prev||now===prev)return '<small style="color:#8a93a6">&ndash;</small>';const up=now<prev;return `<small style="color:${up?'#2e7d32':'#c62828'};font-weight:900">${up?'&#9650;':'&#9660;'}${Math.abs(prev-now)}</small>`}
 function crRankStrip(c){const r=crRanks(c);const pv=(c.rk||[]).slice(-1)[0]||null;const col=c.ph>=2;
  const cell=(lab,v,p)=>`<div class="crRk"><small>${lab}</small><b>#${v}</b>${crArrow(v,p)}</div>`;
- return `<div class="crSec"><h3>Where you rank</h3><div class="crRkG">${col?cell(c.pos+' (college)',r.cpos,pv&&pv.cpos)+`<div class="crRk"><small>GOLDEN HELMET WATCH</small><b>${r.watch?'#'+r.watch:'&mdash;'}</b>${r.watch?crArrow(r.watch,pv&&pv.watch):''}</div><div class="crRk"><small>DRAFT PROJECTION</small><b>${r.round?'Round '+r.round:'UDFA'}</b></div>`
+ return `<div class="crSec"><h3>${col?'Where you rank':'Your simulated ranking'}</h3><div class="crRkG">${col?cell(c.pos+' (college)',r.cpos,pv&&pv.cpos)+`<div class="crRk"><small>GOLDEN HELMET WATCH</small><b>${r.watch?'#'+r.watch:'&mdash;'}</b>${r.watch?crArrow(r.watch,pv&&pv.watch):''}</div><div class="crRk"><small>DRAFT PROJECTION</small><b>${r.round?'Round '+r.round:'UDFA'}</b></div>`
   :cell('NATIONAL',r.nat,pv&&pv.nat)+cell(c.pos+' NATIONALLY',r.pos,pv&&pv.pos)+cell('IN '+r.stN.toUpperCase(),r.state,pv&&pv.state)+`<div class="crRk"><small>COMPOSITE</small><b>${r.comp.toFixed(4)}</b><small>${'\u2605'.repeat(r.stars)}</small></div>`}</div></div>`}
 function crRankPage(c){const r=crRanks(c);const col=c.ph>=2;const my=col?r.cpos:r.pos;const R=mkRng(c.seed*7+c.ph*13+c.wk);
+
+ if(!col&&prepClass.length){
+  const list=rs=>rs.map(([nat,n,pos,school,state,pr,score])=>`<tr><td>#${nat}</td><td>${esc(n)}<br><small>${esc(school)} · ${esc(state)}</small></td><td>${esc(pos)} #${pr}</td><td>${esc(score)}</td></tr>`).join('');
+  const table=rs=>`<div style="overflow:auto"><table class="seaTbl crRkT"><tr><th>Nat.</th><th>Prospect</th><th>Pos.</th><th>Score</th></tr>${list(rs)}</table></div>`;
+  const group=prepClass.filter(a=>a[2]===c.pos||(c.pos==='OL'&&['OT','IOL'].includes(a[2]))||(c.pos==='DL'&&a[2]==='Edge'));
+  return `${crRankStrip(c)}<div class="crSec"><h3>2026 · 247Sports Composite</h3>
+  <p>Published national and position ranks · Top 300 snapshot. Your career results do not change this list.</p>
+  <details open><summary style="cursor:pointer">${c.pos} prospects</summary>${table(group)}</details>
+  <details><summary style="cursor:pointer;padding:12px 0">All 300 recruits</summary>${table(prepClass)}</details></div>`
+ }
  const FN=DR_FN,LN=DR_LN;const rows=[];const base=Math.max(1,Math.min(my-12,my<=25?1:my-12));const top=my<=25?1:base;
  for(let i=top;i<top+25;i++){if(i===my){rows.push(`<tr class="me"><td>${i}</td><td>${esc(c.nm)} (you)</td><td>${col?esc(TEAMS[c.commit]?TEAMS[c.commit].a:''):esc((CR_STATE[c.hs]||['TX'])[0])}</td><td>${col?crOvr(c):r.comp.toFixed(4)}</td></tr>`);continue}
   const nm=FN[Math.floor(R()*FN.length)]+' '+LN[Math.floor(R()*LN.length)];const st=Object.values(CR_STATE)[Math.floor(R()*9)][0];const cv=col?clamp(Math.round(crOvr(c)+(my-i)*0.45+(R()-0.5)*2),55,99):clamp(r.comp+(my-i)*0.0009+(R()-0.5)*0.0003,0.75,0.9999);
@@ -5006,7 +5047,7 @@ function crCss(){if(document.getElementById('crCss'))return;const st=document.cr
 const crJersey=(c,T)=>`<div class="crJ" style="background:${T?T.p:'#6a1b9a'};color:${T&&lum(T.p)>0.6?'#111':'#fff'}">${c.num||'?'}</div>`;
 const crBack=api=>{api.panelKey='';api.setupMenu()};
 function crOpen(panel,api){crCss();api.panelKey='menu';const c=crLoad();if(c&&!c.done)crHub(panel,api);else crCreate(panel,api,c)}
-function crCreate(panel,api,old){crCss();api.panelKey='menu';let pos='QB',st=2,nm='',num=7,diff=SRV_PREF.cd!=null?SRV_PREF.cd:1,hs='gfg',imp=null;
+function crCreate(panel,api,old){crCss();api.panelKey='menu';let pos='QB',st=2,nm='',num=7,diff=SRV_PREF.cd!=null?SRV_PREF.cd:1,hs='md26',imp=null;
  const saved=(typeof CP!=='undefined'?CP:[]).filter(x=>CR_POS[x.pos]);
  const paint=()=>{const ovr=crOvr(crNew({pos,st,nm:'x',a:imp&&imp.a}));
   panel.innerHTML=`<div class="srPan" id="crNewP"><div class="srBox crBox"><div class="srHd crHd"><div style="flex:1;min-width:0"><h2>Prospect Path</h2><div class="sub">Build your high school prospect. Every week brings missions. Every mission moves your stock.</div></div><button class="srBtn" id="crBack" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
@@ -5017,7 +5058,8 @@ function crCreate(panel,api,old){crCss();api.panelKey='menu';let pos='QB',st=2,n
    ${saved.length?`<div class="crLbl">OR START FROM A SAVED CREATED PLAYER (ratings scaled down to high school)</div><div class="crPick">${saved.map(x=>`<button data-imp="${esc(x.id)}" class="${imp&&imp.id===x.id?'on':''}"><span class="crJ" style="width:32px;height:32px;font-size:13px;background:#00897b">${x.pos}</span><span>${esc(x.nm)}<small>${x.pos} &middot; ${x.t}\u2605 created</small></span></button>`).join('')}</div>`:''}
   </div><div>
    <div class="crLbl" style="margin-top:0">JERSEY NUMBER</div><input class="crIn" id="crNum" type="number" min="1" max="99" value="${num}">
-   <div class="crLbl">HIGH SCHOOL</div><div class="crPick">${CR_HS.slice(0,3).map(h=>`<button data-hs="${h.id}" class="${h.id===hs?'on':''}">${logoSVG(h,32)}<span>${esc(h.c)}<small>${esc(h.n)}</small></span></button>`).join('')}</div>
+   <div class="crLbl">HIGH SCHOOL · 2026</div><div class="crPick">${prepSchools.map(h=>`<button data-hs="${h.id}" class="${h.id===hs?'on':''}">${logoSVG(h,32)}<span>${esc(h.c)}<small>${esc(h.n)}</small></span></button>`).join('')}</div>
+   <div class="seaNote">Ranked recruits at this school · ${prepClass.filter(a=>a[3]===TEAMS[crHsIdx(hs)].c&&a[4]===TEAMS[crHsIdx(hs)].prep).map(a=>'#'+a[0]+' '+esc(a[1])+' ('+esc(a[2])+')').join(' · ')}. Ratings, numbers and remaining roster spots are simulated. Your player takes the starting spot at their position.</div>
    <div class="crLbl">DIFFICULTY</div>${seaDiffPick(diff,'cd')}
    <div class="crSec" style="margin-top:8px"><div class="crCard">${crJersey({num},TEAMS[crHsIdx(hs)])}<div style="flex:1;font:900 15px Nunito"><span id="crPvN">${esc(nm||'Your player')}</span><div style="font:800 12px Nunito;color:#5a6274">${pos} &middot; <span class="crStars">${crStarTxt(st)}</span> &middot; OVR ${ovr}</div></div></div></div>
    <div class="seaAct"><button class="srBtn" id="crGo" style="background:#2e9d4f">${old&&!old.done?'Start (replaces saved career)':'Start career'}</button></div>
