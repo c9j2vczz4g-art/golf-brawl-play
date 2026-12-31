@@ -4091,11 +4091,27 @@ function drMk(pos,st,rng,used){const pr=DR_PROF[pos];const hi=52+st*9;const a={}
 const DR_POOLN={QB:18,RB:22,WR:40,TE:16,OL:42,DL:37,LB:25,CB:28,S:16,K:6};/* 250 prospects */
 function drStarsFor(n,rng,cw,ex){/* ~5% 5*, 18% 4*, 37% 3*, 30% 2*, 10% 1*; every position has at least one 5* and one 2* */const out=[5,2];for(let e=0;e<(ex||0);e++)out.push(rng()<.5?5:4);const w=cw||[5,18,37,30,10];const W=[[5,w[0]],[4,w[1]],[3,w[2]],[2,w[3]],[1,w[4]]];
  while(out.length<n){let x=rng()*100;for(const [s,w] of W){x-=w;if(x<=0){out.push(s);break}}if(x>0)out.push(3)}return out.slice(0,n)}
-function drPool(seed,cu){const rng=mkRng(seed*7+13);const used={},pool=[];const CL=drClassOf(seed);DR_CB=CL.b||{};
- for(const pos of DR_POS){const st=drStarsFor(DR_POOLN[pos],rng,CL.w,(CL.pp||{})[pos]||0);for(let i=0;i<st.length;i++){const p=drMk(pos,st[i],rng,used);const role=DR_SLOT[pos][0];
+// Use fixed program order and roster order for shared network pick IDs.
+function drCollegePool(){
+ const pool=[];
+ for(const t of FT_TEAMS){
+  if(!window.cfbRosters?.[t.espn])continue;
+  for(const p of ftRoster(t,1).players){
+   const pos=['DE','DT'].includes(p.pos)?'DL':p.pos;
+   if(p.fill||!DR_POS.includes(pos))continue;
+   const r=p.r,rate=x=>clamp(Math.round(x),1,99);
+   const a={spd:rate((r.spd-3.7)/.058),agi:rate((r.acc-.5)/.0058),str:r.str,cat:r.cat,tha:r.thr,
+    thp:rate((r.thr+p.ovr)/2),tak:r.tak,cov:r.cov,blk:r.blk,kpw:pos==='K'?p.ovr:35,dur:80};
+   pool.push({nm:p.name,school:t.city,search:(p.name+' '+t.city+' '+t.nick+' '+t.abbr).toLowerCase(),num:p.num,pos,a,st:p.stars,ovr:p.ovr})
+  }
+ }
+ return pool
+}
+function drPool(seed,cu,college){const rng=mkRng(seed*7+13);const used={},pool=college?drCollegePool():[];const CL=drClassOf(seed);DR_CB=CL.b||{};
+ if(!college)for(const pos of DR_POS){const st=drStarsFor(DR_POOLN[pos],rng,CL.w,(CL.pp||{})[pos]||0);for(let i=0;i<st.length;i++){const p=drMk(pos,st[i],rng,used);const role=DR_SLOT[pos][0];
   pool.push(p)}}
  if(Array.isArray(cu)&&typeof cpProspect==='function')for(const w of cu){const q=cpProspect(w);if(q)pool.push(q)}
- DR_CB={};pool.sort((a,b)=>b.st-a.st||b.ovr-a.ovr);pool.forEach((p,i)=>{p.id=i;if(!p.cu)p.look=typeof gearProspectLook==='function'?gearProspectLook(seed+'-'+i):null;p.sc=drScout(p)});return pool}
+ DR_CB={};pool.sort((a,b)=>b.st-a.st||b.ovr-a.ovr);pool.forEach((p,i)=>{p.id=i;if(!p.cu)p.look=typeof gearProspectLook==='function'?gearProspectLook(seed+'-'+i):null;if(college)Object.defineProperty(p,"sc",{get(){return this._report||(this._report=drScout(this))}});else p.sc=drScout(p)});return pool}
 /* ---------- scouting: every number comes from the same formulas the sim runs ---------- */
 const DR_E3=(()=>{/* E|gauss| for the sim's gauss() = (u1+u2+u3-1.5)*1.4, exact by integration */let s=0;const N=60;for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)s+=Math.abs((i+j+k+1.5)/N-1.5);return s/(N*N*N)*1.4})();
 function drSprint(r,hb){/* the exact physics loop for a player you steer with sprint held, starting from a standstill on fresh legs (hb: carrying the ball = 0.9x) */let v=0,x=0,st=1,t=0,top=0,t40=0;const a=13*r.acc*DT;
@@ -4124,7 +4140,7 @@ function drScout(p){const r=drSimR(p),a=p.a,pos=p.pos;const sp=drSprint(r),spB=d
  return{n,L,S,W}}
 const DR_N=Object.values(DR_NEED).reduce((a,b)=>a+b,0)*2;
 function drTurn(k){const r=Math.floor(k/2);return r%2===0?k%2:1-k%2}
-function newDraft(seed,cu){cu=Array.isArray(cu)&&cu.length?cu:null;const own=[];for(let k=0;k<DR_N;k++)own.push(drTurn(k));return{seed,cu,pool:drPool(seed,cu),picks:[],ptm:{},own,via:[],pvia:{},auto:[],dl:0,done:false,offer:null,oid:0,log:[]}}
+function newDraft(seed,cu,college=false){cu=Array.isArray(cu)&&cu.length?cu:null;const own=[];for(let k=0;k<DR_N;k++)own.push(drTurn(k));return{seed,cu,college,pool:drPool(seed,cu,college),picks:[],ptm:{},own,via:[],pvia:{},auto:[],dl:0,done:false,offer:null,oid:0,log:[]}}
 const drOn=D=>D.own[D.picks.length];
 function drMine(D,t){return D.picks.filter(id=>D.ptm[id]===t).map(id=>D.pool[id])}
 function drNeeds(D,t){const n=Object.assign({},DR_NEED);drMine(D,t).forEach(p=>n[p.pos]--);return n}
@@ -4339,9 +4355,9 @@ function drPor(look,sz,p){try{if(typeof gearPortrait==='function'&&look){const r
  const d=document.createElement('div');d.className='drIni';const sk=look&&(look.sk||look.skin);d.style.background=typeof sk==='string'&&/^#/.test(sk)?sk:'#c9a27e';d.textContent=p?p.nm.split(' ').map(w=>w[0]).join(''):'?';return d}
 function drTags(sc){return sc.S.map(t=>`<span class="drTg g">${t}</span>`).join('')+sc.W.map(t=>`<span class="drTg r">${t}</span>`).join('')}
 function drCard(D,p,can,dim){const bars=DR_KEY[p.pos].map(k=>`<div class="drBar">${DR_AN[k]}<s><i style="width:${p.a[k]}%;background:${drCol(p.a[k])}"></i></s><b>${p.a[k]}</b></div>`).join('');
- return `<div class="drC${dim?' nd':''}" data-sc="${p.id}"><div class="drCt"><div class="drPor" data-por="${p.id}"></div><div class="drCi"><div class="t"><span class="drPos">${p.pos}</span><b>${drEsc(p.nm)}</b><span class="drOv">${p.ovr}</span></div><div class="drC2">${drStars(p.st)}<small>40: ${p.sc.n.t40}s</small></div><div class="drTgs">${drTags(p.sc)}</div></div></div>${bars}<button class="drPickB" data-di="${p.id}"${can?'':' disabled'}>Draft</button></div>`}
+ return `<div class="drC${dim?' nd':''}" data-sc="${p.id}"><div class="drCt"><div class="drPor" data-por="${p.id}"></div><div class="drCi"><div class="t"><span class="drPos">${p.pos}</span><b>${drEsc(p.nm)}</b><span class="drOv">${p.ovr}</span></div>${p.school?'<div style="font:800 12px Nunito;color:#365582">'+drEsc(p.school)+' #'+p.num+'</div>':''}<div class="drC2">${drStars(p.st)}<small>40: ${p.sc.n.t40}s</small></div><div class="drTgs">${drTags(p.sc)}</div></div></div>${bars}<button class="drPickB" data-di="${p.id}"${can?'':' disabled'}>Draft</button></div>`}
 function drScoutBox(cx,p){const D=cx.D;const can=drCan(D,cx.me,p.id)&&drOn(D)===cx.me;const r=drSimR(p);
- return `<div class="drMod" id="drScM"><div class="drModB" style="max-width:620px"><div class="drModH"><b>Scout report</b><span style="flex:1"></span><button class="srBtn" id="drScX" style="min-height:36px;background:#6b7280">Close</button></div>
+ return `<div class="drMod" id="drScM"><div class="drModB" style="max-width:620px"><div class="drModH"><b>Scout report ${drEsc(p.school||"")}</b><span style="flex:1"></span><button class="srBtn" id="drScX" style="min-height:36px;background:#6b7280">Close</button></div>
  <div class="drScB"><div class="drScL"><div class="drPorB" data-por="${p.id}" data-big="1"></div><div style="font:900 17px Nunito;text-align:center">${drEsc(p.nm)}</div><div style="text-align:center"><span class="drPos">${p.pos}</span> ${drStars(p.st,15)}</div><div class="drBig" style="margin:4px auto">${p.ovr}<small>OVERALL</small></div></div>
  <div class="drScR"><div class="drTgs">${drTags(p.sc)}</div><ul class="drRep2">${p.sc.L.map(l=>`<li>${drEsc(l)}</li>`).join('')}</ul>
  <div class="drAll">${DR_AK.map(k=>`<div class="drBar">${DR_AN[k]}<s><i style="width:${p.a[k]}%;background:${drCol(p.a[k])}"></i></s><b>${p.a[k]}</b></div>`).join('')}</div>
@@ -4371,19 +4387,20 @@ function drView(cx){drCss();SRVX.cur=cx;const P=cx.panel;const filt=cx.filt||'AL
  const k=D.picks.length,turn=drOn(D),mine=turn===cx.me;const sc=P.querySelector('.drList');const top=sc?sc.scrollTop:0;
  const n=drNeeds(D,cx.me);const avail=D.pool.filter(p=>D.picks.indexOf(p.id)<0);
  const cnt=pos=>avail.filter(p=>p.pos===pos).length;
- const q=(cx.q||'').toLowerCase().trim();const list=avail.filter(p=>(filt==='ALL'||p.pos===filt)&&(!q||p.nm.toLowerCase().includes(q)||p.sc.S.concat(p.sc.W).join(' ').toLowerCase().includes(q))).sort(DR_SORT[cx.sort||'st']);
- P.innerHTML=`<div class="srPan" id="drPan"><div class="srBox drBox" style="height:100%"><div class="srHd drHd" style="background:linear-gradient(90deg,#14213d,#1f3b73)"><div style="flex:1;min-width:0"><h2>Rivals Draft <span style="font:900 12px Nunito;background:#ffcf40;color:#14213d;border-radius:8px;padding:2px 8px;vertical-align:middle" title="${drClassOf(D.seed).d}">${drClassOf(D.seed).n}</span></h2><div style="font:800 12px Nunito;opacity:.9">Pick ${Math.min(k+1,DR_N)} of ${DR_N} &middot; Round ${Math.min(DR_N/2,Math.floor(k/2)+1)}${D.via[k]?' &middot; this pick came via TRADE':' &middot; snake order'}</div></div>
+ const q=(cx.q||'').toLowerCase().trim();const list=avail.filter(p=>(filt==='ALL'||p.pos===filt)&&(!q||(p.search||p.nm.toLowerCase()).includes(q)||!D.college&&p.sc.S.concat(p.sc.W).join(' ').toLowerCase().includes(q))).sort(DR_SORT[cx.sort||'st']);
+ P.innerHTML=`<div class="srPan" id="drPan"><div class="srBox drBox" style="height:100%"><div class="srHd drHd" style="background:linear-gradient(90deg,#14213d,#1f3b73)"><div style="flex:1;min-width:0"><h2>Rivals Draft <span style="font:900 12px Nunito;background:#ffcf40;color:#14213d;border-radius:8px;padding:2px 8px;vertical-align:middle" title="${D.college?'2026 roster snapshot · simulated ratings':drClassOf(D.seed).d}">${D.college?'College 2026':drClassOf(D.seed).n}</span></h2><div style="font:800 12px Nunito;opacity:.9">Pick ${Math.min(k+1,DR_N)} of ${DR_N} &middot; Round ${Math.min(DR_N/2,Math.floor(k/2)+1)}${D.via[k]?' &middot; this pick came via TRADE':' &middot; snake order'}</div></div>
   <button class="srBtn" id="drTrade" style="background:#ef6c00;min-height:38px;padding:0 12px"${D.offer||D.done?' disabled':''}>Trade</button><div class="drTurn${mine?' me':''}" id="drTurn">${D.done?'Draft complete':D.offer?'Trade talks...':mine?'YOUR PICK':drEsc(cx.names[turn])+' is picking'}</div><div class="drClk" id="drClk">20</div></div>
   ${drStrip(D,cx)}
-  <div class="drBody"><div class="drL"><div class="drF"><input id="drQ" placeholder="Search name or tag" value="${drEsc(cx.q||'')}" autocomplete="off"><select id="drSort">${[['st','Stars'],['ovr','Overall'],['t40','40 time'],['nm','Name']].map(o=>`<option value="${o[0]}"${(cx.sort||'st')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><span class="drCnt">${list.length} shown</span></div><div class="drF">${['ALL',...DR_POS].map(q=>`<button data-df="${q}" class="${q===filt?'on':''}">${q}${q!=='ALL'?`<em>${cnt(q)}</em>`:''}</button>`).join('')}</div>
-  <div class="drList">${list.map(p=>drCard(D,p,mine&&drCan(D,cx.me,p.id),n[p.pos]<=(p.pos==='K'?0:-1))).join('')||'<div style="font:800 13px Nunito;color:#5a6274">Nobody left at this position.</div>'}</div></div>
+  <div class="drBody"><div class="drL"><div class="drF"><input id="drQ" placeholder="${D.college?'Player or school':'Search name or tag'}" value="${drEsc(cx.q||'')}" autocomplete="off"><select id="drSort">${[['st','Stars'],['ovr','Overall'],['t40','40 time'],['nm','Name']].map(o=>`<option value="${o[0]}"${(cx.sort||'st')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><span class="drCnt">${list.length} found</span></div><div class="drF">${['ALL',...DR_POS].map(q=>`<button data-df="${q}" class="${q===filt?'on':''}">${q}${q!=='ALL'?`<em>${cnt(q)}</em>`:''}</button>`).join('')}</div>
+  <div class="drList">${list.slice(0,D.college?(cx.limit||60):list.length).map(p=>drCard(D,p,mine&&drCan(D,cx.me,p.id),n[p.pos]<=(p.pos==='K'?0:-1))).join('')||'<div style="font:800 13px Nunito;color:#5a6274">Nobody left at this position.</div>'}${D.college&&list.length>(cx.limit||60)?'<button class="srBtn" id="drMore" style="background:#214a80">Show 60 more</button>':''}</div></div>
   <div class="drR">${[cx.me,1-cx.me].map(t=>drSide(D,t,cx.teams[t],t===cx.me?'You':cx.names[t],turn===t&&!D.done)).join('')}</div></div>
   ${D.offer?drOfferBox(cx):cx.tb?drTB(cx):cx.sc!=null&&D.picks.indexOf(cx.sc)<0?drScoutBox(cx,D.pool[cx.sc]):''}${cx.note?`<div class="drNote" id="drNote">${drEsc(cx.note)}</div>`:''}</div></div>`;
  const l2=P.querySelector('.drList');if(l2)l2.scrollTop=top;const $=s=>P.querySelector(s);
- P.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{cx.filt=b.dataset.df;drView(cx)});
+ if($('#drMore'))$('#drMore').onclick=()=>{cx.limit=(cx.limit||60)+60;drView(cx)};
+ P.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{cx.limit=60;if(l2)l2.scrollTop=0;cx.filt=b.dataset.df;drView(cx)});
  P.querySelectorAll('[data-di]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=+b.dataset.di;if(drCan(D,cx.me,id)){cx.sc=null;cx.pick(id)}});
  P.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{cx.sc=+b.dataset.sc;drView(cx)});const scx=$('#drScX');if(scx){scx.onclick=()=>{cx.sc=null;drView(cx)};$('#drScP').onclick=()=>{const id=cx.sc;cx.sc=null;if(drCan(D,cx.me,id))cx.pick(id);else drView(cx)}}
- const qi=$('#drQ');qi.oninput=()=>{cx.q=qi.value;cx.qf=1;drView(cx)};if(cx.qf){cx.qf=0;const q2=$('#drQ');q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length)}$('#drSort').onchange=e=>{cx.sort=e.target.value;drView(cx)};drLazy(P);
+ const qi=$('#drQ');qi.oninput=()=>{cx.limit=60;if(l2)l2.scrollTop=0;cx.q=qi.value;cx.qf=1;drView(cx)};if(cx.qf){cx.qf=0;const q2=$('#drQ');q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length)}$('#drSort').onchange=e=>{cx.sort=e.target.value;drView(cx)};drLazy(P);
  const tr=$('#drTrade');if(tr)tr.onclick=()=>{cx.note='';cx.tb={give:{picks:[],pl:[]},get:{picks:[],pl:[]}};drView(cx)};
  if(cx.tb&&!D.offer){$('#drTbX').onclick=()=>{cx.tb=null;drView(cx)};P.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const o=cx.tb[b.dataset.tb];if(b.dataset.k!=null){const v=+b.dataset.k;o.picks=o.picks.includes(v)?o.picks.filter(x=>x!==v):[...o.picks,v]}else{const v=+b.dataset.id;o.pl=o.pl.includes(v)?o.pl.filter(x=>x!==v):[...o.pl,v]}drView(cx)});
   $('#drTbS').onclick=()=>{const of={from:cx.me,give:{picks:cx.tb.give.picks.slice(),pl:cx.tb.give.pl.slice()},get:{picks:cx.tb.get.picks.slice(),pl:cx.tb.get.pl.slice()}};cx.tb=null;cx.propose(of)}}
@@ -4422,11 +4439,11 @@ SRVX.netRoom=(N,api,room,offs)=>{SRVX.chunky(room);
   const ia=a=>(Array.isArray(a)?a:[]).slice(0,6).map(x=>x|0);
   if(d.of){const of=d.of;if(drOpen(cx.D,{from:tm,give:{picks:ia(of.give&&of.give.picks),pl:ia(of.give&&of.give.pl)},get:{picks:ia(of.get&&of.get.picks),pl:ia(of.get&&of.get.pl)}}))cx.step();return}
   if(d.ans!=null){const o=cx.D.offer;if(o&&o.from!==tm&&o.id===d.id){drClose(cx.D,!!d.ans);cx.step()}}}))};
-SRVX.lobbyOpt=N=>N.host?`<div class="srOpt" style="justify-content:center">Mode: <button data-dm="0" class="${N.draftOn?'':'on'}">Quick match</button><button data-dm="1" id="srDraftOn" class="${N.draftOn?'on':''}">Draft (star prospects)</button> Injuries: <button data-inj="1" class="${SRV_PREF.noInj?'':'on'}">On</button><button data-inj="0" id="srInjOff" class="${SRV_PREF.noInj?'on':''}">Off</button></div>`:'';
+SRVX.lobbyOpt=N=>N.host?`<div class="srOpt" style="justify-content:center">Mode: <button data-dm="0" class="${N.draftOn?'':'on'}">Quick match</button><button data-dm="1" id="srDraftOn" class="${N.draftOn?'on':''}">College Draft</button> Injuries: <button data-inj="1" class="${SRV_PREF.noInj?'':'on'}">On</button><button data-inj="0" id="srInjOff" class="${SRV_PREF.noInj?'on':''}">Off</button></div>`:'';
 SRVX.lobbyBind=(N,p,re)=>{p.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{N.draftOn=b.dataset.dm==='1';re()});p.querySelectorAll('[data-inj]').forEach(b=>b.onclick=()=>{SRV_PREF.noInj=b.dataset.inj==='0';savePref();re()})};
 function drPanel(api){return api.UI.hud.querySelector('#srPanel')}
 function drWire(D){const now=performance.now();return{s:D.seed,p:D.picks,a:D.auto,own:D.own,via:D.via.map(x=>x?1:0),ptm:D.ptm,pv:D.pvia,l:Math.max(0,Math.round((D.offer?D.pause+now:D.dl)-now)),of:D.offer?Object.assign({},D.offer,{exp:undefined,ol:Math.max(0,Math.round(D.offer.exp-now))}):null,lt:D.lastT||null,nl:D.log.length}}
-SRVX.netDraftStart=(N,api,startGame,myT,peerT)=>{if(!N.room)return;N.drafting=1;api.panelKey='menu';const D=newDraft(((Math.random()*1e9)|0)+1,SRVX.cpMerge?SRVX.cpMerge(SRVX.cpMine(),...Object.values(N.peerCu||{})):null);D.dl=performance.now()+20000;
+SRVX.netDraftStart=(N,api,startGame,myT,peerT)=>{if(!N.room)return;N.drafting=1;api.panelKey='menu';const D=newDraft(((Math.random()*1e9)|0)+1,SRVX.cpMerge?SRVX.cpMerge(SRVX.cpMine(),...Object.values(N.peerCu||{})):null,true);D.dl=performance.now()+20000;
  const cx={panel:drPanel(api),D,me:0,teams:[TEAMS[myT],TEAMS[peerT]],names:['You',N.peerName||'Friend'],host:1};N.dcx=cx;SRVX.cur=cx;
  const send=()=>{try{N.room.emit('dr',Object.assign(drWire(D),{cu:D.cu,c:N.code,t:[SRVX.spec(myT),SRVX.spec(peerT)],ti:[myT,peerT],hn:srvNameX(),sd:N.side||null}))}catch(e){}};
  cx.step=()=>{send();if(D.lastT&&cx.seenT!==D.lastT.id){cx.seenT=D.lastT.id;cx.note=D.lastT.ok?'Trade accepted!':'Trade declined.'}if(D.done){N.ro=drOverview(cx);SRVX.ro=N.ro}else drView(cx)};
@@ -4439,7 +4456,7 @@ SRVX.netDraftStart=(N,api,startGame,myT,peerT)=>{if(!N.room)return;N.drafting=1;
  cx.step()};
 function srvNameX(){try{return (window.PQMP&&PQMP.name)||(window.GBX&&GBX.nm)||'Host'}catch(e){return 'Host'}}
 SRVX.clientDraft=(N,api,d)=>{let cx=N.dcx;
- if(!cx||cx.D.seed!==d.s){const D=newDraft(d.s,d.cu||null);const ti=[0,1].map(i=>d.t&&d.t[i]?SRVX.reg(d.t[i]):(d.ti&&d.ti[i]<SRVX.base?d.ti[i]|0:i));
+ if(!cx||cx.D.seed!==d.s){const D=newDraft(d.s,d.cu||null,true);const ti=[0,1].map(i=>d.t&&d.t[i]?SRVX.reg(d.t[i]):(d.ti&&d.ti[i]<SRVX.base?d.ti[i]|0:i));
   const me=d.sd&&d.sd[N.key]!=null?d.sd[N.key]|0:1;cx={panel:drPanel(api),D,me,teams:[TEAMS[ti[0]],TEAMS[ti[1]]],names:me===1?[String(N.peerName||d.hn||'Host').slice(0,24),'You']:['Your team','Opponents'],host:0,done:()=>{}};
   const em=o=>{try{N.room.emit('dp',Object.assign({s:cx.D.seed,ck:N.key},o))}catch(e){}};
   cx.pick=id=>{if(!drCan(cx.D,cx.me,id))return;em({i:id,k:cx.D.picks.length});const b=cx.panel.querySelector('#drTurn');if(b)b.textContent='Sending pick...'};
@@ -4536,7 +4553,7 @@ SRVX.chunky=room=>{if(!room||room.__ck)return;room.__ck=1;const H={},on0=room.on
   if(P.c===P.n){delete parts[c.i];let d;try{let s='';for(let k=0;k<P.n;k++)s+=P.got[k];d=JSON.parse(s)}catch(e){return}const msg=Object.assign({},m,{data:d});(H[c.t]||[]).slice().forEach(f=>{try{f(msg)}catch(e){console.warn(e)}})}})};
 /* compact draft result: seed + picks + team per pick (+ traded flags + custom players); both sides rebuild the same rosters */
 SRVX.rdPack=D=>({s:D.seed,p:D.picks.slice(),t:D.picks.map(id=>D.ptm[id]|0).join(''),v:Object.keys(D.pvia||{}).map(Number),cu:D.cu||null});
-SRVX.rdRo=rd=>{try{const D=newDraft(rd.s|0,rd.cu||null);D.picks=(rd.p||[]).map(x=>x|0);D.ptm={};D.picks.forEach((id,i)=>D.ptm[id]=+String(rd.t||'')[i]||0);D.pvia={};(rd.v||[]).forEach(id=>D.pvia[id]=1);D.done=true;return drRosters(D)}catch(e){console.warn('rdRo',e);return null}};
+SRVX.rdRo=rd=>{try{const D=newDraft(rd.s|0,rd.cu||null,true);D.picks=(rd.p||[]).map(x=>x|0);D.ptm={};D.picks.forEach((id,i)=>D.ptm[id]=+String(rd.t||'')[i]||0);D.pvia={};(rd.v||[]).forEach(id=>D.pvia[id]=1);D.done=true;return drRosters(D)}catch(e){console.warn('rdRo',e);return null}};
 
 /* short position label for the selected-player tag */
 function drPosL(r){r=String(r||'');return /^LB/.test(r)?'LB':/^CB/.test(r)?'CB':r==='FS'||r==='SS'?'S':/^DE/.test(r)?'DE':/^DT/.test(r)?'DT':r}
