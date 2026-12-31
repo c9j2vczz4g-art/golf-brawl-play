@@ -1130,6 +1130,13 @@ function cpuPick(S,t){const g=S.g,r=S.rng();if(S.cfg.diff>=3&&typeof lgPick==='f
 function pickPlay(S,t,id){const g=S.g;if(g.ph!=='call')return;if(t===g.poss){if(!PLAYS_O.find(p=>p.id===id)||!legalO(S,id))return}else if(!PLAYS_D.find(p=>p.id===id))return;g.pick[t]=id}
 function beginPlay(S){const g=S.g,o=g.poss,d=opp(o);injTick(S);const oP=PLAYS_O.find(p=>p.id===g.pick[o]),dP=PLAYS_D.find(p=>p.id===g.pick[d]);
  g.play={k:oP.k,o,d,los:g.yl,oP,dP,t:0,snap:0,hand:0,thrown:0,res:null,pen:null};g.flag=null;g.ph='pre';g.phT=0;g.pc=25;g.lastPlay=oP.n;if((S.cfg.diff>=3||S.cfg.diff===0)&&typeof lgSnap==='function')lgSnap(S);
+ if(!S.cfg.net&&!S.cfg.multi&&isHum(S,o)&&!isHum(S,d)&&!g.try&&['run','pass'].includes(oP.k)){
+  const recent=g.quickCuts||(g.quickCuts=[]);
+  const reads=recent.filter(Boolean).length;
+  // Inside leverage based on earlier snaps. Outside breaks can punish the adjustment.
+  if(reads>=2&&S.cfg.diff>0)g.play.shade=Math.min(1,(reads-1)*.35)*[0,.42,.74,.92,1][S.cfg.diff];
+  recent.push(Object.values(oP.r||{}).includes('slant'));if(recent.length>5)recent.shift()
+ }
  if(oP.k==='fg'||oP.k==='punt')g.km=mkKm(S,o);else g.km=null;
  lineUp(S);evt(S,'line')}
 /* ---------- the snap ---------- */
@@ -1381,9 +1388,10 @@ function ai(S,p,car){const g=S.g,pl=g.play,B=S.B,o=pl.o,A=g.A[o];const j=p.job;i
    steer(p,tx,tz,1);return}
   case 'man':{const r=S.P[j.tg];if(!r||r.job&&(r.job.t==='pblk'||r.job.t==='fake'&&t>0.6)){/* back stayed in: spy the QB */const w=toW(S,o,pl.los,g.hash,fromW(S,o,pl.los,g.hash,qb.x,qb.z).L,5);if(t>1.8){steer(p,qb.x,qb.z,1)}else steer(p,w.x,w.z,0.7);return}
    const hl=mateLv(S,p.tm)>=2;const lag=(0.15+(1-p.r.cov/100)*0.9)*(hl?(!isHum(S,p.tm)&&S.cfg.diff>=3?(S.cfg.diff>=4?0.36:0.45):0.5):1);const rv=r.vx*lag,rz=r.vz*lag;const skill=clamp((p.r.cov+p.r.awr-120)/70,0,1);
-   const ld=(hl?.32:.17)+skill*.21;const tx=r.x+r.vx*ld,tz=r.z+r.vz*ld+A*(hl?0.7:1.1);/* cushion on the goal side */
+   const shade=t<1.45?(pl.shade||0):0;
+   const ld=(hl?.32:.17)+skill*.21;const tx=r.x+r.vx*ld+clamp(g.hash-r.x,-1,1)*shade*1.65,tz=r.z+r.vz*ld+A*((hl?0.7:1.1)-shade*.95);/* cushion on the goal side */
    const d=hyp(r.x-p.x,r.z-p.z);const vertical=r.vz*A>4&&A*(p.z-r.z)<4;
-   const sf=vertical?1.02+.075*skill:d>3?1:.98;if(t<lag){steer(p,p.x,p.z,0);return}steer(p,tx-rv*0.4,tz-rz*0.4,sf*Math.min(dfac,1.025),0.5);return}
+   const sf=vertical?1.02+.075*skill:d>3?1:.98;if(t<lag*(1-shade*.55)){steer(p,p.x,p.z,0);return}steer(p,tx-rv*0.4,tz-rz*0.4,sf*Math.min(dfac,1.025),0.5);return}
   case 'zone':zoneAI(S,p,j,qb);return;
   case 'spy':{const w=toW(S,o,pl.los,g.hash,fromW(S,o,pl.los,g.hash,qb.x,qb.z).L,4.5);steer(p,w.x,w.z,0.8);return}
   case 'ret':return;
@@ -1443,6 +1451,9 @@ function zoneAI(S,p,j,qb){const g=S.g,pl=g.play,o=pl.o,A=g.A[o];const deep=j.D>=
  if(!tg){const w=toW(S,o,pl.los,g.hash,fromW(S,o,pl.los,g.hash,j.x,j.z).L,j.D);let tz=w.z;if(deep){let md=-1e9;for(const ri of pl.rcv){const r=S.P[ri];const D=fromW(S,o,pl.los,g.hash,r.x,r.z).D;if(D>md)md=D}const zz=toW(S,o,pl.los,g.hash,0,Math.max(j.D,md+3)).z;tz=zz}
   /* eye the QB */const qL=fromW(S,o,pl.los,g.hash,qb.x,qb.z).L;const tx=lerp(j.x,toW(S,o,pl.los,g.hash,qL,0).x,deep?0.12:0.2);steer(p,tx,tz,0.75,1);return}
  const hz=mateLv(S,p.tm)>=2;let tx=tg.x+tg.vx*(hz?0.45:0.25),tz=tg.z+tg.vz*(hz?0.45:0.25)+A*(deep?2.2:0.6);
+ if(!deep&&pl.shade&&pl.t<1.65){
+  tx+=clamp(g.hash-tg.x,-1,1)*1.45*pl.shade;tz-=A*pl.shade
+ }
  const ox=tx-j.x,oz=tz-j.z,od=hyp(ox,oz),lim=(deep?10:7)+(hz?2.5:0);if(deep&&A*(tz-j.z)>0){
   // Carry vertical routes past the zone landmark. Keep horizontal responsibility.
   const read=clamp((p.r.awr+p.r.cov-115)/70,0,1);
@@ -4022,11 +4033,41 @@ function saturdayRivals(opts){opts=opts||{};
   panel.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{pbTab=b.dataset.tab;panelKey='';});
   panel.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ev().pick=b.dataset.p;panel.innerHTML='';panelKey='picked';if(NET&&NET.pick)NET.pick(b.dataset.p)});
   try{pdDecorate(panel,{off,ev,hold:()=>{panelKey='help'},release:()=>{panel.innerHTML='';panelKey=''},toast:s=>banner(s,'','#ffe14d',1500)})}catch(x){console.warn(x)}}
- function showHelp(){if(feature)return;const inG=!!S&&panelKey!=='menu'&&!S.cfg.net&&!cpuOnly&&S.g.ph!=='end'&&!S.g.over;panelKey='help';panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:640px"><div class="srHd" style="background:#1f3b73"><h2 style="flex:1">Controls</h2><button class="srBtn" id="srHX" style="min-height:38px">Close</button></div><div class="srScroll" style="font:700 14px/1.6 Nunito">
+ function showHelp(){if(feature)return;const inG=!!S&&panelKey!=='menu'&&!S.cfg.net&&!cpuOnly&&S.g.ph!=='end'&&!S.g.over;
+  const switchable=inG&&!S.cfg.multi&&!S.cfg.lock&&!S.g.ot&&(!S.cfg.rtg||S.cfg.rtg.free&&!S.cfg.rtg.done);
+  const offense=switchable&&S.cfg.rtg?.side==='o';
+  panelKey='help';panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:640px"><div class="srHd" style="background:#1f3b73"><h2 style="flex:1">Controls</h2><button class="srBtn" id="srHX" style="min-height:38px">Close</button></div><div class="srScroll" style="font:700 14px/1.6 Nunito">
   <b>Keyboard</b>: WASD move &middot; Shift or R: tap to turn sprint on / off (stamina; it turns off every play) &middot; Space snap / spin / kick &middot; Q / E juke left / right &middot; F stiff arm &middot; X dive or dive tackle &middot; B switch to the defender nearest the ball &middot; 1-5 throw to a receiver (hold for a bullet, tap for a lob).<br>
   <b>Controller</b>: left stick move &middot; RT sprint &middot; A snap / spin / kick &middot; B switch &middot; X dive &middot; Y stiff arm &middot; LB / RB juke &middot; as the QB, A B X Y RB throw to receivers 1-5.<br>
   <b>Phone</b>: left stick to move, buttons on the right change with the situation. Tap a receiver icon to throw, hold it for a bullet.<br>
-  <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="srVoice" ${voiceOn()?'checked':''}> AI announcer for key plays</label>${inG?'<button class="srBtn" id="srSS" style="background:#6a1b9a;margin-top:12px;width:100%">Super sim to the final</button><div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">Simulates the rest of this game in an instant.</div>':''}</div></div></div>`;
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="srVoice" ${voiceOn()?'checked':''}> AI announcer for key plays</label>
+  ${switchable?`<button class="srBtn" id="srPlayOffense" style="background:#106244;margin-top:12px;width:100%">${offense?'Return to Full Game':'Play All Offense'}</button>
+  <div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">${offense?'Control both sides again.':'Play your offensive drives and simulate defense for this game.'}</div>`:''}
+  ${inG?'<button class="srBtn" id="srSS" style="background:#6a1b9a;margin-top:12px;width:100%">Super sim to the final</button><div style="font:700 12px Nunito;color:#5a6274;margin-top:4px">Simulates the rest of this game in an instant.</div>':''}</div></div></div>`;
+  if(inG&&!S.cfg.multi){
+   const profile={career:[crLoad,crSave],dynasty:[dyLoad,dySave],season:[seaLoad,seaSave]}[S.cfg.hook?.kind];
+   bindDifficulty(panel,{diff:S.cfg.diff},({diff})=>{
+    S.cfg.diff=diff;
+    if(profile){const saved=profile[0]();if(saved){saved.diff=diff;profile[1](saved)}}
+   },profile?profile[0]:()=>S.cfg,true)
+  }
+  if($('srPlayOffense'))$('srPlayOffense').onclick=()=>{
+   $('srHX').click();
+   if(offense){S.cfg.rtg=null;return}
+   const g=S.g,tm=me.tm,R=rtgModeCfg('o',tm,S.cfg.qlen);
+   R.quick=true;
+   R.dr=Math.min(R.n-1,Math.floor(rtgFrac(S)*R.n));
+   const kickoff=g.ph==='pre'&&g.play?.k==='ko';
+   R.started=true;S.cfg.rtg=R;
+   if(kickoff&&g.poss!==tm){
+    g.km=null;Object.assign(g,{poss:tm,yl:25,down:1,togo:10,hash:0,run:false});
+    startCall(S)
+   }else if(kickoff||(['pre','call'].includes(g.ph)&&g.poss!==tm)){
+    g.km=null;rtgIntercept(S,kickoff?'ko':'call')
+   }else if(g.poss===tm&&!g.try&&g.play?.k!=='ko'){
+    R.cur={yl:g.yl,cn:g.cn||0,sc:g.sc.slice(),f:rtgFrac(S)}
+   }
+  };
   if($('srSS'))$('srSS').onclick=()=>{panel.innerHTML='';panelKey='';rtgSuperSim(S,me.tm)};
   $('srHX').onclick=()=>{panel.innerHTML='';panelKey=''};$('srVoice').onchange=e=>{SRV_PREF.voice=e.target.checked;savePref();if(!SRV_PREF.voice)BTH.cancel();paintMV()}}
  /* ---------- test hooks ---------- */
@@ -5114,7 +5155,7 @@ const seaRecTxt=(s,i)=>{const r=s.rec[i];return r?r.w+'-'+r.l:''};
 const seaDiffPick=(d,dk)=>`<div class="seaDiff">${SRV_DIFF.map((v,i)=>`<button data-${dk}="${i}" class="${i===d?'on':''}${i>=3?' lg':''}${i===4?' ins':''}">${v[0]}<small>${esc(v[1])}</small></button>`).join('')}</div>`;
 
 // Mutate the same save object used by the hub's Play and Sim handlers.
-function bindDifficulty(panel,state,save,load){
+function bindDifficulty(panel,state,save,load,live=false){
  const row=document.createElement('div');
  row.style.cssText='display:flex;align-items:center;gap:10px;padding:4px 12px;background:#122744;color:white;flex:none;flex-wrap:wrap';
  row.innerHTML='<label style="display:flex;align-items:center;gap:9px;font:800 14px system-ui">Difficulty <select id="srDifficulty" style="width:auto;min-height:40px;padding:5px 10px;border:1px solid #89aecc;background:white;color:#122744;border-radius:8px;font:700 16px system-ui"></select></label><span role="status" style="font:600 12px system-ui;flex:1;min-width:74px">Next game</span>';
@@ -5127,10 +5168,10 @@ function bindDifficulty(panel,state,save,load){
   state.diff=next;save(state);
   let saved=false;
   try{saved=load()?.diff===next}catch(e){}
-  status.textContent=saved?'Saved for next game':'Could not save';
+  status.textContent=saved?(live?'Active now':'Saved for next game'):'Could not save';
  };
  panel.querySelector('.srHd').after(row);
- if(state.diff===4)panel.querySelector('.srScroll')?.insertAdjacentHTML('afterbegin',recoveryCard(state));
+ if(!live&&state.diff===4)panel.querySelector('.srScroll')?.insertAdjacentHTML('afterbegin',recoveryCard(state));
 }
 const seaBack=api=>{api.panelKey='';api.setupMenu()};
 /* entry screen: continue / start a new season */
@@ -5242,7 +5283,7 @@ function prepRoster(T,ro){
  for(const [rank,name,pos,school,state] of prepClass){
   if(school!==T.c||state!==T.prep)continue;
   const player=line[slots[pos]?.shift()];if(!player)continue;
-  player.nm=name;player.ovr=Math.round(96-12*rank/300);
+  player.nm=name;player.ovr=Math.round(96-12*rank/prepClass.length);
   const bonus=player.ovr-72;
   for(const key of RK){
    if(key==='spd'||key==='acc')player.r[key]*=1+bonus/320;
@@ -5346,10 +5387,10 @@ function crRankPage(c){const r=crRanks(c);const col=c.ph>=2;const my=col?r.cpos:
   const list=rs=>rs.map(([nat,n,pos,school,state,pr,score])=>`<tr><td>#${nat}</td><td>${esc(n)}<br><small>${esc(school)} · ${esc(state)}</small></td><td>${esc(pos)} #${pr}</td><td>${esc(score)}</td></tr>`).join('');
   const table=rs=>`<div style="overflow:auto"><table class="seaTbl crRkT"><tr><th>Nat.</th><th>Prospect</th><th>Pos.</th><th>Score</th></tr>${list(rs)}</table></div>`;
   const group=prepClass.filter(a=>a[2]===c.pos||(c.pos==='OL'&&['OT','IOL'].includes(a[2]))||(c.pos==='DL'&&a[2]==='Edge'));
-  return `${crRankStrip(c)}<div class="crSec"><h3>2026 · 247Sports Composite</h3>
-  <p>Published national and position ranks · Top 300 snapshot. Your career results do not change this list.</p>
+  return `${crRankStrip(c)}<div class="crSec"><h3>2027 · 247Sports Composite</h3>
+  <p>Published national and position ranks · 600-player snapshot with tied ranks. Your career results do not change this list.</p>
   <details open><summary style="cursor:pointer">${c.pos} prospects</summary>${table(group)}</details>
-  <details><summary style="cursor:pointer;padding:12px 0">All 300 recruits</summary>${table(prepClass)}</details></div>`
+  <details><summary style="cursor:pointer;padding:12px 0">All 600 recruits</summary>${table(prepClass)}</details></div>`
  }
  const FN=DR_FN,LN=DR_LN;const rows=[];const base=Math.max(1,Math.min(my-12,my<=25?1:my-12));const top=my<=25?1:base;
  for(let i=top;i<top+25;i++){if(i===my){rows.push(`<tr class="me"><td>${i}</td><td>${esc(c.nm)} (you)</td><td>${col?esc(TEAMS[c.commit]?TEAMS[c.commit].a:''):esc((CR_STATE[c.hs]||['TX'])[0])}</td><td>${col?crOvr(c):r.comp.toFixed(4)}</td></tr>`);continue}
@@ -5407,7 +5448,7 @@ function crCreate(panel,api,old){crCss();api.panelKey='menu';let pos='QB',st=2,n
    ${saved.length?`<div class="crLbl">OR START FROM A SAVED CREATED PLAYER (ratings scaled down to high school)</div><div class="crPick">${saved.map(x=>`<button data-imp="${esc(x.id)}" class="${imp&&imp.id===x.id?'on':''}"><span class="crJ" style="width:32px;height:32px;font-size:13px;background:#00897b">${x.pos}</span><span>${esc(x.nm)}<small>${x.pos} &middot; ${x.t}\u2605 created</small></span></button>`).join('')}</div>`:''}
   </div><div>
    <div class="crLbl" style="margin-top:0">JERSEY NUMBER</div><input class="crIn" id="crNum" type="number" min="1" max="99" value="${num}">
-   <div class="crLbl">HIGH SCHOOL · 2026</div><div class="crPick">${prepSchools.map(h=>`<button data-hs="${h.id}" class="${h.id===hs?'on':''}">${logoSVG(h,32)}<span>${esc(h.c)}<small>${esc(h.n)}</small></span></button>`).join('')}</div>
+   <div class="crLbl">HIGH SCHOOL · 2027</div><div class="crPick">${prepSchools.map(h=>`<button data-hs="${h.id}" class="${h.id===hs?'on':''}">${logoSVG(h,32)}<span>${esc(h.c)}<small>${esc(h.n)}</small></span></button>`).join('')}</div>
    <div class="seaNote">Ranked recruits at this school · ${prepClass.filter(a=>a[3]===TEAMS[crHsIdx(hs)].c&&a[4]===TEAMS[crHsIdx(hs)].prep).map(a=>'#'+a[0]+' '+esc(a[1])+' ('+esc(a[2])+')').join(' · ')}. Ratings, numbers and remaining roster spots are simulated. Your player takes the starting spot at their position.</div>
    <div class="crLbl">DIFFICULTY</div>${seaDiffPick(diff,'cd')}
    <div class="crSec" style="margin-top:8px"><div class="crCard">${crJersey({num},TEAMS[crHsIdx(hs)])}<div style="flex:1;font:900 15px Nunito"><span id="crPvN">${esc(nm||'Your player')}</span><div style="font:800 12px Nunito;color:#5a6274">${pos} &middot; <span class="crStars">${crStarTxt(st)}</span> &middot; OVR ${ovr}</div></div></div></div>
