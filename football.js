@@ -1323,7 +1323,7 @@ function throwBall(S,qb,tgt,pw,spot){const g=S.g,pl=g.play,B=S.B;if(B.st!=='held
  const rcv=S.P[tgt];if(!rcv||rcv.tm!==qb.tm)return;pw=clamp(pw,0,1);const v=(14+12*pw)*thpF(qb);
  let tx=rcv.x,tz=rcv.z,T=0;if(spot&&isFinite(spot.x)&&isFinite(spot.z)){/* drag-to-throw: the ball goes to a spot on the field */tx=clamp(spot.x,-HW-1,HW+1);tz=clamp(spot.z,-EZ_LIM,EZ_LIM)}else for(let i=0;i<4;i++){const D=hyp(tx-qb.x,tz-qb.z);T=D/v+0.05;const pr=predict(S,rcv,T);tx=pr.x;tz=pr.z}
  {const mD=thpMax(qb),D0=hyp(tx-qb.x,tz-qb.z);if(D0>mD){tx=qb.x+(tx-qb.x)*mD/D0;tz=qb.z+(tz-qb.z)*mD/D0}}const D=hyp(tx-qb.x,tz-qb.z);const hum=!!ctlOf(S,qb);const press=pressure(S,qb);const df=hum?1:dF(S,qb.tm,[0.8,1,1.15,1.18,1.25]);
- let err=((1-qb.r.thr/100)*D*0.09+press*1.1+(qb.mvRun?0.6:0))/df;if(hum)err*=0.8;
+ let err=((1-qb.r.thr/100)*D*0.09+press*1.1+(qb.mvRun?0.6:0))/df;if(hum)err*=0.8;if(qb.r.cardboard)err*=.025;
  const ea=S.rng()*PI*2,er=Math.abs(gauss(S))*err*0.6;B.er=+er.toFixed(3);tx+=Math.cos(ea)*er;tz+=Math.sin(ea)*er;tx=clamp(tx,-HW-2,HW+2);
  B.st='air';B.kind='pass';B.c=-1;B.ox=B.x;B.oy=1.9;B.oz=B.z;B.tx=tx;B.tz=tz;B.ty=1.3;B.T=hyp(tx-qb.x,tz-qb.z)/v+0.05;B.t=0;B.h=G_*B.T*B.T/8;B.tgt=tgt;B.pw=pw;pl.thrown=1;pl.att=1;qb.mv={k:'throw',t:0};wxThrow(S,B);
  g.stats[pl.o].att++;evt(S,'throw',{p:tgt});pl.dpiChk=0}
@@ -1502,8 +1502,15 @@ function kickAI(S,p,car,rm){const g=S.g,pl=g.play,B=S.B,o=pl.o,A=g.A[o];const j=
   if(best){p.bt=best.i;const dx=kr.x-best.x,dz=kr.z-best.z,d=hyp(dx,dz)||1;steer(p,best.x+dx/d*1.2,best.z+dz/d*1.2,bd<6?1:0.6)}return true}
  return false}
 /* ---------- moves ---------- */
+// Negative spin direction identifies the special jump in network and replay frames.
+function cardboardLift(p){
+ if(p?.mk!=='spin'||p.md!==-1)return 0;
+ const u=clamp(p.mt/.8,0,1);return 12*u*(1-u)
+}
 function doMove(S,p,k,dir){if(p.st||p.mvc>0||p.mv&&p.mv.k!=='throw')return;const g=S.g;
  const mv={k,t:0,dir:dir||1};p.mv=mv;p.mvc={juke:0.85,spin:1.05,stiff:0.9,dive:9,swat:0.9}[k]||0.8;
+ if(p.r.cardboard&&k==='spin')mv.dir=-1;
+ if(p.r.cardboard&&k==='juke')p.mvc=.42;
  if(k==='juke'){const f=Math.atan2(p.vx,p.vz)||0;const sp=Math.max(maxSp(p)*0.95,6)*agF(p);const lx=Math.cos(f)*dir,lz=-Math.sin(f)*dir;/* right of travel = (cos f, -sin f) */const fx=Math.sin(f),fz=Math.cos(f);p.vx=lx*sp+fx*sp*0.35;p.vz=lz*sp+fz*sp*0.35;mv.vx=p.vx;mv.vz=p.vz;evt(S,'mv',{p:p.i,m:k})}
  if(k==='dive'){const sp=Math.hypot(p.vx,p.vz);let fx=Math.sin(p.f),fz=Math.cos(p.f);if(sp>0.5){fx=p.vx/sp;fz=p.vz/sp}mv.vx=fx*8.5;mv.vz=fz*8.5;evt(S,'mv',{p:p.i,m:k})}
  if(k==='spin'||k==='stiff'||k==='swat')evt(S,'mv',{p:p.i,m:k})}
@@ -1539,8 +1546,8 @@ function physics(S,IN,pre){const g=S.g,pl=g.play;for(const p of S.P)p.hIn=0;
   if(p.mv){p.mv.t+=DT;const m=p.mv;
    if(m.k==='juke'&&m.t<0.25){p.dvx=m.vx;p.dvz=m.vz}
    if(m.k==='dive'){p.dvx=m.vx*Math.max(0,1-m.t/0.5);p.dvz=m.vz*Math.max(0,1-m.t/0.5);p.vx=p.dvx;p.vz=p.dvz;if(m.t>0.5&&carrier(S)!==p){p.mv=null;p.st=1;p.dn=0.7}}
-   if(m.k==='spin'){p.dvx*=0.88;p.dvz*=0.88}
-   const life={juke:0.4,spin:0.5,stiff:0.55,swat:0.55,throw:0.4,kick:0.6}[m.k];if(life&&m.t>life)p.mv=null}
+   if(m.k==='spin'&&!p.r.cardboard){p.dvx*=0.88;p.dvz*=0.88}
+   const life={juke:0.4,spin:p.r.cardboard?.8:.5,stiff:0.55,swat:0.55,throw:0.4,kick:0.6}[m.k];if(life&&m.t>life)p.mv=null}
   if(pre&&(g.ph!=='pre'||!p.hIn)){p.dvx=p.dvz=0}
   /* engaged defenders crawl */if(p.engN>0){const b=S.P[p.eng];const dn=p.engN>1?0.07:0.2;p.dvx*=dn;p.dvz*=dn;if(b&&b.job&&g.play&&(g.play.k==='run'||runMode(S,carrier(S)))){const A=g.A[b.tm];const dr=clamp((b.r.blk-p.r.str)/30+0.9+(p.engN>1?0.6:0),0.2,1.8);p.dvz+=A*dr;
      if(g.play.k==='run'&&g.play.oP.run&&b.tm===g.play.o){const hp=g.play.oP.run.p;const hL=hp[hp.length-1][0];const qL=fromW(S,b.tm,g.play.los,g.hash,p.x,p.z).L;const sg=qL>=hL?1:-1;p.dvx+=-A*sg*1.3}}
@@ -1585,6 +1592,10 @@ function contacts(S){const g=S.g,pl=g.play;const c=carrier(S);if(!c)return;const
   if(m&&m.k==='juke'&&m.t<0.4)p*=0.45*agT(c);if(m&&m.k==='spin'&&m.t<0.5)p*=front?0.5:0.7;if(m&&m.k==='stiff'&&m.t<0.55&&front)p*=0.45+(q.r.str-c.r.str)/300;if(dv)p=Math.min(0.95,p+0.25);if(!front)p*=0.92;
   if(c.role==='QB'&&pl.k==='pass'&&!pl.thrown)p=Math.min(0.95,p+0.18);if(q.engN)p*=0.5;if(c.role==='K'||c.role==='P')p=0.95;
   if(!ctlOf(S,q))p*=dF(S,q.tm,[0.85,1,1.1,1.11,1.13]);if(!ctlOf(S,c))p=Math.min(0.97,p*dF(S,c.tm,[1.06,1,0.96,0.955,0.95]));
+  if(c.r.cardboard&&m){
+   if(m.k==='spin'&&m.t>.11&&m.t<.69)continue;
+   if(m.k==='juke')p*=.06
+  }
   q.tkc=0.75;
   if(S.force.noTackle)p=0;
   if(S.rng()<p){if(S.cfg.wx&&wxFumble(S,c)){/* wet ball jarred loose */c.st=1;c.dn=1.8;q.tk=1;hxFumble(S,c,q,(c.x-q.x)/(d||1),(c.z-q.z)/(d||1));return}const impact=hyp(q.vx-c.vx,q.vz-c.vz),share=mass(q)/(mass(q)+mass(c));
@@ -1933,7 +1944,7 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
   const losZ=A*((pl.los!=null&&g.ph!=='call'?pl.los:g.yl)-50);losM.position.z=losZ;losM.visible=g.ph!=='end'&&pl.k!=='ko'&&!view.replay;
   const fdYl=(pl.los!=null&&g.ph!=='call'?pl.los:g.yl)+g.togo;fdM.position.z=A*(fdYl-50);fdM.visible=losM.visible&&fdYl<100&&!g.try&&!(pl.oP&&(pl.oP.k==='fg'||pl.oP.k==='punt'));
   for(let i=0;i<22;i++){const p=P[i],m=PM[i];if(!p)continue;if(m.num!==p.num){m.num=p.num;const mt=numTex(p.tm,p.num);m.nF.material=mt;m.nB.material=mt}gearSync(m,p,TM,st);
-   m.g.position.set(p.x,0,p.z);m.sh.position.set(p.x,0.02,p.z);if(m.big!==p.big||m.ht!==p.ht||m.wt!==p.wt){
+   m.g.position.set(p.x,cardboardLift(p),p.z);m.sh.position.set(p.x,0.02,p.z);if(m.big!==p.big||m.ht!==p.ht||m.wt!==p.wt){
     m.big=p.big;m.ht=p.ht;m.wt=p.wt;
     const width=p.wt?clamp(1+(p.wt-200)/460,.92,1.32):p.big?1.28:1;
     m.hd.scale.x=1/Math.pow(width,.7);m.hd.scale.z=1/Math.pow(width,.4);m.body.scale.set(width,p.ht?clamp(p.ht/73,.92,1.1):p.big?1.04:1,1+(width-1)*.65);
@@ -1970,7 +1981,7 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
     const lean=down?0:clamp(((p.vx||0)*Math.cos(rotY)-(p.vz||0)*Math.sin(rotY))*.053,-.21,.21);
     m.body.rotation.z=lerp(m.body.rotation.z,lean,Math.min(1,dt*11))
    }if(mk)hitsPose(m,p,dt,tAcc)}
-  /* ball */if(B){ballG.position.set(B.x,B.y,B.z);bSh.position.set(B.x,0.03,B.z);if(B.st==='air'){ballG.rotation.set(0,0,0);const vx=B.vx!=null&&(B.kind==='ko'||B.kind==='punt'||B.kind==='fg')?B.vx:(B.tx-B.ox),vz=B.vx!=null&&(B.kind==='ko'||B.kind==='punt'||B.kind==='fg')?B.vz:(B.tz-B.oz);ballG.rotation.y=Math.atan2(vx,vz);if(B.kind==='ko'||B.kind==='punt'||B.kind==='fg')ballG.rotation.x=tAcc*14;else bm.rotation.z=tAcc*20}else if(B.st==='tee'||B.kind==='hold'){ballG.rotation.set(-PI/2+0.15,0,0)}else{ballG.rotation.set(0,(B.c>=0&&P[B.c]?P[B.c].f:0),0);bm.rotation.z=0}
+  /* ball */if(B){ballG.position.set(B.x,B.y+(B.st==='held'?cardboardLift(P[B.c]):0),B.z);bSh.position.set(B.x,0.03,B.z);if(B.st==='air'){ballG.rotation.set(0,0,0);const vx=B.vx!=null&&(B.kind==='ko'||B.kind==='punt'||B.kind==='fg')?B.vx:(B.tx-B.ox),vz=B.vx!=null&&(B.kind==='ko'||B.kind==='punt'||B.kind==='fg')?B.vz:(B.tz-B.oz);ballG.rotation.y=Math.atan2(vx,vz);if(B.kind==='ko'||B.kind==='punt'||B.kind==='fg')ballG.rotation.x=tAcc*14;else bm.rotation.z=tAcc*20}else if(B.st==='tee'||B.kind==='hold'){ballG.rotation.set(-PI/2+0.15,0,0)}else{ballG.rotation.set(0,(B.c>=0&&P[B.c]?P[B.c].f:0),0);bm.rotation.z=0}
    ring.visible=B.st==='air'&&(B.kind==='pass'||B.kind==='ko'||B.kind==='punt')&&!view.replay;if(ring.visible){ring.position.x=B.tx;ring.position.z=B.tz;ring.material.color.set(B.kind==='pass'?0xffffff:0xffb74d)}}
   /* me ring */const me=view.me>=0?P[view.me]:null;meR.visible=!!me&&!view.replay&&g.ph!=='end';if(me){meR.position.x=me.x;meR.position.z=me.z;meR.scale.setScalar(1+Math.sin(tAcc*6)*0.06)}
   /* kick aim line */const km=g.km;aimL.visible=!!(km&&km.hum&&view.kicker&&g.ph==='pre'&&km.ph!=='go');if(aimL.visible){const kp=P[view.me]||{x:0,z:0};const yaw=(km.aim||0)*0.13;const Ak=g.A[pl.o];aimL.position.set(kp.x-Ak*Math.sin(yaw)*8,0.06,kp.z+Ak*Math.cos(yaw)*8);aimL.rotation.z=-yaw*Ak+(Ak<0?PI:0)}
@@ -4168,11 +4179,13 @@ function drPool(seed,cu,college){const rng=mkRng(seed*7+13);const used={},pool=c
  if(!college)for(const pos of DR_POS){const st=drStarsFor(DR_POOLN[pos],rng,CL.w,(CL.pp||{})[pos]||0);for(let i=0;i<st.length;i++){const p=drMk(pos,st[i],rng,used);const role=DR_SLOT[pos][0];
   pool.push(p)}}
  if(Array.isArray(cu)&&typeof cpProspect==='function')for(const w of cu){const q=cpProspect(w);if(q)pool.push(q)}
+ // Keep the real attributes out of every pre-draft scouting calculation.
+ pool.push({nm:'Cardboard',pos:'QB',st:1,ovr:1,cardboard:true,a:Object.fromEntries(DR_AK.map(k=>[k,1]))});
  DR_CB={};pool.sort((a,b)=>b.st-a.st||b.ovr-a.ovr);pool.forEach((p,i)=>{p.id=i;if(!p.cu)p.look=typeof gearProspectLook==='function'?gearProspectLook(seed+'-'+i):null;if(college)Object.defineProperty(p,"sc",{get(){return this._report||(this._report=drScout(this))}});else p.sc=drScout(p)});return pool}
 /* ---------- scouting: every number comes from the same formulas the sim runs ---------- */
 const DR_E3=(()=>{/* E|gauss| for the sim's gauss() = (u1+u2+u3-1.5)*1.4, exact by integration */let s=0;const N=60;for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)s+=Math.abs((i+j+k+1.5)/N-1.5);return s/(N*N*N)*1.4})();
 function drSprint(r,hb){/* the exact physics loop for a player you steer with sprint held, starting from a standstill on fresh legs (hb: carrying the ball = 0.9x) */let v=0,x=0,st=1,t=0,top=0,t40=0;const a=13*r.acc*DT;
- for(let i=0;i<900&&!t40;i++){const tgt=r.spd*(0.72+0.28*st)*(hb?0.9:1)*(st>0.05?1:0.8);st=Math.max(0,st-DT*0.16);v=v<tgt?Math.min(tgt,v+a):Math.max(tgt,v-a);const x0=x;x+=v*DT;t+=DT;top=Math.max(top,v);if(x>=40)t40=t-DT+(40-x0)/(x-x0)*DT}
+ for(let i=0;i<1800&&!t40;i++){const tgt=r.spd*(0.72+0.28*st)*(hb?0.9:1)*(st>0.05?1:0.8);st=Math.max(0,st-DT*0.16);v=v<tgt?Math.min(tgt,v+a):Math.max(tgt,v-a);const x0=x;x+=v*DT;t+=DT;top=Math.max(top,v);if(x>=40)t40=t-DT+(40-x0)/(x-x0)*DT}
  return{top:+top.toFixed(2),t40:+t40.toFixed(2)}}
 function drCatchOpen(r){return clamp(r.cat/100*0.89,0,1)}
 function drCatchCont(r){/* drill: receiver at the spot, an 80-coverage defender 0.6 yd away, ball thrown from 10+ yd */const cov=80,dd=0.6,dre=1.2;const ip=0.14*(cov/100);const ct=(1-dd/dre)*(cov/100)*0.7*catF({r});
@@ -4221,8 +4234,8 @@ function drOfferTxt(D,o,names){const a=[...(o.picks||[]).map(k=>'pick #'+(k+1)),
 /* ---------- ratings -> sim ---------- */
 function drSimR(p){const a=p.a;return{spd:+(3.7+a.spd*0.058).toFixed(2),acc:+(0.5+a.agi*0.0058).toFixed(3),str:a.str,cat:a.cat,thr:a.tha,tak:a.tak,cov:a.cov,blk:a.blk,awr:Math.min(99,48+p.st*9),elu:a.agi,thp:a.thp,agi:a.agi,kpw:a.kpw,dur:a.dur,swg:p.swg!=null?p.swg:30+((((p.id|0)*53+(p.st|0)*17)%66)+66)%66}}
 function drNum(role,rng,used){const nr=ROLE_NUM[role]||[1,99];let n,g=0;do{n=nr[0]+Math.floor(rng()*(nr[1]-nr[0]+1));g++}while(used[n]&&g<60);if(used[n]){for(n=1;used[n];n++);}used[n]=1;return n}
-function drRoster(D,t){const rng=mkRng(D.seed*13+t*101+7);const used={};const mine=drMine(D,t).slice().sort((a,b)=>b.ovr-a.ovr);const by={};const extra={};
- const ent=(p,role)=>({num:drNum(role,rng,used),r:drSimR(p),role,nm:p.nm,sr:p.st,pos:p.pos,ovr:p.ovr,dr:p.id!=null?1:0,via:p.id!=null&&D.pvia[p.id]?1:0,plk:p.look||undefined,cu:p.cu?1:undefined});
+function drRoster(D,t){const rng=mkRng(D.seed*13+t*101+7);const used={};const mine=drMine(D,t).slice().sort((a,b)=>Number(!!b.cardboard)-Number(!!a.cardboard)||b.ovr-a.ovr);const by={};const extra={};
+ const ent=(p,role)=>({num:drNum(role,rng,used),r:p.cardboard?{...drSimR(p),cardboard:true,spd:14,acc:1.65,agi:100,elu:100,thr:100,thp:100,str:94,awr:99,dur:99,cat:99}:drSimR(p),role,nm:p.nm,sr:p.st,pos:p.pos,ovr:p.ovr,dr:p.id!=null?1:0,via:p.id!=null&&D.pvia[p.id]?1:0,plk:p.look||undefined,cu:p.cu?1:undefined});
  const dn={};D.pool.forEach(p=>dn[p.nm]=1);
  for(const pos of DR_POS){const L=mine.filter(p=>p.pos===pos);DR_SLOT[pos].forEach((role,i)=>{by[role]=L[i]||drMk(pos,2,rng,dn)});if(L.length>DR_SLOT[pos].length)extra[pos]=L[DR_SLOT[pos].length]}
  for(const role in DR_DEPTH){const d=drMk(DR_DEPTH[role],2,rng,dn);by[role]=d}
@@ -4232,8 +4245,8 @@ function drRoster(D,t){const rng=mkRng(D.seed*13+t*101+7);const used={};const mi
 function drRosters(D){return[drRoster(D,0),drRoster(D,1)]}
 function drTeamOvr(ro){const all=[...ro.o,...ro.d,ro.k];let s=0,w=0;all.forEach(e=>{const k=e.dr?1.4:1;s+=e.ovr*k;w+=k});return Math.round(s/w)}
 /* ---------- sim helpers used by c_step / d_ai / e_rules (neutral when a roster has no drafted attributes) ---------- */
-function thpF(p){const v=p&&p.r&&p.r.thp;return v?0.82+v*0.0025:1}
-function thpMax(p){const v=p&&p.r&&p.r.thp;return v?30+v*0.38:99}
+function thpF(p){if(p?.r?.cardboard)return 1.55;const v=p&&p.r&&p.r.thp;return v?0.82+v*0.0025:1}
+function thpMax(p){if(p?.r?.cardboard)return 110;const v=p&&p.r&&p.r.thp;return v?30+v*0.38:99}
 function kpF(p){const v=p&&p.r&&p.r.kpw;return v?0.86+v*0.0016:1}
 function agF(p){const v=p&&p.r&&p.r.agi;return v?0.8+v*0.0025:1}
 function agT(p){const v=p&&p.r&&p.r.agi;return v?clamp(1.25-(v-50)*0.0092,0.75,1.35):1}
