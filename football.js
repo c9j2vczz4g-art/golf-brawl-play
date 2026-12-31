@@ -4025,11 +4025,27 @@ function saturdayRivals(opts){opts=opts||{};
   const tabs=off?[['all','All'],['run','Run'],['pass','Pass'],['st','Special']]:[['all','All']];if(!tabs.some(t=>t[0]===pbTab))pbTab='all';
   const sel=p=>pbTab==='all'||pbTab==='st'&&(p.k==='fg'||p.k==='punt'||p.k==='kneel')||p.k===pbTab;
   const yl=g.yl;const sit=g.try?(g.try===2?'Two-point try from the 3':'Try'):ord(g.down)+' & '+(g.togo>=100-yl?'Goal':g.togo)+' &middot; '+esc(ballOn(g.poss,yl,g));
-  const sug=cpuPick(Object.assign({},S,{rng:()=>0.37}),g.poss===me.tm?me.tm:me.tm);
+  const cuts=(g.quickCuts||[]).filter(Boolean).length;
+  const deficit=g.sc[1-me.tm]-g.sc[me.tm];
+  const late=g.q===4&&g.clk<=60&&!g.ot;
+  let hint='',target='';
+  if(off&&!g.try&&!S.cfg.net&&!S.cfg.multi){
+   if(cuts>=2&&S.cfg.diff>0){
+    target=g.togo>8?'postcorner':'curlflat';
+    hint='Slants on '+cuts+' of your last '+g.quickCuts.length+' calls. They’re shading inside. '+(target==='postcorner'?'Try the corner route in Post Corner.':'Look for the back outside on Curl Flats.')
+   }else if(late&&deficit>=4&&deficit<=8){
+    target=g.yl>=85?'smash':'postcorner';
+    hint='You need a touchdown. '+(g.yl>=85?'On Smash, look for the corner behind the hitch.':'Use the sideline on Post Corner to stop the clock.')
+   }else if(g.down===4&&g.togo===1&&g.yl>=50){
+    target='sneak';hint='One yard to go. A QB sneak hits the line before the linebackers can close.'
+   }else if(g.yl>=90){
+    target='smash';hint='Short field. On Smash, take the hitch if the corner drops back.'
+   }
+  }
   const card=p=>{const tag=off?(p.k==='run'?['RUN','#c62828']:p.k==='pass'?(p.r&&(p.r.X==='go'||p.r.X==='post')?['DEEP','#6a1b9a']:['PASS','#1565c0']):['SPECIAL','#455a64']):((p.a&&Object.values(p.a).filter(a=>a[0]==='rush').length>0)?['BLITZ','#c62828']:/Man|Cover 1|Cover 0/.test(p.n)?['MAN','#ef6c00']:['ZONE','#1565c0']);
-   return `<button class="srCard" data-p="${p.id}"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>${esc(p.n)}</b><em style="background:${tag[1]}">${tag[0]}</em></div>${rteSVG(p,!off)}<span>${esc(off?(FORMS[p.f]?FORMS[p.f].n+'. ':'')+p.d:p.d)}</span></button>`};
+   return `<button class="srCard" ${p.id===target?'style="border-color:#0f8560;background:#eafff5"':""} data-p="${p.id}"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>${esc(p.n)}</b><em style="background:${tag[1]}">${tag[0]}</em></div>${rteSVG(p,!off)}<span>${esc(off?(FORMS[p.f]?FORMS[p.f].n+'. ':'')+p.d:p.d)}</span></button>`};
   panel.innerHTML=`<div class="srPan"><div class="srBox"><div class="srHd" style="background:linear-gradient(90deg,${T.p},${shade(T.p,-35)})"><div style="flex:1;min-width:0"><h2>${off?'Call your play':'Call your defense'}</h2><div style="font:800 12.5px Nunito;opacity:.92">${sit}</div></div><div class="srTabs" id="srTabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${t[0]===pbTab?'on':''}">${t[1]}</button>`).join('')}</div></div>
-   <div class="srScroll"><div class="srGrid">${list.filter(sel).map(card).join('')}</div></div></div></div>`;
+   <div class="srScroll">${hint?`<div id="srTip" style="padding:7px 10px;margin-bottom:6px;border-radius:8px;background:#123844;color:white;font:700 13px Nunito"><b style="color:#85f1bb">SIDELINE</b> · ${hint}</div>`:""}<div class="srGrid">${list.filter(sel).map(card).join('')}</div></div></div></div>`;
   panel.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{pbTab=b.dataset.tab;panelKey='';});
   panel.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ev().pick=b.dataset.p;panel.innerHTML='';panelKey='picked';if(NET&&NET.pick)NET.pick(b.dataset.p)});
   try{pdDecorate(panel,{off,ev,hold:()=>{panelKey='help'},release:()=>{panel.innerHTML='';panelKey=''},toast:s=>banner(s,'','#ffe14d',1500)})}catch(x){console.warn(x)}}
