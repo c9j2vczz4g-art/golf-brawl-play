@@ -1035,7 +1035,14 @@ function newSim(cfg){const seed=cfg.seed||((Math.random()*1e9)|0)+1;const S={see
   first:0,try:0,msg:'',flag:null,km:null,stats:[st0(),st0()],tr:0,half2:0,koTeam:0,over:0,res:null,pc:25,lastPlay:'',big:0};
  /* coin toss: the human (team 0) receives */
  applyRecovery(S,cfg.rehab);
- g.koTeam=1;setupKick(S,'ko',1,35);return S}
+ g.koTeam=1;setupKick(S,'ko',1,35);if(cfg.clutch&&intense(S)){
+  const stand=cfg.clutch==='stand',o=stand?1:0;
+  Object.assign(g,{q:4,clk:stand?25:55,sc:stand?[28,24]:[24,28],poss:o,yl:stand?92:35,togo:stand?8:10,km:null,introduced:true,talked:true,half2:1});
+  g.stats.forEach((st,i)=>st.pts=[7,10,7,g.sc[i]-24,0]);
+  g.play={k:'pass',o,d:1-o,los:g.yl,oP:{k:'pass'},dP:{},t:0,snap:0};
+  startCall(S)
+ }
+ return S}
 function st0(){return{py:0,ry:0,cmp:0,att:0,to:0,sk:0,fd:0,pen:0,pts:[0,0,0,0,0]}}
 const ofs=(S,t)=>S.g.A[t];
 const zOf=(S,t,yl)=>S.g.A[t]*(yl-50);
@@ -1586,8 +1593,14 @@ function endPlay(S,why){const g=S.g,pl=g.play,B=S.B;if(g.ph==='dead')return;cons
  if(why==='tackle'&&c&&g.A[c.tm]*z<-50&&!(pl.k==='ko'||pl.oP.k==='punt'||pl.oP.k==='fg')&&c.tm===pl.o)pl.res.why='safety';
  else if(why==='tackle'&&c&&g.A[c.tm]*z<-50)pl.res.why='tb';
  if(why==='oob'&&c&&g.A[c.tm]*z<-50){pl.res.why=c.tm===pl.o&&pl.k!=='ko'&&pl.oP.k!=='punt'?'safety':'tb'}
- if(intense(S)&&why==='tackle'&&!pl.inj&&!pl.pen&&!g.try&&(pl.k==='run'||pl.k==='pass')&&pl.res.why==='tackle'&&c?.tm===pl.o&&S.rng()<.065){
-  pl.late=true;evt(S,'flag');say(S,'Late contact after the whistle. Officials separate the teams.',1)
+ if(intense(S)&&why==='tackle'&&!pl.inj&&!pl.pen&&!g.try&&(pl.k==='run'||pl.k==='pass')&&pl.res.why==='tackle'&&c?.tm===pl.o&&((!g.firstDustup&&!S.cfg.clutch)||S.rng()<.065)){
+  g.firstDustup=true;pl.late=true;evt(S,'flag');say(S,'Late contact after the whistle. Officials separate the teams.',1)
+ }
+ if(intense(S)&&!pl.late&&!pl.inj&&!pl.pen&&c?.tm===pl.o&&['run','pass'].includes(pl.k)&&['tackle','oob'].includes(why)){
+  const gain=ylOf(S,pl.o,z)-pl.los;
+  if(gain>=25||(!g.hitReplay&&(pl.bigHit||gain<=-5))){
+   pl.res.long=1;if(gain<25)g.hitReplay=true
+  }
  }
  if(pl.res.why==='safety')pl.res.long=1}
 function afterPlay(S){const g=S.g,pl=g.play,r=pl.res,o=pl.o,d=pl.d;const st=g.stats;if(S.cfg.diff>=3&&typeof lgAfter==='function')try{lgAfter(S)}catch(e){}if(S.cfg.hook&&S.cfg.hook.play)try{S.cfg.hook.play(S)}catch(e){}g.big=0;
@@ -3641,6 +3654,11 @@ function saturdayRivals(opts){opts=opts||{};
     <div style="font:900 15px Nunito;color:#354564;margin-bottom:12px">QUICK PLAY · CHOOSE YOUR ROLE</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
     ${[['b','srFull','Full game'],['o','srOffense','Offense only'],['d','srDefense','Defense only']].map(([k,id,label])=>`<button id="${id}" data-pm="${k}" class="srBtn" style="background:${k==='o'?'#126044':k==='d'?'#233e85':'#162335'};flex:1 1 85px;padding:8px 4px;min-height:46px;font-size:14px">${label}</button>`).join('')}</div>
+    <div style="background:#152338;color:white;padding:10px;border-radius:12px;font-weight:900">INSANE · FOURTH QUARTER
+     <div style="display:flex;gap:6px;margin-top:6px">
+      <button class="srBtn" data-clutch="drive" style="background:#a03918;flex:1">Comeback<br><small>24–28 · 0:55<br>From your 35</small></button>
+      <button class="srBtn" data-clutch="stand" style="background:#244e94;flex:1">Goal-line stand<br><small>28–24 · 0:25<br>Defend your 8</small></button>
+     </div></div>
     <p style="font:700 14px Nunito">In one-side modes, you play your unit’s drives and the CPU handles the other side.</p><form method="dialog"><button class="srBtn" style="background:#49546c;min-height:42px">Back</button></form></dialog><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button id="srRoster" class="srBtn" style="background:#21437c;min-height:44px">View Roster</button></div><div style="font:900 14px Nunito;margin:2px 0 6px">Your team: <span style="color:${TEAMS[my].p}">${esc(tName(TEAMS[my]))}</span></div>${tb(my,'my')}
     <div style="font:900 14px Nunito;margin:12px 0 6px">Opponent: <span style="color:${TEAMS[op].p}">${esc(tName(TEAMS[op]))}</span></div>${tb(op,'op')}
     <div class="srOpt">Quarter length: ${[2,4,6,8].map(v=>`<button data-q="${v}" class="${v===q?'on':''}">${v} min</button>`).join('')}</div>
@@ -3652,6 +3670,7 @@ function saturdayRivals(opts){opts=opts||{};
    panel.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>{my=+b.dataset.my;if(op===my)op=srvNxT(my);paint()});
    panel.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{op=+b.dataset.op;if(op===my)my=srvNxT(op);paint()});
    panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=+b.dataset.q;paint()});panel.querySelectorAll('[data-seasonmode]').forEach(b=>b.onclick=()=>{SRV_PREF.pm=b.dataset.seasonmode;savePref();paint()});panel.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{$('srRolePicker').close();kickoff(b.dataset.pm)});panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;paint()});
+   panel.querySelectorAll('[data-clutch]').forEach(b=>b.onclick=()=>{$('srRolePicker').close();kickoff('b',b.dataset.clutch)});
    $('srRoster').onclick=()=>{
     const T=TEAMS[my],R=T.ftT&&ftRoster(T.ftT,1);
     const list=R?R.players.filter(p=>!p.fill).sort((a,b)=>b.ovr-a.ovr):[];
@@ -3661,7 +3680,7 @@ function saturdayRivals(opts){opts=opts||{};
      $('srPlayers').innerHTML=list.filter(p=>(p.name+' '+(p.listed||p.pos)+' #'+p.num).toLowerCase().includes(q)).map(p=>`<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #dae2ee;font:800 14px Nunito"><span style="min-width:32px">#${p.num}</span><div style="flex:1">${esc(p.name)}<br><small>${esc(p.listed||p.pos)} · ${p.cls} · ${Math.floor(p.ht/12)}′${p.ht%12}″ · ${p.wt} lb</small><br><small style="color:#375477">SPD ${clamp(Math.round((p.r.spd-5)*8+55),1,99)} · ACC ${clamp(Math.round(p.r.acc*80),1,99)}${['CB','S','LB'].includes(p.pos)?' · COV '+p.r.cov:''}</small></div><b>${p.ovr} OVR</b></div>`).join('')||'No matching players'};
     $('srSearch').oninput=show;$('srBackRoster').onclick=paint;show();
    };
-   $('srGo').onclick=()=>kickoff('b');function kickoff(role){Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();closePanel();newGame({quickRole:role,t:[my,op],qlen:q*60,diff:d,wx:wxPick(SRV_PREF.wx)})}
+   $('srGo').onclick=()=>kickoff('b');function kickoff(role,clutch){Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();closePanel();newGame({clutch,quickRole:role,t:[my,op],qlen:q*60,diff:clutch?4:d,wx:wxPick(SRV_PREF.wx)})}
    $('srLock').onclick=()=>{Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();gearLocker(panel,{ti:my,back:()=>{paint();panelKey='menu'}})};
    $('srHost').onclick=()=>{Object.assign(SRV_PREF,{t:my,o:op,q,d});savePref();closePanel();NET=srvNetStart(api,{host:1,t:[my,op],q})};
    const jc=$('srJoinC');jc.oninput=()=>{jc.value=jc.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
@@ -3679,11 +3698,12 @@ function saturdayRivals(opts){opts=opts||{};
   /* Play mode: offense only / defense only (the other side is simmed) */if(cfg.quickRole&&!onl&&!cpuOnly){
    if(cfg.quickRole!=='b')rtgC={...rtgModeCfg(cfg.quickRole,me.tm,cfg.qlen||240),quick:true};
   }else if(!rtgC&&!onl&&!cfg.lock&&!cfg.multi&&!cpuOnly&&(SRV_PREF.pm==='o'||SRV_PREF.pm==='d')&&(!hk||hk==='season'||hk==='dynasty'))rtgC=rtgModeCfg(SRV_PREF.pm,me.tm,cfg.qlen||240);
-  S=newSim({rehab:cfg.rehab,multi:cfg.multi?1:0,ro:cfg.ro,inj:SRV_PREF.noInj?0:1,t:cfg.t,qlen:cfg.qlen||240,diff:cfg.diff!=null?cfg.diff:1,hum,seed:cfg.seed,fast:0,net:cfg.peer||cfg.peers||cfg.shadow?1:0,hook:cfg.hook||null,wx:cfg.peer||cfg.peers||cfg.shadow?null:cfg.wx||null,lock:cfg.peer||cfg.peers||cfg.shadow?null:cfg.lock||null,rtg:rtgC?JSON.parse(JSON.stringify(rtgC)):null});IN.me={mx:0,mz:0,spr:0,ax:0,ev:{}};if(cfg.peer)IN.peer={mx:0,mz:0,spr:0,ax:0,ev:{}};else delete IN.peer;if(cfg.peers)cfg.peers.forEach(q=>IN[q.id]={mx:0,mz:0,spr:0,ax:0,ev:{}});
+  S=newSim({clutch:cfg.clutch,rehab:cfg.rehab,multi:cfg.multi?1:0,ro:cfg.ro,inj:SRV_PREF.noInj?0:1,t:cfg.t,qlen:cfg.qlen||240,diff:cfg.diff!=null?cfg.diff:1,hum,seed:cfg.seed,fast:0,net:cfg.peer||cfg.peers||cfg.shadow?1:0,hook:cfg.hook||null,wx:cfg.peer||cfg.peers||cfg.shadow?null:cfg.wx||null,lock:cfg.peer||cfg.peers||cfg.shadow?null:cfg.lock||null,rtg:rtgC?JSON.parse(JSON.stringify(rtgC)):null});IN.me={mx:0,mz:0,spr:0,ax:0,ev:{}};if(cfg.peer)IN.peer={mx:0,mz:0,spr:0,ax:0,ev:{}};else delete IN.peer;if(cfg.peers)cfg.peers.forEach(q=>IN[q.id]={mx:0,mz:0,spr:0,ax:0,ev:{}});
   view=mkView(UI.cv,{t:cfg.t});VS.snapCam=1;$('srBug').style.display='flex';replayBuf.length=0;lastCm=-1;
   try{window.__srvTest&&(window.__srvTest.S=S)}catch(e){}
   firstSnap=false;snapN=0;twoMin={};lastPoss=-1;rx=null;BTH.reset();
-  if(!cfg.shadow)say(S,'Welcome to '+tName(TEAMS[cfg.t[0]])+' against '+tName(TEAMS[cfg.t[1]])+'. '+team(S,1).c+' kicks off.');
+  if(cfg.clutch)say(S,cfg.clutch==='stand'?'First and goal. Keep them out for 25 seconds.':'Down four. You need a touchdown in 55 seconds.',1);
+  else if(!cfg.shadow)say(S,'Welcome to '+tName(TEAMS[cfg.t[0]])+' against '+tName(TEAMS[cfg.t[1]])+'. '+team(S,1).c+' kicks off.');
   if(!raf)loop()}
  /* ---------- input ---------- */
  const KEY={};let thrHold=null;
@@ -3986,7 +4006,7 @@ function saturdayRivals(opts){opts=opts||{};
   if(want==='end'){const w=g.res?g.res.w:-1;const T=w>=0?TEAMS[S.cfg.t[w]]:null;const mine=w===me.tm;
    panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:600px"><div class="srHd" style="background:${T?T.p:'#333'}"><div style="flex:1"><h2>${T?esc(tName(T))+' win!':'It ends in a tie'}</h2><div style="font:800 13px Nunito;opacity:.9">${cpuOnly?'Final':mine?'Great game, coach.':w<0?'':'Tough loss. Run it back?'}</div></div></div>
    <div class="srScroll">${g.incidents?.length?`<details><summary>Medical updates · fictional</summary>${caseList(g.incidents)}</details>`:''}<div style="display:flex;justify-content:center;align-items:center;gap:18px;font:900 40px 'Baloo 2',Nunito">${logoSVG(TEAMS[S.cfg.t[0]],56)}<span>${g.sc[0]} - ${g.sc[1]}</span>${logoSVG(TEAMS[S.cfg.t[1]],56)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px"><button class="srBtn" id="srRe" style="background:#2e9d4f;flex:1">${NET?(NET.rm[0]?'Waiting for '+esc(NET.peerName||'your friend')+'...':NET.rm[1]?'Accept rematch':'Rematch'):'Play again'}</button>${NET?'':'<button class="srBtn" id="srNew" style="flex:1">New teams</button>'}<button class="srBtn" id="srEx" style="background:#6b7280;flex:1">Exit</button></div>${statTable(st)}</div></div></div>`;
-   $('srRe').onclick=()=>{if(NET&&NET.rematch){NET.rematch();return}newGame({t:S.cfg.t.slice(),qlen:S.cfg.qlen,diff:S.cfg.diff,ro:S.cfg.ro,wx:S.cfg.wx})};const nb=$('srNew');if(nb)nb.onclick=()=>{panelKey='';S=null;setupMenu()};$('srEx').onclick=()=>UI.x.click();return}}
+   $('srRe').onclick=()=>{if(NET&&NET.rematch){NET.rematch();return}newGame({clutch:S.cfg.clutch,t:S.cfg.t.slice(),qlen:S.cfg.qlen,diff:S.cfg.diff,ro:S.cfg.ro,wx:S.cfg.wx})};const nb=$('srNew');if(nb)nb.onclick=()=>{panelKey='';S=null;setupMenu()};$('srEx').onclick=()=>UI.x.click();return}}
  function statTable(st){const s=st.g.stats;const row=(n,a,b)=>`<tr><td style="text-align:right;padding:3px 10px;font-weight:900">${a}</td><td style="text-align:center;color:#5a6274;padding:3px 8px">${n}</td><td style="padding:3px 10px;font-weight:900">${b}</td></tr>`;const T0=TEAMS[S.cfg.t[0]],T1=TEAMS[S.cfg.t[1]];
   const q=i=>s[i].pts.map((v,j)=>j<4||st.g.ot>0?v:null).filter(v=>v!=null).join(' &middot; ');
   return `<table style="margin:8px auto 0;border-collapse:collapse;font:700 14px Nunito"><tr><td style="text-align:right;padding:3px 10px;color:${T0.p};font-weight:900">${T0.a}</td><td></td><td style="padding:3px 10px;color:${T1.p};font-weight:900">${T1.a}</td></tr>${row('By quarter',q(0),q(1))}${row('Passing yards',s[0].py,s[1].py)}${row('Completions',s[0].cmp+'/'+s[0].att,s[1].cmp+'/'+s[1].att)}${row('Rushing yards',s[0].ry,s[1].ry)}${row('First downs',s[0].fd,s[1].fd)}${row('Turnovers',s[0].to,s[1].to)}${row('Sacks',s[0].skD||0,s[1].skD||0)}${row('Penalties',s[0].pen,s[1].pen)}</table>`}
@@ -4228,7 +4248,7 @@ function injHit(S,q,c,impact){/* q tackled c */const g=S.g;(S.tkLog=S.tkLog||[])
  const pw=(impact??hyp(q.vx-c.vx,q.vz-c.vz))+(q.mv&&q.mv.k==='dive'?2:0);const f=S.force.inj;
  if(pw>14&&!f&&!g.play.bigHit){g.play.bigHit=1;say(S,'Stopped by '+pN(S,q)+'.',1);evt(S,'bighit',{p:q.i})}
  // Space fictional emergencies across eligible tackles. Protect locked career roles.
- const who=c,dur=who.r?.dur||70;
+ let who=c;const dur=c.r?.dur||70;
  const active=g.inj||[];
  const special=S.cfg.diff===4&&!S.cfg.net&&!S.cfg.multi&&!f;
  let emergency=false;
@@ -4240,6 +4260,11 @@ function injHit(S,q,c,impact){/* q tackled c */const g=S.g;(S.tkLog=S.tkLog||[])
   }
  }
  let ch=f||emergency?1:Math.max(0,pw-(special?5:7))*(special?.014:.0075)*(1.6-dur/100);
+ if(emergency){
+  const slot=injSlot(S,c);
+  if(!slot||active.filter(x=>x.tm===c.tm).length>=4||active.some(x=>x.tm===c.tm&&x.sl===slot.sl&&x.k===slot.k)||
+    (S.cfg.lock&&S.cfg.lock.side===slot.sl&&S.cfg.lock.k===slot.k&&c.tm===S.cfg.hum[0]?.tm))who=q
+ }
  if(!f&&active.filter(x=>x.tm===who.tm).length>=(special?4:2))ch=0;
  if(!(S.rng()<ch))return;S.force.inj=null;const sl=injSlot(S,who);if(!sl)return;
  if(!f&&(active.some(x=>x.tm===who.tm&&x.sl===sl.sl&&x.k===sl.k)||sl.sl==='p'||sl.sl==='k'||(S.cfg.lock&&S.cfg.lock.side===sl.sl&&S.cfg.lock.k===sl.k&&who.tm===S.cfg.hum[0]?.tm)))return;
