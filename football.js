@@ -4746,6 +4746,25 @@ const SEA_CSS=`.seaBox{max-width:900px}.seaHd .sub{font:800 12.5px Nunito;opacit
 function seaCss(){if(document.getElementById('seaCss'))return;const st=document.createElement('style');st.id='seaCss';st.textContent=SEA_CSS;(document.getElementById('srv')||document.body).appendChild(st)}
 const seaRecTxt=(s,i)=>{const r=s.rec[i];return r?r.w+'-'+r.l:''};
 const seaDiffPick=(d,dk)=>`<div class="seaDiff">${SRV_DIFF.map((v,i)=>`<button data-${dk}="${i}" class="${i===d?'on':''}${i>=3?' lg':''}${i===4?' ins':''}">${v[0]}<small>${esc(v[1])}</small></button>`).join('')}</div>`;
+
+// Mutate the same save object used by the hub's Play and Sim handlers.
+function bindDifficulty(panel,state,save,load){
+ const row=document.createElement('div');
+ row.style.cssText='display:flex;align-items:center;gap:10px;padding:4px 12px;background:#122744;color:white;flex:none;flex-wrap:wrap';
+ row.innerHTML='<label style="display:flex;align-items:center;gap:9px;font:800 14px system-ui">Difficulty <select id="srDifficulty" style="width:auto;min-height:40px;padding:5px 10px;border:1px solid #89aecc;background:white;color:#122744;border-radius:8px;font:700 16px system-ui"></select></label><span role="status" style="font:600 12px system-ui;flex:1;min-width:74px">Next game</span>';
+ const select=row.querySelector('select'),status=row.querySelector('span');
+ SRV_DIFF.forEach(([name],i)=>select.add(new Option(name,i)));
+ select.value=String(state.diff??1);
+ select.onchange=()=>{
+  const next=Number(select.value);
+  if(!SRV_DIFF[next])return;
+  state.diff=next;save(state);
+  let saved=false;
+  try{saved=load()?.diff===next}catch(e){}
+  status.textContent=saved?'Saved for next game':'Could not save';
+ };
+ panel.querySelector('.srHd').after(row);
+}
 const seaBack=api=>{api.panelKey='';api.setupMenu()};
 /* entry screen: continue / start a new season */
 function seaStart(panel,api,get){seaCss();api.panelKey='menu';const o=get();let d=SRV_PREF.sd!=null?SRV_PREF.sd:Math.min(o.d,4),q=SRV_PREF.sq||2;let conf=0;
@@ -4779,8 +4798,9 @@ function seaHub(panel,api,tab){seaCss();api.panelKey='menu';const s=seaLoad();if
   if(!s.po)body+=`<div class="seaNote">Top 4 after week ${SEA_WEEKS} make the playoff: #1 vs #4 in the ${SEA_PO[0][0]}, #2 vs #3 in the ${SEA_PO[1][0]}.</div>`}
  else if(tab==='st'){const t=seaTable(s);body=`<table class="seaTbl"><tr><th>#</th><th>TEAM</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>DIFF</th></tr>${t.map((i,k)=>{const r=s.rec[i];return `<tr class="${i===s.ti?'me':''}${k===4?' cut':''}"><td>${k+1}</td><td>${logoSVG(TEAMS[i],20)}${esc(tName(TEAMS[i]))}</td><td>${r.w}</td><td>${r.l}</td><td>${r.pf}</td><td>${r.pa}</td><td>${r.pf-r.pa>0?'+':''}${r.pf-r.pa}</td></tr>`}).join('')}</table><div class="seaNote">Green dashes: the playoff line (top 4).</div>`}
  else{body=`<div class="seaSch">${s.wk.map((W,k)=>{const x=W.find(y=>y.a===s.ti||y.b===s.ti);const op=x.a===s.ti?x.b:x.a;let r='<em></em>';if(x.s){const my=x.a===s.ti?x.s[0]:x.s[1],th=x.a===s.ti?x.s[1]:x.s[0];r=`<em class="${my>th?'w':'l'}">${my>th?'W':'L'} ${my}-${th}</em>`}return `<div class="${k===s.w?'cur':''}"><span>Week ${k+1}</span><span>${logoSVG(TEAMS[op],20)} ${esc(tName(TEAMS[op]))}</span>${r}</div>`}).join('')}</div>`}
- panel.innerHTML=`<div class="srPan" id="seaHub" style="--bp:${T.p};--bs:${T.s}"><div class="srBox seaBox"><div class="srHd seaHd" style="background:linear-gradient(90deg,${T.p},${shade(T.p,-40)})">${logoSVG(T,44)}<div style="flex:1;min-width:0"><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tName(T))} &middot; ${seaRecTxt(s,s.ti)}</h2><div class="sub">Season ${s.yr} &middot; ${stage} &middot; ${SRV_DIFF[s.diff][0]}</div></div><button class="srBtn" id="seaBack" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
+ panel.innerHTML=`<div class="srPan" id="seaHub" style="--bp:${T.p};--bs:${T.s}"><div class="srBox seaBox"><div class="srHd seaHd" style="background:linear-gradient(90deg,${T.p},${shade(T.p,-40)})">${logoSVG(T,44)}<div style="flex:1;min-width:0"><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tName(T))} &middot; ${seaRecTxt(s,s.ti)}</h2><div class="sub">Season ${s.yr} &middot; ${stage}</div></div><button class="srBtn" id="seaBack" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
   <div class="seaTabs">${[['wk','This week'],['st','Standings'],['sc','Schedule']].map(x=>`<button data-st="${x[0]}" class="${x[0]===tab?'on':''}">${x[1]}</button>`).join('')}</div><div class="srScroll">${body}</div></div></div>`;
+ bindDifficulty(panel,s,seaSave,seaLoad);
  const $=id=>panel.querySelector('#'+id);
  $('seaBack').onclick=()=>seaBack(api);panel.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>seaHub(panel,api,b.dataset.st));
  if($('seaPlay'))$('seaPlay').onclick=()=>seaGo(api,s);
@@ -5009,8 +5029,9 @@ function crHub(panel,api,tab){crCss();api.panelKey='menu';const c=crLoad();if(!c
  else if(tab==='pl'){const key=CR_POS[c.pos].key;body=`<div class="crG"><div class="crSec"><h3>Ratings &middot; OVR ${ovr}</h3>${DR_AK.filter(k=>key.includes(k)||['dur','str','spd','agi'].includes(k)).map(k=>`<div class="crAt"><span>${CR_AN[k]}</span><s><i style="width:${c.a[k]}%"></i></s><b>${c.a[k]}</b><button data-up="${k}" ${c.sp>0&&c.a[k]<99?'':'disabled'}>+</button></div>`).join('')}<div class="seaNote">Skill points: <b>${c.sp}</b>. You earn 3 every level. Key ratings for a ${c.pos}: ${key.map(k=>CR_AN[k]).join(', ')}.</div></div>
   <div class="crSec"><h3>Level ${c.lvl}</h3><div class="crBar"><i style="width:${Math.round(100*c.xp/crLvlXp(c.lvl))}%"></i></div><div class="seaNote">${c.xp} / ${crLvlXp(c.lvl)} XP</div><h3 style="margin-top:10px">Career</h3><div style="font:800 13px/1.6 Nunito">Games ${c.tot.g} &middot; Wins ${c.tot.w} &middot; Missions ${c.tot.m}<br>${c.pos==='QB'?'Pass yds '+c.tot.py+' &middot; Pass TD '+c.tot.ptd+' &middot; Rush yds '+c.tot.ry:c.pos==='RB'?'Rush yds '+c.tot.ry+' &middot; Rush TD '+c.tot.rtd+' &middot; Rec '+c.tot.rec:'Rec '+c.tot.rec+' &middot; Rec yds '+c.tot.recy+' &middot; Rec TD '+c.tot.rectd}${c.awards.length?'<br>Awards: '+c.awards.map(esc).join(', '):''}${c.commit>=0?'<br>Signed with '+esc(tName(TEAMS[c.commit])):''}</div>
   <div class="seaAct"><button class="srBtn" id="crQuit" style="background:#c62828;flex:none;min-width:0">${c.qq?'Tap again to delete this career':'Retire (delete career)'}</button></div></div></div>`}
- panel.innerHTML=`<div class="srPan" id="crHubP" style="--bp:${T?T.p:"#1b2c5e"};--bs:${T?T.s:"#c9a227"}"><div class="srBox crBox"><div class="srHd crHd">${crJersey(c,T)}<div style="flex:1;min-width:0"><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.nm)} <span class="crStars">${crStarTxt(c.st)}</span></h2><div class="sub">${c.pos} &middot; OVR ${ovr} &middot; Lv ${c.lvl} &middot; ${esc(crStage(c))} &middot; ${SRV_DIFF[c.diff][0]}</div></div><button class="srBtn" id="crLook" style="background:rgba(255,255,255,.18);min-height:44px">Appearance</button><button class="srBtn" id="crBack" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
+ panel.innerHTML=`<div class="srPan" id="crHubP" style="--bp:${T?T.p:"#1b2c5e"};--bs:${T?T.s:"#c9a227"}"><div class="srBox crBox"><div class="srHd crHd">${crJersey(c,T)}<div style="flex:1;min-width:0"><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.nm)} <span class="crStars">${crStarTxt(c.st)}</span></h2><div class="sub">${c.pos} &middot; OVR ${ovr} &middot; Lv ${c.lvl} &middot; ${esc(crStage(c))}</div></div><button class="srBtn" id="crLook" style="background:rgba(255,255,255,.18);min-height:44px">Appearance</button><button class="srBtn" id="crBack" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
   <div class="seaTabs">${[['wk','This week'],['rk','Rankings'],['rc',col?'Depth chart':'Recruiting'],['pl','Player'+(c.sp?' ('+c.sp+')':'')]].map(x=>`<button data-ct="${x[0]}" class="${x[0]===tab?'on':''}">${x[1]}</button>`).join('')}</div><div class="srScroll">${body}</div></div></div>`;
+ bindDifficulty(panel,c,crSave,crLoad);
  const $=id=>panel.querySelector('#'+id);$('crBack').onclick=()=>crBack(api);if($('crLook'))$('crLook').onclick=()=>crLookEdit(panel,api,c,tab);panel.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>crHub(panel,api,b.dataset.ct));
  panel.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up;if(c.sp>0&&c.a[k]<99){c.a[k]++;c.sp--;crSave(c)}crHub(panel,api,'pl')});
  if($('crQuit'))$('crQuit').onclick=()=>{if(!c.qq){c.qq=1;crSave(c);crHub(panel,api,'pl');return}try{localStorage.removeItem(CR_KEY)}catch(e){}crCreate(panel,api)};
@@ -5558,8 +5579,9 @@ function dyCreate(panel,api){dyCss();dyCustRestore();api.panelKey='menu';let cf=
 const DY_TABS=[['home','Home'],['sch','Schedule'],['conf','Conference'],['top','Top 25'],['rec','Recruiting'],['ros','Roster'],['coach','Coach'],['hist','History']];
 function dyHub(panel,api,d,tab,opt){dyCss();api.panelKey='menu';d=d||dyLoad();if(d&&(d.cust||d.tsw))dyCustApply(d);if(!d){dyCreate(panel,api);return}tab=tab||'home';opt=opt||{};const me=d.ti,T=TEAMS[me];
  let body='';try{body=DY_VIEW[tab](d,opt)}catch(e){console.warn(e);body='<div class="seaNote">Could not show this page.</div>'}if(d.ph==='off')dySave(d);/* offseason steps compute (and keep) their results the first time they are shown */
- panel.innerHTML=`<div class="srPan" id="dyHub" style="--bp:${T.p};--bs:${T.s}"><div class="srBox seaBox" style="max-width:940px"><div class="srHd seaHd" style="background:linear-gradient(90deg,${T.p},${shade(T.p,-40)})">${logoSVG(T,44)}<div style="flex:1;min-width:0"><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${dyRkTxt(d,me)}${esc(tName(T))} &middot; ${dyRecTxt(d,me)}</h2><div class="sub">Year ${d.yr} &middot; ${esc(dyStage(d))} &middot; ${/^coach\b/i.test(d.coach.nm)?esc(d.coach.nm):'Coach '+esc(d.coach.nm)} &middot; ${SRV_DIFF[d.diff][0]}</div></div><button class="srBtn" id="dyBack" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
+ panel.innerHTML=`<div class="srPan" id="dyHub" style="--bp:${T.p};--bs:${T.s}"><div class="srBox seaBox" style="max-width:940px"><div class="srHd seaHd" style="background:linear-gradient(90deg,${T.p},${shade(T.p,-40)})">${logoSVG(T,44)}<div style="flex:1;min-width:0"><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${dyRkTxt(d,me)}${esc(tName(T))} &middot; ${dyRecTxt(d,me)}</h2><div class="sub">Year ${d.yr} &middot; ${esc(dyStage(d))} &middot; ${/^coach\b/i.test(d.coach.nm)?esc(d.coach.nm):'Coach '+esc(d.coach.nm)}</div></div><button class="srBtn" id="dyBack" style="background:rgba(0,0,0,.35);min-height:44px">Back</button></div>
   <div class="dyTabs">${DY_TABS.map(x=>`<button data-dyt="${x[0]}" class="${x[0]===tab?'on':''}">${x[0]==='home'&&d.ph==='off'?'Offseason':x[1]}</button>`).join('')}</div><div class="srScroll" id="dyBody">${body}</div></div></div>`;
+ bindDifficulty(panel,d,dySave,dyLoad);
  const $=id=>panel.querySelector('#'+id);$('dyBack').onclick=()=>dyBack(api);panel.querySelectorAll('[data-dyt]').forEach(b=>b.onclick=()=>dyHub(panel,api,dyLoad(),b.dataset.dyt));
  try{DY_BIND[tab]&&DY_BIND[tab](panel,api,d,opt)}catch(e){console.warn(e)}}
 const DY_VIEW={},DY_BIND={};
