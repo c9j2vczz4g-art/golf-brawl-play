@@ -1034,6 +1034,7 @@ function newSim(cfg){const seed=cfg.seed||((Math.random()*1e9)|0)+1;const S={see
  const g=S.g={q:1,clk:cfg.qlen,sc:[0,0],A:[1,-1],poss:0,yl:35,down:1,togo:10,hash:0,ph:'ko',phT:0,pick:[null,null],play:null,ot:0,otP:0,otStart:-1,otScore:null,run:false,
   first:0,try:0,msg:'',flag:null,km:null,stats:[st0(),st0()],tr:0,half2:0,koTeam:0,over:0,res:null,pc:25,lastPlay:'',big:0};
  /* coin toss: the human (team 0) receives */
+ applyRecovery(S,cfg.rehab);
  g.koTeam=1;setupKick(S,'ko',1,35);return S}
 function st0(){return{py:0,ry:0,cmp:0,att:0,to:0,sk:0,fd:0,pen:0,pts:[0,0,0,0,0]}}
 const ofs=(S,t)=>S.g.A[t];
@@ -1205,7 +1206,7 @@ function step(S,IN){const g=S.g;S.t+=DT;g.phT+=DT;
  if(g.ph==='call'){if(g.pick[0]&&g.pick[1]&&g.phT>0.25)beginPlay(S);else{g.pc-=DT;if(g.pc<=-5&&S.cfg.net){for(let t=0;t<2;t++)if(!g.pick[t])g.pick[t]=cpuPick(S,t)}else if(!S.cfg.net&&!S.cfg.multi&&g.phT>1)for(let t=0;t<2;t++)if(!g.pick[t]&&!isHum(S,t))g.pick[t]=cpuPick(S,t)}}
  else if(g.ph==='pre'){prePhase(S,IN)}
  else if(g.ph==='live'){g.play.t+=DT;livePhase(S,IN);if(!g.ot&&g.ph==='live'){g.clk=Math.max(0,g.clk-DT)}}
- else if(g.ph==='dead'){physics(S,IN,1);const r=g.play&&g.play.res;if(g.phT>(r&&r.long?2.2:1.6)+(g.play&&g.play.inj?2.4:0)){if(r&&r.long&&!g.play.inj&&!g.play.rp&&!S.cfg.fast&&!S.cfg.noReplay){g.play.rp=1;g.ph='replay';g.phT=0;evt(S,'replay')}else afterPlay(S)}}
+ else if(g.ph==='dead'){physics(S,IN,1);const r=g.play&&g.play.res;if(g.phT>(r&&r.long?2.2:1.6)+(g.play&&g.play.medical?5:g.play?.late?1.5:g.play&&g.play.inj?2.4:0)){if(r&&r.long&&!g.play.inj&&!g.play.rp&&!S.cfg.fast&&!S.cfg.noReplay){g.play.rp=1;g.ph='replay';g.phT=0;evt(S,'replay')}else afterPlay(S)}}
  else if(g.ph==='replay'){/* a skip tap is remembered, so an early tap still skips once the replay has had 0.6 s */for(const c of S.cfg.hum){const i=IN[c.id];if(i&&i.ev&&i.ev.skip)g.rpSk=1}if(g.phT>6.5||g.rpSk&&g.phT>0.6){g.rpSk=0;g.ph='dead';g.phT=99;afterPlay(S)}}
  else if(g.ph==='try'){/* waiting for 1/2 choice */if(S.cfg.rtg&&!S.cfg.rtg.busy&&typeof rtgIntercept==='function'){g.try=1;if(rtgIntercept(S,'try'))return;g.try=0}if(!isHum(S,g.poss)||g.phT>12)chooseTry(S,cpuTry(S))}
  else if(g.ph==='qend'){if(g.phT>2.2)nextQuarter(S)}
@@ -1568,9 +1569,9 @@ function contacts(S){const g=S.g,pl=g.play;const c=carrier(S);if(!c)return;const
   if(!ctlOf(S,q))p*=dF(S,q.tm,[0.85,1,1.1,1.11,1.13]);if(!ctlOf(S,c))p=Math.min(0.97,p*dF(S,c.tm,[1.06,1,0.96,0.955,0.95]));
   q.tkc=0.75;
   if(S.force.noTackle)p=0;
-  if(S.rng()<p){if(S.cfg.wx&&wxFumble(S,c)){/* wet ball jarred loose */c.st=1;c.dn=1.8;q.tk=1;hxFumble(S,c,q,(c.x-q.x)/(d||1),(c.z-q.z)/(d||1));return}const share=mass(q)/(mass(q)+mass(c));
+  if(S.rng()<p){if(S.cfg.wx&&wxFumble(S,c)){/* wet ball jarred loose */c.st=1;c.dn=1.8;q.tk=1;hxFumble(S,c,q,(c.x-q.x)/(d||1),(c.z-q.z)/(d||1));return}const impact=hyp(q.vx-c.vx,q.vz-c.vz),share=mass(q)/(mass(q)+mass(c));
    c.vx=lerp(c.vx,q.vx,share)*.63;c.vz=lerp(c.vz,q.vz,share)*.63;
-   q.vx=c.vx;q.vz=c.vz;c.st=1;c.dn=9;q.tk=1;evt(S,'tackle',{p:q.i,c:c.i});injHit(S,q,c);
+   q.vx=c.vx;q.vz=c.vz;c.st=1;c.dn=9;q.tk=1;evt(S,'tackle',{p:q.i,c:c.i});injHit(S,q,c,impact);
    if(c.role==='QB'&&pl.k==='pass'&&!pl.thrown&&ylOf(S,pl.o,c.z)<pl.los&&c.tm===pl.o){pl.sack=q.i}
    endPlay(S,'tackle');return}
   else{pl.misses=(pl.misses||0)+1;q.st=1;q.dn=m&&m.k==='stiff'?1.0:0.4;q.mv=null;evt(S,'miss',{p:q.i,m:m?m.k:''});if(m&&(m.k==='juke'||m.k==='spin'||m.k==='stiff'))say(S,pickS(S,{juke:['What a juke!','He shakes him out of his cleats!'],spin:['Spin move!','He spins out of the tackle!'],stiff:['Stiff arm!','He plants him with the stiff arm!']}[m.k]));c.vx*=0.85;c.vz*=0.85}}}
@@ -1585,8 +1586,23 @@ function endPlay(S,why){const g=S.g,pl=g.play,B=S.B;if(g.ph==='dead')return;cons
  if(why==='tackle'&&c&&g.A[c.tm]*z<-50&&!(pl.k==='ko'||pl.oP.k==='punt'||pl.oP.k==='fg')&&c.tm===pl.o)pl.res.why='safety';
  else if(why==='tackle'&&c&&g.A[c.tm]*z<-50)pl.res.why='tb';
  if(why==='oob'&&c&&g.A[c.tm]*z<-50){pl.res.why=c.tm===pl.o&&pl.k!=='ko'&&pl.oP.k!=='punt'?'safety':'tb'}
+ if(intense(S)&&why==='tackle'&&!pl.inj&&!pl.pen&&!g.try&&(pl.k==='run'||pl.k==='pass')&&pl.res.why==='tackle'&&c?.tm===pl.o&&S.rng()<.065){
+  pl.late=true;evt(S,'flag');say(S,'Late contact after the whistle. Officials separate the teams.',1)
+ }
  if(pl.res.why==='safety')pl.res.long=1}
 function afterPlay(S){const g=S.g,pl=g.play,r=pl.res,o=pl.o,d=pl.d;const st=g.stats;if(S.cfg.diff>=3&&typeof lgAfter==='function')try{lgAfter(S)}catch(e){}if(S.cfg.hook&&S.cfg.hook.play)try{S.cfg.hook.play(S)}catch(e){}g.big=0;
+ if(pl.late){
+  const spot=clamp(Math.round(ylOf(S,o,r.z)),1,99),yards=Math.min(15,Math.max(1,Math.floor((100-spot)/2)));
+  g.stats[d].pen++;g.yl=Math.min(99,spot+yards);
+  if(pl.extraFoul!=null){
+   const dist=pl.extraFoul===o?g.yl:100-g.yl;
+   g.yl=clamp(g.yl+(pl.extraFoul===o?-1:1)*Math.min(15,Math.max(1,Math.floor(dist/2))),1,99)
+  }
+  g.down=1;g.togo=Math.min(10,100-g.yl);g.run=false;
+  g.stats[o].fd++;g.stats[o][pl.k==='run'?'ry':'py']+=spot-pl.los;
+  g.flag={c:'late',txt:pl.extraFoul!=null?'Two dead-ball fouls · First down':'Personal foul · '+yards+' yards · First down'};
+  say(S,g.flag.txt,1);if(chkQ(S))return;startCall(S);return
+ }
  const los=pl.los;let why=r.why;const spotYl=ylOf(S,o,r.z);const gain=Math.round((spotYl-los)*10)/10;
  const carT=r.ct;const sumYds=Math.round(spotYl-los);
  /* ----- penalties ----- */
@@ -1781,7 +1797,110 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
  const resize=()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setSize(w,h,false);CAM.aspect=w/h;CAM.updateProjectionMatrix()};resize();
  const cam={p:new V(0,14,-40),l:new V(0,0,0),mode:''};
  let tAcc=0;
- function update(st,dt,view){/* st: {g,P,B,me(pid),side(team of viewer)} */tAcc+=dt;const g=st.g,P=st.P,B=st.B;crowdU.uT.value=tAcc;crowdU.uA.value=lerp(crowdU.uA.value,view.hype?0.55:0.1,0.05);
+ // The broadcast cutaways use the current teams' colors and the game camera.
+ let extras;
+ function broadcastExtras(st){
+  const g=st.g,pl=g.play||{},dead=g.ph==='dead',late=dead&&pl.late;
+  const resting=(g.inj||[]).find(i=>i.seated),t=g.phT;
+  if(!extras&&!late&&!resting&&!(dead&&pl.medical)&&g.walk==null)return;
+  if(!extras){
+   const root=()=>{const group=new T3.Group();SC.add(group);return group};
+   const officials=root(),family=root(),chair=root(),gate=root();
+   const dark=M(0x162234),skin=M(0xaa694c),white=M(0xffffff),metal=M(0xc5cddd);
+   function person(group,x,z,shirt,sit=false){
+    const a=new T3.Group();group.add(a);a.position.set(x,sit?-.25:0,z);
+    cyl(a,shirt,0,1.1,0,.31,.245,.77,10);
+    const head=new T3.Mesh(new T3.SphereGeometry(.225,10,8),skin);a.add(head);head.position.y=1.73;
+    cyl(a,dark,0,1.89,0,.19,.236,.14,10);
+    for(const s of [-1,1]){
+     box(a,dark,s*.14,sit?.75:.38,sit?.19:0,.22,sit?.23:.77,sit?.58:.25);
+     if(sit)box(a,dark,s*.14,.53,.42,.2,.51,.19);
+     box(a,shirt,s*.32,1.27,.2,.15,.54,.16).rotation.x=-.85;
+     box(a,skin,s*.32,1.31,.47,.14,.38,.15).rotation.x=.65;
+     box(a,dark,s*.08,1.76,.208,.035,.03,.018)
+    }
+    return a
+   }
+   const jersey=M(TM[0].p);
+   person(chair,0,0,jersey,true);box(chair,dark,0,.58,0,.78,.09,.72);box(chair,dark,0,.93,-.34,.76,.74,.09);
+   for(const s of [-1,1]){
+    cyl(chair,dark,s*.41,.41,0,.41,.41,.06,18).rotation.z=PI/2;
+    cyl(chair,metal,s*.45,.41,0,.32,.32,.03,18).rotation.z=PI/2;
+    cyl(chair,dark,s*.31,.13,.58,.13,.13,.1,10).rotation.z=PI/2;
+    const ref=person(officials,0,s*1.25,white);ref.rotation.y=s>0?PI:0;
+    for(let j=-2;j<=2;j++)box(ref,dark,j*.107,1.12,.28,.054,.72,.05);
+    const fan=person(family,s*.49,0,s===1?jersey:dark);fan.rotation.y=-s*.35;fan.rotation.x=.16;
+    box(gate,dark,s*4,2.4,0,1,4.8,5);
+    box(gate,jersey,s*3.5,2.4,-2.5,.25,4.8,.25)
+   }
+   box(gate,dark,0,4.94,0,9,.5,5);box(gate,jersey,0,4.7,-2.52,7,.2,.2);
+   gate.position.z=64;
+   for(let i=-3;i<=3;i++)box(gate,new T3.MeshBasicMaterial({color:0xffedc1}),i,4.45,-2.57,.68,.13,.1);family.position.set(0,4.7,-72);
+   extras={officials,family,chair,gate,jersey}
+  }
+  const {officials,family,chair,gate,jersey}=extras;
+  gate.visible=g.walk!=null;officials.visible=!!late;
+  sun.intensity=g.walk==null?1.35:.28+1.07*clamp((g.walk-1.9)*1.4,0,1);
+  family.visible=!!(dead&&pl.medical&&t>2&&t<3.35);
+  chair.visible=!!resting&&g.walk==null;
+  if(resting){chair.position.set(resting.tm?30:-30,0,4);chair.rotation.y=resting.tm?-PI/2:PI/2;jersey.color.set(TM[resting.tm].p)}
+  if(late){
+   const {x,z}=pl.res,u=clamp(t/1.25,0,1),gap=clamp((t-1.6)/1.4,0,1);
+   officials.position.set(x,0,z);officials.scale.y=.97+.03*Math.sin(8*t);
+   for(const side of [0,1]){
+    const dir=side?1:-1;
+    const near=st.P.filter(a=>a.tm===side&&!a.st).sort((a,b)=>hyp(a.x-x,a.z-z)-hyp(b.x-x,b.z-z)).slice(0,3);
+    near.forEach((a,i)=>{
+     const m=PM[a.i];m.g.position.set(lerp(a.x,x+dir*(1.05+gap*1.6),u),0,lerp(a.z,z+(i-1)*1.32,u));
+     m.sh.position.set(m.g.position.x,.02,m.g.position.z);m.g.rotation.y=-dir*PI/2;
+     m.aR.rotation.x=-u*(1-gap)*(1.25+.32*Math.sin(9*t+i));m.aL.rotation.x=-u*(1-gap)
+    })
+   }
+  }
+ }
+ // Equipment rolls in from the nearest sideline. Geometry is built only on demand.
+ let response;
+ function responseScene(st){
+  const g=st.g,pl=g.play||{},active=g.ph==='dead'&&pl.medical;
+  if(response)response.root.visible=!!active;
+  if(!active)return;
+  if(!response){
+   const group=p=>{const a=new T3.Group();p.add(a);return a};
+   const root=group(SC),van=group(root),bed=group(root),white=M(0xfafafa),navy=M(0x11233d),red=M(0xb62828),blue=M(0x267d87),black=M(0x181b1d),lamp=new T3.MeshBasicMaterial({color:0xff503d});
+   box(van,white,0,1.6,0,2.5,2.35,4.6);box(van,white,0,1,-3.06,2.42,1.34,1.65);box(van,navy,0,1.97,-2.9,2.31,.74,1.19);
+   box(van,red,0,1.33,0,2.53,.27,4.63);box(van,lamp,0,2.84,-1.8,1.7,.2,.42);
+   box(bed,navy,0,.72,0,.96,.17,2.15);box(bed,white,0,.86,0,.88,.16,2.08);
+   const staff=[];
+   for(const side of [-1,1]){
+    box(van,red,1.26*side,2,0,.04,.25,.91);box(van,red,1.26*side,2,0,.04,.92,.25);
+    for(const sign of [-1,1]){
+     cyl(van,black,side*1.14,.45,sign*1.83-.54,.45,.45,.32,14).rotation.z=PI/2;
+     box(bed,white,side*.38,.42,sign*.82,.06,.59,.06);
+     cyl(bed,black,side*.38,.13,sign*.82,.13,.13,.08,10).rotation.z=PI/2;
+    }
+    const person=group(root);staff.push(person);
+    box(person,blue,0,1.22,0,.58,.74,.39);box(person,M(0xb57a53),0,1.8,0,.34,.39,.36);
+    box(person,navy,0,1.99,0,.39,.11,.44);box(person,white,0,1.28,0,.6,.085,.41);
+    for(const sign of [-1,1]){box(person,navy,sign*.15,.45,0,.22,.9,.27);box(person,blue,sign*.35,1.22,.19,.16,.62,.16).rotation.x=-.6}
+   }
+   response={root,van,bed,staff,lamp}
+  }
+  const {root,bed,staff,van,lamp}=response,t=g.phT,cas=st.P[pl.patient],sgn=cas.x>0?1:-1;
+  const x=cas.x,z=cas.z,edge=sgn*31;
+  root.visible=true;van.position.set(edge,0,lerp(z>0?-61:61,z,clamp(t/4,0,1)));van.rotation.y=z>0?PI:0;
+  lamp.color.setHex(Math.sin(t*5)>0?0xff614a:0x307eea);
+  const roll=clamp((t-1)/2.75,0,1)-clamp((t-4.5)/2.1,0,1);
+  bed.position.set(lerp(edge,x+sgn*1.35,roll),0,z);
+  staff.forEach((a,i)=>{a.position.set(lerp(edge,x,clamp(t/2.45,0,1)),0,z+(i?1:-1)*1.65);a.rotation.y=i?PI:0});
+  for(let i=0;i<PM.length;i++){
+   const m=PM[i];if(i===pl.patient){
+    m.body.rotation.x=PI/2;m.body.position.y=.33;m.body.position.z=-1;if(t>=4.4){m.g.position.set(bed.position.x,.86,z);m.g.rotation.y=0;m.body.rotation.x=PI/2;m.body.position.z=-1}
+   }else if(t>1&&!st.P[i].st){
+    const u=clamp((t-1)/.6,0,1);m.body.position.y=-.43*u;m.lL.rotation.x=-1.04*u;m.lR.rotation.x=1.01*u;m.body.rotation.x=.13
+   }
+  }
+ }
+ function update(st,dt,view){/* st: {g,P,B,me(pid),side(team of viewer)} */tAcc+=dt;const g=st.g,P=st.P,B=st.B;crowdU.uT.value=tAcc;crowdU.uA.value=lerp(crowdU.uA.value,g.ph==='dead'&&g.play?.medical?0:view.hype?0.55:0.1,0.05);
   BANDM.forEach((b,i)=>{b.position.y=0.9+(i%3)*RH+0.45+Math.max(0,Math.sin(tAcc*7+i*0.7))*0.12;b.rotation.y=Math.sin(tAcc*3.5+i)*0.25});
   drawSB(g);
   /* a stadium board that would sit in the top HUD band (behind the scorebug) is hidden for that view */
@@ -1831,7 +1950,19 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
    ring.visible=B.st==='air'&&(B.kind==='pass'||B.kind==='ko'||B.kind==='punt')&&!view.replay;if(ring.visible){ring.position.x=B.tx;ring.position.z=B.tz;ring.material.color.set(B.kind==='pass'?0xffffff:0xffb74d)}}
   /* me ring */const me=view.me>=0?P[view.me]:null;meR.visible=!!me&&!view.replay&&g.ph!=='end';if(me){meR.position.x=me.x;meR.position.z=me.z;meR.scale.setScalar(1+Math.sin(tAcc*6)*0.06)}
   /* kick aim line */const km=g.km;aimL.visible=!!(km&&km.hum&&view.kicker&&g.ph==='pre'&&km.ph!=='go');if(aimL.visible){const kp=P[view.me]||{x:0,z:0};const yaw=(km.aim||0)*0.13;const Ak=g.A[pl.o];aimL.position.set(kp.x-Ak*Math.sin(yaw)*8,0.06,kp.z+Ak*Math.cos(yaw)*8);aimL.rotation.z=-yaw*Ak+(Ak<0?PI:0)}
-  flagM.visible=!!(pl.pen&&(g.ph==='live'||g.ph==='dead')&&!view.replay);if(flagM.visible){flagM.position.set(pl.pen.x,0.05,pl.pen.z+1)}
+  flagM.visible=!!((pl.pen||pl.late&&g.ph==='dead')&&(g.ph==='live'||g.ph==='dead')&&!view.replay);if(flagM.visible){flagM.position.set((pl.pen||pl.res).x,0.05,(pl.pen||pl.res).z+1)}
+  responseScene(st);
+  broadcastExtras(st);
+  if(g.walk!=null){
+   const t=g.walk;
+   for(let i=0;i<PM.length;i++){
+    const m=PM[i],side=i<11?1:-1,j=i%11;
+    const z=side*(62+Math.floor(j/3)*2.5-t*6.1),x=(j%3-1)*(1.45+t*.72);
+    m.g.position.set(x,Math.abs(Math.sin(t*10+j))*.095,z);m.sh.position.set(x,.02,z);
+    m.g.rotation.y=side===1?PI:0;m.lL.rotation.x=Math.sin(t*13+j)*.8;m.lR.rotation.x=-m.lL.rotation.x;m.aL.rotation.x=m.lR.rotation.x;m.aR.rotation.x=m.lL.rotation.x;
+   }
+   ballG.visible=false;losM.visible=fdM.visible=aimL.visible=meR.visible=false
+  }else ballG.visible=true;
   camUpdate(st,dt,view)}
  function postVis(){for(const [g,z] of posts){const c=CAM.position;g.visible=!(Math.sign(z)*c.z>Math.abs(z)-8&&Math.abs(c.z-z)<16)}}
  function camUpdate(st,dt,view){const g=st.g,P=st.P,B=st.B,pl=g.play||{};const o=pl.o!=null?pl.o:g.poss,A=g.A[o];let p,l,k=0.08;
@@ -1855,6 +1986,17 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
    else if(g.ph==='dead'&&pl.res){const Av=off?A:-A;p=new V(pl.res.x*0.7,8,pl.res.z-Av*13);l=new V(pl.res.x,0.5,pl.res.z+Av*4);k=0.04}
    else if(off){/* Madden-style: low behind the backfield */const qb=P[o*11]||{x:hx,z:losZ};const qd=Math.max(0,A*(losZ-qb.z));p=new V(qb.x*0.5+hx*0.5,7.4,losZ-A*(13+qd*0.6));l=new V(hx,0,losZ+A*13);k=0.07}
    else{/* defense: behind YOUR defender, facing the offense */const dm=view.me>=0?P[view.me]:null;if(dm&&dm.tm!==o){const dd=Math.max(0,Math.min(16,A*(dm.z-losZ)));const mx=Math.max(-22,Math.min(22,dm.x));p=new V(mx*0.6+hx*0.4,8.5+dd*0.18,losZ+A*(dd+11.5));l=new V(mx*0.4+hx*0.6,0.4,losZ-A*6);k=0.1}else{p=new V(hx,12,losZ+A*19);l=new V(hx,0,losZ-A*5);k=0.08}}}
+  if(g.walk!=null){
+   const t=g.walk;p=new V(-6+t*2.1,2.2+t*.9,51-t*6);l=new V(0,1.25,63-t*6);k=1
+  }else if(g.ph==='dead'&&pl.medical){
+   const cas=P[pl.patient],t=g.phT,u=clamp((t-4.5)/2,0,1),edge=cas.x>0?31:-31;
+   const x=lerp(cas.x,edge,u);l=new V(x,.8,cas.z);p=new V(x+(edge>0?-12:12),8,cas.z+11);k=.16
+  }
+  if(g.ph==='dead'&&pl.medical&&g.phT>2&&g.phT<3.35){
+   p=new V(Math.sin(g.phT)*.46,6.28,-69.2);l=new V(0,6.13,-72);k=1
+  }else if(g.ph==='dead'&&pl.late){
+   p=new V(pl.res.x+6,4,pl.res.z+7);l=new V(pl.res.x,1,pl.res.z);k=.22
+  }
   if(view.snapCam){cam.p.copy(p);cam.l.copy(l);view.snapCam=0}else{const kk=1-Math.pow(1-k,dt*60);cam.p.lerp(p,kk);cam.l.lerp(l,kk)}
   CAM.position.copy(cam.p);CAM.lookAt(cam.l);hitsCam(CAM,dt,st)}
  const proj=new V();function toScreen(x,y,z){proj.set(x,y,z).project(CAM);return{x:(proj.x+1)/2*(cv.clientWidth||innerWidth),y:(1-proj.y)/2*(cv.clientHeight||innerHeight),on:proj.z<1}}
@@ -2565,7 +2707,7 @@ function hxBigHit(S,q,c){const g=S.g,pl=g.play,m=q.mv,tm=m.t;const timing=tm<0.0
  const fp=clamp(0.045+(q.r.str-c.r.str)/300+(q.r.tak-70)/400+(blind?0.08:0)+(sackish&&blind?0.1:0)+timing*0.03+(S.cfg.wx&&wxWet(S)?0.04:0),0.02,0.4);
  const fum=fx?fx==='fum':S.rng()<fp;
  const dl=hyp(m.vx,m.vz)||1,ux=m.vx/dl,uz=m.vz/dl;
- c.st=1;c.dn=fum?1.8:9;c.vx=ux*5;c.vz=uz*5;c.mv={k:'tk',t:0,dir:S.rng()<0.5?1:2};
+ const hitPower=hyp(q.vx-c.vx,q.vz-c.vz);c.st=1;c.dn=fum?1.8:9;c.vx=ux*5;c.vz=uz*5;c.mv={k:'tk',t:0,dir:S.rng()<0.5?1:2};
  q.mv={k:'tkr',t:0,dir:1};q.vx=ux*4;q.vz=uz*4;q.tk=1;
  const sack=sackish&&ylOf(S,pl.o,c.z)<pl.los;
  g.slo=0.14;pl.hl=(fum||sack||timing>=1)?2:1;pl.bigHit=(pl.bigHit||0)+1;
@@ -2575,7 +2717,7 @@ function hxBigHit(S,q,c){const g=S.g,pl=g.play,m=q.mv,tm=m.t;const timing=tm<0.0
  if(fum){hxFumble(S,c,q,ux,uz);return}
  if(sack){pl.sack=q.i;evt(S,'sk',{p:q.i,x:c.x,z:c.z})}
 
- evt(S,'tackle',{p:q.i,c:c.i,mine:1});endPlay(S,'tackle')}
+ evt(S,'tackle',{p:q.i,c:c.i,mine:1});if(intense(S))injHit(S,q,c,hitPower);endPlay(S,'tackle')}
 function hxWhiff(S,q,contact){q.mv={k:'wf',t:0,dir:contact?1:0};q.st=1;q.dn=1.3;q.vx*=0.6;q.vz*=0.6;evt(S,'whiff',{p:q.i,x:q.x,z:q.z});if(S.rng()<0.5)say(S,hxPick(S,['He whiffed! Swung for the fences and missed!','Big swing and a miss by #'+q.num+'!','He went for the kill shot and got nothing but air!']))}
 function hxFumble(S,c,q,ux,uz){const g=S.g,pl=g.play,B=S.B;const sx=c.x+ux*2+(S.rng()-0.5)*2,sz=c.z+uz*2+(S.rng()-0.5)*2;
  let best=null,bs=1e9;for(const p of S.P){if(p===c||p.st)continue;const d=hyp(p.x-sx,p.z-sz);if(d>8)continue;const s=d-(p.tm===pl.d?0.8:0)+S.rng()*1.5;if(s<bs){bs=s;best=p}}
@@ -3529,6 +3671,7 @@ function saturdayRivals(opts){opts=opts||{};
  const IN={};let me={id:'me',tm:0,pid:-1,dpick:5};let viewSide=0;let cpuOnly=false;let speed=1;
  const VS={me:-1,side:0,replay:null,hype:0,snapCam:1,kicker:0,rA:0};
  function newGame(cfg){closePanel();if(view){view.dispose();view=null;/* a lost WebGL context cannot be reused: give the new renderer a fresh canvas */const nc=UI.cv.cloneNode(false);UI.cv.replaceWith(nc);UI.cv=nc}
+  feature=null;
   cpuOnly=!!cfg.cpuOnly;me={id:'me',tm:cfg.meTm||0,pid:-1,dpick:5,cap:cfg.cap==null?1:cfg.cap};let hum=cpuOnly?[]:[me];
   /* online: the host also simulates the friend's team; the friend keeps a shadow sim that snapshots are written into */
   if(cfg.peer)hum=[me,{id:'peer',tm:1-me.tm,pid:-1,dpick:5}];if(cfg.peers)hum=[me,...cfg.peers.map(q=>({id:q.id,tm:q.tm,pid:-1,dpick:5}))];if(cfg.shadow)hum=[{id:'host',tm:1-me.tm,pid:-1,dpick:5},me];
@@ -3536,7 +3679,7 @@ function saturdayRivals(opts){opts=opts||{};
   /* Play mode: offense only / defense only (the other side is simmed) */if(cfg.quickRole&&!onl&&!cpuOnly){
    if(cfg.quickRole!=='b')rtgC={...rtgModeCfg(cfg.quickRole,me.tm,cfg.qlen||240),quick:true};
   }else if(!rtgC&&!onl&&!cfg.lock&&!cfg.multi&&!cpuOnly&&(SRV_PREF.pm==='o'||SRV_PREF.pm==='d')&&(!hk||hk==='season'||hk==='dynasty'))rtgC=rtgModeCfg(SRV_PREF.pm,me.tm,cfg.qlen||240);
-  S=newSim({multi:cfg.multi?1:0,ro:cfg.ro,inj:SRV_PREF.noInj?0:1,t:cfg.t,qlen:cfg.qlen||240,diff:cfg.diff!=null?cfg.diff:1,hum,seed:cfg.seed,fast:0,net:cfg.peer||cfg.peers||cfg.shadow?1:0,hook:cfg.hook||null,wx:cfg.peer||cfg.peers||cfg.shadow?null:cfg.wx||null,lock:cfg.peer||cfg.peers||cfg.shadow?null:cfg.lock||null,rtg:rtgC?JSON.parse(JSON.stringify(rtgC)):null});IN.me={mx:0,mz:0,spr:0,ax:0,ev:{}};if(cfg.peer)IN.peer={mx:0,mz:0,spr:0,ax:0,ev:{}};else delete IN.peer;if(cfg.peers)cfg.peers.forEach(q=>IN[q.id]={mx:0,mz:0,spr:0,ax:0,ev:{}});
+  S=newSim({rehab:cfg.rehab,multi:cfg.multi?1:0,ro:cfg.ro,inj:SRV_PREF.noInj?0:1,t:cfg.t,qlen:cfg.qlen||240,diff:cfg.diff!=null?cfg.diff:1,hum,seed:cfg.seed,fast:0,net:cfg.peer||cfg.peers||cfg.shadow?1:0,hook:cfg.hook||null,wx:cfg.peer||cfg.peers||cfg.shadow?null:cfg.wx||null,lock:cfg.peer||cfg.peers||cfg.shadow?null:cfg.lock||null,rtg:rtgC?JSON.parse(JSON.stringify(rtgC)):null});IN.me={mx:0,mz:0,spr:0,ax:0,ev:{}};if(cfg.peer)IN.peer={mx:0,mz:0,spr:0,ax:0,ev:{}};else delete IN.peer;if(cfg.peers)cfg.peers.forEach(q=>IN[q.id]={mx:0,mz:0,spr:0,ax:0,ev:{}});
   view=mkView(UI.cv,{t:cfg.t});VS.snapCam=1;$('srBug').style.display='flex';replayBuf.length=0;lastCm=-1;
   try{window.__srvTest&&(window.__srvTest.S=S)}catch(e){}
   firstSnap=false;snapN=0;twoMin={};lastPoss=-1;rx=null;BTH.reset();
@@ -3592,8 +3735,68 @@ function saturdayRivals(opts){opts=opts||{};
  let tmpV=null;
  /* ---------- loop ---------- */
  let last=performance.now(),acc=0,lastCm=-1,banT=0,tickT=0,repFrame=0;const replayBuf=[];let recT=0;
+ // Stop the local clock during optional walkout and coaching breaks.
+ let feature=null;
+ function breakFrame(dt){
+  if(!intense(S)||cpuOnly||api.manual||S.g.over)return false;
+  const g=S.g,home=team(S,me.tm),isHalf=g.ph==='half'||(S.cfg.rtg&&g.q>=3&&g.ph==='call');
+  if(!feature&&g.ph==='dead'&&g.play?.late&&g.phT>.8&&!g.play.response){
+   feature='discipline';panelKey='discipline';const pl=g.play;
+   panel.innerHTML=`<div style="position:absolute;bottom:9%;left:5%;right:5%;margin:auto;max-width:490px;pointer-events:auto;color:white;background:#111d32f5;padding:16px;border-radius:14px">
+    <small style="color:#ffce54">FLAG · AFTER THE WHISTLE</small><h3 style="margin:4px 0">Players are squaring up</h3>
+    <p style="margin:8px 0">Officials are moving in. A second foul costs your team field position.</p>
+    <button id="calm" class="srBtn" style="background:#136245">Pull them apart</button>
+    <button id="rushIn" class="srBtn" style="background:#89391d">Join the scrum</button></div>`;
+   const resolve=join=>{
+    pl.response=join?'scrum':'calm';pl.extraFoul=join?me.tm:null;
+    if(join){g.stats[me.tm].pen++;say(S,'Another flag. Unsportsmanlike conduct.',1)}
+    feature=null;closePanel()
+   };
+   $('calm').onclick=()=>resolve(false);$('rushIn').onclick=()=>resolve(true)
+  }
+  if(feature==='discipline')return true;
+  if(!feature&&!g.introduced){
+   g.introduced=true;$('srBug').style.display='none';$('srPad').style.display='none';$('srBtns').style.display='none';feature='intro';g.walk=0;
+   panelKey='walk';
+   panel.innerHTML=`<div style="position:absolute;bottom:12%;left:5%;right:5%;background:#081529e8;color:white;border-left:6px solid ${home.p};padding:14px;font:900 17px system-ui;pointer-events:auto"><button class="srBtn" style="float:right;background:#314265">Skip</button><small>INSANE · GAME NIGHT</small><br>${esc(team(S,1).c)} at ${esc(team(S,0).c)}<br><small id="gateCount"></small></div>`;
+   panel.querySelector('button').onclick=()=>g.walk=5
+  }
+  if(feature==='intro'){
+   g.walk+=dt;
+   if(g.walk>=5){delete g.walk;$('srBug').style.display='flex';$('srPad').style.display=touch?'block':'';$('srBtns').style.display=touch?'grid':'';feature=null;closePanel();VS.snapCam=1;return false}
+   const countEl=panel.querySelector('#gateCount');if(!countEl){g.walk=6;return true}countEl.textContent=g.walk>3?'TAKE THE FIELD':Math.ceil(3-g.walk);
+   VS.me=-1;view.update(S,dt,VS);view.render();bandFrame(S,dt);return true
+  }
+  if(!feature&&isHalf&&!g.talked){
+   feature='coach';panelKey='coach';g.talked=true;
+   const diff=g.sc[me.tm]-g.sc[1-me.tm],medical=(g.incidents||[]).filter(i=>i.level>=4);
+   panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:590px"><div class="srHd" style="background:#102445"><h2 style="flex:1">Halftime · ${g.sc[me.tm]} – ${g.sc[1-me.tm]}</h2><button class="srBtn" id="skipTalk" style="background:#445974">Skip</button></div><div class="srScroll">
+   <h3>${esc(home.c)} locker room</h3><p>${medical.length?'The captain calls everyone together for the teammates who left the game.':diff<0?'Your quarterback wants a simpler plan for the comeback.':diff>0?'The captain asks how to protect the lead.':'The defense wants a chance to swing the game.'}</p>
+   <input id="teamWords" placeholder="Optional team speech" maxlength="160" style="box-sizing:border-box;width:100%;padding:12px;font-size:16px">
+   <p>Choose a message and a second-half focus.</p>
+   ${['Stay composed · +3 awareness','Finish drives · +3 catching and blocking','Stand together · +3 tackling and coverage','Trust the trainers · restore stamina'].map((s,i)=>`<button class="srBtn" data-talk="${i}" style="display:block;width:100%;margin:6px 0;background:#184972;white-space:normal;min-height:43px">${s}</button>`).join('')}
+   <p id="reply" role="status"></p><button id="resumeTeam" class="srBtn" style="background:#176447;display:none">Start second half</button>
+   <details><summary>Medical updates · fictional</summary>${caseList(g.incidents||[])}</details>${statTable(S)}</div></div></div>`;
+   const finish=()=>{feature=null;if(g.ph==='half')afterHalf(S);closePanel();acc=0;VS.snapCam=1};
+   $('skipTalk').onclick=finish;$('resumeTeam').onclick=finish;
+   const speech=$('teamWords');speech.onkeydown=e=>e.stopPropagation();
+   panel.querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.talk,unit=S.ro[me.tm],keys=[['awr'],['cat','blk'],['tak','cov'],[]][i];
+    for(const e of [...unit.o,...unit.d])for(const k of keys)e.r[k]=Math.min(99,e.r[k]+3);
+    if(i===3)for(const p of S.P)if(p.tm===me.tm&&!p.st)p.stam=1;
+    panel.querySelectorAll('[data-talk]').forEach(a=>a.disabled=true);
+    speech.disabled=true;g.speech=speech.value.trim();
+    $('skipTalk').textContent='Continue';
+    $('reply').textContent=(speech.value.trim()?'“'+speech.value.trim()+'” — ':'')+['The captain repeats the plan. Everyone knows their assignment.','The receivers pull the line into the huddle. One drive at a time.','The defense answers in unison. No more free yards.','The trainers lead a recovery break. Injured players remain out.'][i];
+    $('resumeTeam').style.display='block'
+   })
+  }
+  if(feature==='coach'){bandFrame(S,dt);return true}
+  return false
+ }
  function loop(){raf=requestAnimationFrame(tick)}
  function tick(now){if(!run)return;raf=requestAnimationFrame(tick);const dt=Math.min(0.25,(now-last)/1000);last=now;if(!S||!view)return;
+  if(breakFrame(dt))return;
   pollInput();
   if(api.manual){}else if(NET&&NET.client){NET.frame(dt)}else{acc+=dt*speed*hitsSlow(S);let n=0;const cap=Math.max(16,speed*2);while(acc>=DT&&n<cap){step(S,IN);acc-=DT;n++;handleEv(S.ev);if(NET&&NET.afterStep)NET.afterStep(S.ev);S.ev.length=0;if(!S)break}if(n>=cap)acc=0}
   const st=NET&&NET.client?NET.view():S;draw(st,dt)}
@@ -3782,7 +3985,7 @@ function saturdayRivals(opts){opts=opts||{};
   if(want==='end'&&S.cfg.hook&&S.cfg.hook.end){try{S.cfg.hook.end(st,panel,api)}catch(x){console.warn(x)}return}
   if(want==='end'){const w=g.res?g.res.w:-1;const T=w>=0?TEAMS[S.cfg.t[w]]:null;const mine=w===me.tm;
    panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:600px"><div class="srHd" style="background:${T?T.p:'#333'}"><div style="flex:1"><h2>${T?esc(tName(T))+' win!':'It ends in a tie'}</h2><div style="font:800 13px Nunito;opacity:.9">${cpuOnly?'Final':mine?'Great game, coach.':w<0?'':'Tough loss. Run it back?'}</div></div></div>
-   <div class="srScroll"><div style="display:flex;justify-content:center;align-items:center;gap:18px;font:900 40px 'Baloo 2',Nunito">${logoSVG(TEAMS[S.cfg.t[0]],56)}<span>${g.sc[0]} - ${g.sc[1]}</span>${logoSVG(TEAMS[S.cfg.t[1]],56)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px"><button class="srBtn" id="srRe" style="background:#2e9d4f;flex:1">${NET?(NET.rm[0]?'Waiting for '+esc(NET.peerName||'your friend')+'...':NET.rm[1]?'Accept rematch':'Rematch'):'Play again'}</button>${NET?'':'<button class="srBtn" id="srNew" style="flex:1">New teams</button>'}<button class="srBtn" id="srEx" style="background:#6b7280;flex:1">Exit</button></div>${statTable(st)}</div></div></div>`;
+   <div class="srScroll">${g.incidents?.length?`<details><summary>Medical updates · fictional</summary>${caseList(g.incidents)}</details>`:''}<div style="display:flex;justify-content:center;align-items:center;gap:18px;font:900 40px 'Baloo 2',Nunito">${logoSVG(TEAMS[S.cfg.t[0]],56)}<span>${g.sc[0]} - ${g.sc[1]}</span>${logoSVG(TEAMS[S.cfg.t[1]],56)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px"><button class="srBtn" id="srRe" style="background:#2e9d4f;flex:1">${NET?(NET.rm[0]?'Waiting for '+esc(NET.peerName||'your friend')+'...':NET.rm[1]?'Accept rematch':'Rematch'):'Play again'}</button>${NET?'':'<button class="srBtn" id="srNew" style="flex:1">New teams</button>'}<button class="srBtn" id="srEx" style="background:#6b7280;flex:1">Exit</button></div>${statTable(st)}</div></div></div>`;
    $('srRe').onclick=()=>{if(NET&&NET.rematch){NET.rematch();return}newGame({t:S.cfg.t.slice(),qlen:S.cfg.qlen,diff:S.cfg.diff,ro:S.cfg.ro,wx:S.cfg.wx})};const nb=$('srNew');if(nb)nb.onclick=()=>{panelKey='';S=null;setupMenu()};$('srEx').onclick=()=>UI.x.click();return}}
  function statTable(st){const s=st.g.stats;const row=(n,a,b)=>`<tr><td style="text-align:right;padding:3px 10px;font-weight:900">${a}</td><td style="text-align:center;color:#5a6274;padding:3px 8px">${n}</td><td style="padding:3px 10px;font-weight:900">${b}</td></tr>`;const T0=TEAMS[S.cfg.t[0]],T1=TEAMS[S.cfg.t[1]];
   const q=i=>s[i].pts.map((v,j)=>j<4||st.g.ot>0?v:null).filter(v=>v!=null).join(' &middot; ');
@@ -3799,7 +4002,7 @@ function saturdayRivals(opts){opts=opts||{};
   panel.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{pbTab=b.dataset.tab;panelKey='';});
   panel.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ev().pick=b.dataset.p;panel.innerHTML='';panelKey='picked';if(NET&&NET.pick)NET.pick(b.dataset.p)});
   try{pdDecorate(panel,{off,ev,hold:()=>{panelKey='help'},release:()=>{panel.innerHTML='';panelKey=''},toast:s=>banner(s,'','#ffe14d',1500)})}catch(x){console.warn(x)}}
- function showHelp(){const inG=!!S&&panelKey!=='menu'&&!S.cfg.net&&!cpuOnly&&S.g.ph!=='end'&&!S.g.over;panelKey='help';panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:640px"><div class="srHd" style="background:#1f3b73"><h2 style="flex:1">Controls</h2><button class="srBtn" id="srHX" style="min-height:38px">Close</button></div><div class="srScroll" style="font:700 14px/1.6 Nunito">
+ function showHelp(){if(feature)return;const inG=!!S&&panelKey!=='menu'&&!S.cfg.net&&!cpuOnly&&S.g.ph!=='end'&&!S.g.over;panelKey='help';panel.innerHTML=`<div class="srPan"><div class="srBox" style="max-width:640px"><div class="srHd" style="background:#1f3b73"><h2 style="flex:1">Controls</h2><button class="srBtn" id="srHX" style="min-height:38px">Close</button></div><div class="srScroll" style="font:700 14px/1.6 Nunito">
   <b>Keyboard</b>: WASD move &middot; Shift or R: tap to turn sprint on / off (stamina; it turns off every play) &middot; Space snap / spin / kick &middot; Q / E juke left / right &middot; F stiff arm &middot; X dive or dive tackle &middot; B switch to the defender nearest the ball &middot; 1-5 throw to a receiver (hold for a bullet, tap for a lob).<br>
   <b>Controller</b>: left stick move &middot; RT sprint &middot; A snap / spin / kick &middot; B switch &middot; X dive &middot; Y stiff arm &middot; LB / RB juke &middot; as the QB, A B X Y RB throw to receivers 1-5.<br>
   <b>Phone</b>: left stick to move, buttons on the right change with the situation. Tap a receiver icon to throw, hold it for a bullet.<br>
@@ -3950,25 +4153,115 @@ function drFind(S,tm,num,player){const ro=S&&S.ro&&S.ro[tm];if(!ro)return null;l
 function pN(S,p){if(!p)return '#?';const e=drFind(S,p.tm,p.num,p);return e&&e.nm?e.nm:'#'+p.num}
 /* ---------- injuries ---------- */
 const INJ_L=['ankle','shoulder','knee','hamstring','wrist','ribs'];
+// Solo broadcast stories stay separate from published roster data.
+function intense(S){return S.cfg.diff===4&&!S.cfg.net&&!S.cfg.multi}
+const incidentTypes=[
+ 'Jammed finger|Bruised ribs|Ankle sprain|Muscle cramps|Wind knocked out|Shoulder strain|Hamstring tightness|Turf burn|Bruised thigh|Hyperextended elbow',
+ 'Pulled hamstring|High ankle sprain|Separated shoulder|Concussion protocol|Broken finger|Wrist sprain|Hip pointer|Calf strain|Knee sprain|Broken nose',
+ 'Torn ACL|Torn MCL|Achilles rupture|Broken collarbone|Broken arm|Broken leg|Dislocated shoulder|Torn meniscus|Multiple rib fractures|Pectoral tear|Dislocated knee|Severe concussion',
+ 'Multiple knee ligament tears|Compound fracture|Neck fracture|Skull fracture|Collapsed lung|Concussion with loss of consciousness|Multiple fractures|Internal organ injury|Spinal fracture|Internal bleeding',
+ 'Cardiac arrest · resuscitated|Traumatic brain injury|Brain swelling|Spinal cord injury|Respiratory distress|Critical internal bleeding|Severe spinal trauma|Multiple injuries requiring intensive care'
+].map(row=>row.split('|'));
+const recoveryNotes=['Temporary paralysis · rehabilitation','Permanent paralysis · medical retirement','Partial loss of movement · rehabilitation','Nerve damage · specialist care','Prolonged unconsciousness · monitoring','Respiratory failure · emergency care','Extended intensive care','Multiple operations planned','Permanent mobility impairment','Neurological injury · medical retirement'];
+function caseReport(S,emergency,r){
+ const g=S.g,level=emergency?4:r<.42?0:r<.74?1:r<.94?2:3;
+ const group=incidentTypes[level],idx=emergency?((S.seed>>>0)+(g.emergencyCount||0))%group.length:Math.floor(S.rng()*group.length);
+ let follow=['Cleared after evaluation','Further evaluation','Specialist assessment','Hospital treatment','Stable after emergency care'][level];
+ if(emergency){
+  const outcomes=[[6],[4,9],[4,6],[0,1,2,3,8],[5],[7],[0,1,2,8],[6,7]][idx];
+  follow=recoveryNotes[outcomes[Math.floor(S.rng()*outcomes.length)]]
+ }
+ const sev=level===0?'sh':level===1&&[5,6,7].includes(idx)?'q':'g';
+ return {level:level+1,lbl:group[idx],sev,follow,quarter:g.q}
+}
+function caseHistory(item){
+ try{
+  const key='srv_medical_v1',rows=JSON.parse(localStorage.getItem(key)||'[]');
+  localStorage.setItem(key,JSON.stringify([item,...rows].slice(0,40)))
+ }catch(e){}
+}
+function caseList(rows){
+ return rows.map(i=>'<div style="padding:9px 0;border-bottom:1px solid #bbc9d7"><b>Q'+i.quarter+' · '+esc(i.team)+' · '+esc(i.lbl)+'</b><br>'+esc(i.follow)+'</div>').join('')||'No incidents recorded.'
+}
+// Save sports-story absences by roster slot, never as medical facts about named athletes.
+// Expire the slot adjustment when a new class/year begins.
+function seasonStamp(s){return s.ph!=null&&typeof s.ph==='number'&&s.wk!=null?'path-'+s.ph:'year-'+s.yr}
+function injuryWeek(s){return s.wk??s.w??0}
+function rehabList(s){
+ const week=injuryWeek(s);
+ return (s.rehab||[]).filter(i=>i.year===seasonStamp(s)&&i.until>=week)
+}
+function saveRecovery(s,S){
+ const rows=rehabList(s),week=injuryWeek(s);
+ for(const a of S.g.incidents||[]){
+  if(a.side!==0||a.level<2)continue;
+  const duration=a.level>=4||/retirement/.test(a.follow)?99:a.level===3?4:1;
+  if(rows.some(i=>i.slot===a.slot&&i.unit===a.unit&&i.until>week))continue;
+  rows.push({...a,year:seasonStamp(s),since:week,until:week+duration+1})
+ }
+ s.rehab=rows
+}
+function applyRecovery(S,rows){
+ if(!intense(S)||!S.cfg.inj||!rows?.length)return;
+ for(const i of rows){
+  const line=S.ro[0][i.unit],e=line?.[i.slot];
+  if(!e||e.cu||e.bench)continue;
+  const bench=injBench(S,0),j=bench.findIndex(b=>b.pos===(e.pos||DR_ROLEPOS[e.role]));
+  if(j<0)continue;
+  line[i.slot]={...bench.splice(j,1)[0],role:e.role};
+  drMap.delete(S.ro[0])
+ }
+}
+function recoveryCard(s){
+ const list=rehabList(s),w=injuryWeek(s);
+ if(!list.length)return '';
+ return '<details style="margin:6px 0;background:#edf3fa;padding:10px;border-radius:9px;color:#172c46"><summary style="cursor:pointer;font-weight:900">Team recovery · '+list.length+' updates</summary><small>Fictional Insane stories · Backups play when available</small>'+list.map(i=>{
+  const left=i.until-w,label=left===0?'Cleared to return':i.until-i.since>50?'Out for the year':left===1?'Rehab · final week':'Rehab · '+left+' weeks remaining';
+  return '<p><b>'+esc(i.role)+' · '+esc(i.lbl)+'</b><br>'+esc(i.follow)+' · '+label+'</p>'
+ }).join('')+'</details>'
+}
 const INJ_SEV={sh:'shaken up',q:'out for the quarter',g:'out for the game'};
 function injBench(S,tm){const ro=S.ro[tm];if(ro.b)return ro.b;/* stock rosters: make a 2nd string once (host only) */const T=team(S,tm);const rng=mkRng(S.seed*3+tm*17+1);const used={};[...ro.o,...ro.d,ro.k,ro.p].forEach(e=>used[e.num]=1);
  const tr=T.r.map(v=>v-9);ro.b=Object.keys(DR_BENCH).map(pos=>{const e=mkPlayerR(DR_BENCH[pos],tr,rng,used);e.bench=1;e.pos=pos;return e});drMap.delete(ro);return ro.b}
 function injSlot(S,p){const ro=S.ro[p.tm],who=drFind(S,p.tm,p.num,p);for(const sl of ['o','d']){const k=ro[sl].indexOf(who);if(k>=0)return{sl,k,e:ro[sl][k]}}if(ro.k===who)return{sl:'k',k:0,e:ro.k};if(ro.p===who)return{sl:'p',k:0,e:ro.p};return null}
-function injHit(S,q,c){/* q tackled c */const g=S.g;(S.tkLog=S.tkLog||[]).push({p:q.i,h:S.cfg.hum.map(h=>h.bot?-1:h.pid)});if(S.tkLog.length>80)S.tkLog.shift();if(S.cfg.inj===0||!g.play||g.play.k==='kneel')return;
- const pw=hyp(q.vx-c.vx,q.vz-c.vz)+(q.mv&&q.mv.k==='dive'?2:0);const f=S.force.inj;
- if(pw>14&&!f){g.play.bigHit=1;say(S,'Stopped by '+pN(S,q)+'.',1);evt(S,'bighit',{p:q.i})}
- const who=f?c:c;const dur=(who.r&&who.r.dur)||70;let ch=f?1:Math.max(0,pw-7)*0.0075*(1.6-dur/100);if(!f&&(g.inj||[]).filter(x=>x.tm===who.tm).length>=2)ch=0;
+function injHit(S,q,c,impact){/* q tackled c */const g=S.g;(S.tkLog=S.tkLog||[]).push({p:q.i,h:S.cfg.hum.map(h=>h.bot?-1:h.pid)});if(S.tkLog.length>80)S.tkLog.shift();if(S.cfg.inj===0||!g.play||g.play.k==='kneel')return;
+ const pw=(impact??hyp(q.vx-c.vx,q.vz-c.vz))+(q.mv&&q.mv.k==='dive'?2:0);const f=S.force.inj;
+ if(pw>14&&!f&&!g.play.bigHit){g.play.bigHit=1;say(S,'Stopped by '+pN(S,q)+'.',1);evt(S,'bighit',{p:q.i})}
+ // Space fictional emergencies across eligible tackles. Protect locked career roles.
+ const who=c,dur=who.r?.dur||70;
+ const active=g.inj||[];
+ const special=S.cfg.diff===4&&!S.cfg.net&&!S.cfg.multi&&!f;
+ let emergency=false;
+ if(special){
+  const count=g.emergencyCount||0;
+  const hits=g.emergencyHits=(g.emergencyHits||0)+1;
+  if(count<3&&hits>=(count===0?2:count===1?3:8)){
+   emergency=hits>=(count===0?3:count===1?5:13)||S.rng()<clamp(.16+pw*.034,.2,.72)
+  }
+ }
+ let ch=f||emergency?1:Math.max(0,pw-(special?5:7))*(special?.014:.0075)*(1.6-dur/100);
+ if(!f&&active.filter(x=>x.tm===who.tm).length>=(special?4:2))ch=0;
  if(!(S.rng()<ch))return;S.force.inj=null;const sl=injSlot(S,who);if(!sl)return;
+ if(!f&&(active.some(x=>x.tm===who.tm&&x.sl===sl.sl&&x.k===sl.k)||sl.sl==='p'||sl.sl==='k'||(S.cfg.lock&&S.cfg.lock.side===sl.sl&&S.cfg.lock.k===sl.k&&who.tm===S.cfg.hum[0]?.tm)))return;
  const bench=injBench(S,who.tm);const pos=sl.e.pos||DR_ROLEPOS[sl.e.role]||DR_ROLEPOS[OKEYS[sl.k]];let bi=bench.findIndex(e=>(e.pos||DR_ROLEPOS[e.role])===(pos==='K'?'P':pos));if(bi<0)bi=bench.findIndex(e=>!e.inj);if(bi<0&&sl.sl!=='k'&&sl.sl!=='p')return;
- const r=S.rng();const sev=f&&f.sev?f.sev:r<0.62?'sh':r<0.9?'q':'g';const lbl=INJ_L[(S.rng()*INJ_L.length)|0];
- const I={tm:who.tm,sl:sl.sl,k:sl.k,num:sl.e.num,nm:pN(S,who),lbl,sev,cn:g.cn|0,q:g.q,back:sev==='sh'?(g.cn|0)+(f&&f.plays?f.plays:3):0,bn:-1};
+ const r=S.rng(),entry=special?caseReport(S,emergency,r):null;
+ const sev=entry?.sev||f?.sev||(r<.62?'sh':r<.9?'q':'g'),lbl=entry?.lbl||INJ_L[(S.rng()*INJ_L.length)|0];
+ if(entry){entry.unit=sl.sl;entry.side=who.tm;entry.slot=sl.k;entry.role=sl.e.role;entry.team=team(S,who.tm).a;(g.incidents=g.incidents||[]).push(entry);if(!S.cfg.fast&&S.cfg.hum.length)caseHistory(entry)}
+ const I={tm:who.tm,sl:sl.sl,k:sl.k,num:sl.e.num,emergency,seated:!!entry&&['High ankle sprain','Knee sprain','Pulled hamstring'].includes(lbl),nm:entry?"Player":pN(S,who),lbl,sev,cn:g.cn|0,q:g.q,back:sev==='sh'?(g.cn|0)+(f&&f.plays?f.plays:3):0,bn:-1};
  if(bi>=0&&sl.sl!=='k'&&sl.sl!=='p'){const sub=bench.splice(bi,1)[0];I.bn=sub.num;I.e=sl.e;S.ro[who.tm][sl.sl][sl.k]=Object.assign({},sub,{role:sl.e.role})}else I.e=sl.e;
  (g.inj=g.inj||[]).push(I);g.play.inj=1;who.dn=Math.max(who.dn,4);
+ drMap.delete(S.ro[who.tm]);
+ if(emergency){
+  g.emergencyHits=0;g.emergencyCount=(g.emergencyCount||0)+1;g.play.medical=lbl;g.play.patient=who.i;
+  who.dn=Math.max(who.dn,8);
+  say(S,'Medical timeout. Emergency personnel are on the field.',1);
+  evt(S,'inj',{tm:who.tm,num:I.num});return
+ }
  say(S,'Injury timeout. The training staff is checking on '+I.nm+'.',1);
  say(S,I.nm+' ('+lbl+') is '+INJ_SEV[sev]+(I.bn>=0?'. '+pN(S,{tm:who.tm,num:I.bn})+' comes in.':'.'));evt(S,'inj',{tm:who.tm,num:I.num})}
 function injTick(S){/* before each play: players whose time is up come back */const g=S.g;if(!g.inj||!g.inj.length)return;
  for(const I of g.inj){if(I.ret)continue;const up=I.sev==='sh'?(g.cn|0)>=I.back:I.sev==='q'?g.q>I.q:false;if(!up)continue;I.ret=1;
-  const ro=S.ro[I.tm];if(I.bn>=0){const cur=ro[I.sl][I.k];ro[I.sl][I.k]=I.e;const b=ro.b||(ro.b=[]);const sub=Object.assign({},cur);sub.role=DR_BENCH[sub.pos]||sub.role;b.push(sub)}
+  const ro=S.ro[I.tm];if(I.bn>=0){const cur=ro[I.sl][I.k];ro[I.sl][I.k]=I.e;const b=ro.b||(ro.b=[]);const sub=Object.assign({},cur);sub.role=DR_BENCH[sub.pos]||sub.role;b.push(sub);drMap.delete(ro)}
   say(S,I.nm+' is back in the game.')}
  g.inj=g.inj.filter(I=>!I.ret)}
 const drStars=(n,sz)=>`<span class="drSt" style="${sz?'font-size:'+sz+'px':''}">${'\u2605'.repeat(n)}<i>${'\u2605'.repeat(5-n)}</i></span>`;
@@ -4137,17 +4430,30 @@ SRVX.clientDraft=(N,api,d)=>{let cx=N.dcx;
 /* ---------- in-game: name + stars over the player you control; replay caption; injury report ---------- */
 SRVX.hud=(st,me,view,H,cpuOnly)=>{let tg=H.querySelector('#drTag');if(!tg){drCss();tg=document.createElement('div');tg.id='drTag';tg.className='drTag';H.appendChild(tg);const r=document.createElement('div');r.id='drRepC';r.className='drRep';H.appendChild(r);const ij=document.createElement('div');ij.id='drInj';ij.className='drInj';H.appendChild(ij)}
  const rc=H.querySelector('#drRepC'),ij=H.querySelector('#drInj');const g=st.g;
+ let med=H.querySelector('#srMedical');
+ if(g.ph==='dead'&&(g.play?.medical||g.play?.late)){
+  if(!med){
+   med=document.createElement('div');med.id='srMedical';
+   med.style.cssText='position:absolute;top:21%;left:50%;transform:translateX(-50%);width:min(90%,440px);text-align:center;background:#101c2ff0;color:white;border-top:4px solid #f57461;border-radius:8px;padding:12px;pointer-events:none;font:800 16px system-ui';
+   H.appendChild(med)
+  }
+  const stage=g.phT<2?'Medical timeout · Emergency response':g.phT<4.4?g.play.medical+' · Transport to hospital':'Emergency transport · Out for the game';
+  med.textContent=g.play.late?'LATE HIT  /  Officials separate the teams':'FICTIONAL EVENT  /  '+stage
+ }else if(med)med.remove();
  const mp=!cpuOnly&&me.pid>=0&&st.P?st.P[me.pid]:null;let e=mp?drFind(st,mp.tm,mp.num,mp):null;
  /* classic programs have no named roster: the tag still shows the number and position */if(mp&&!(e&&e.nm))e={nm:'#'+mp.num,sr:0,pos:mp.role};if(e&&e.nm&&(g.ph==='live'||g.ph==='pre')&&!(g.ph==='pre'&&g.km&&g.km.hum)/* kick meter owns that space */&&view&&view.toScreen){const s=view.toScreen(mp.x,3.3,mp.z);if(s.on){const k=e.nm+e.sr+mp.i;if(tg.dataset.k!==k){tg.dataset.k=k;tg.innerHTML=(e.sr?drStars(e.sr,11)+' ':'')+drEsc(e.nm)+((e.pos||e.role||mp.role)?' <span style="opacity:.85;color:#ffd54f">'+drEsc(drPosL(e.pos||e.role||mp.role))+'</span>':'')}tg.style.display='block';{/* keep the tag on screen near the edges */const hw=tg.offsetWidth/2,W=H.clientWidth||innerWidth;tg.style.left=clamp(s.x,hw+4,W-hw-4)+'px';tg.style.top=clamp(s.y,tg.offsetHeight+4,(H.clientHeight||innerHeight)-48)+'px'/* stays above the commentary ticker */}}else tg.style.display='none'}else tg.style.display='none';
  if(g.ph==='replay'&&st.B&&st.B.c>=0&&st.P[st.B.c]){const p=st.P[st.B.c];const q=drFind(st,p.tm,p.num,p);if(q&&q.nm){const k='r'+q.nm;if(rc.dataset.k!==k){rc.dataset.k=k;rc.innerHTML=drStars(q.sr,12)+' '+drEsc(q.nm)+' &middot; '+drEsc(TEAMS[st.cfg.t[p.tm]].a)}rc.style.display='block'}else rc.style.display='none'}else rc.style.display='none';
- const L=g.inj||[];const k2=L.map(I=>I.num+I.sev).join(',');if(ij.dataset.k!==k2){ij.dataset.k=k2;ij.innerHTML=L.length?'<b>INJURY REPORT</b><br>'+L.map(I=>`<span class="injI">+</span>${drEsc(TEAMS[st.cfg.t[I.tm]].a)} ${drEsc(I.nm)} (${drEsc(I.lbl)}) - ${INJ_SEV[I.sev]}`).join('<br>'):''}
+ const L=g.inj||[];const k2=L.map(I=>I.tm+'-'+I.num+I.sev+I.lbl).join(',');if(ij.dataset.k!==k2){ij.dataset.k=k2;ij.innerHTML=L.length?'<b>INJURY REPORT</b><br>'+L.map(I=>`<span class="injI">+</span>${drEsc(TEAMS[st.cfg.t[I.tm]].a)} ${drEsc(I.nm)} (${drEsc(I.lbl)}) - ${INJ_SEV[I.sev]}`).join('<br>'):''}
  ij.style.display=L.length&&(g.ph==='call'||g.ph==='pre'||g.ph==='dead')?'block':'none'};
 /* ---------- menu: Draft vs CPU + Team Builder buttons + injuries toggle ---------- */
 SRVX.menu=(panel,api,get)=>{const row=panel.querySelector('.srNetRow');if(!row||panel.querySelector('#drCpu'))return;const d=document.createElement('div');d.className='srOpt';
- const paintI=()=>`Injuries: <button data-inj="1" class="${SRV_PREF.noInj?'':'on'}">On</button><button data-inj="0" class="${SRV_PREF.noInj?'on':''}">Off</button>`;
+ const paintI=()=>`Injuries: <button data-inj="1" class="${SRV_PREF.noInj?'':'on'}">On</button><button data-inj="0" class="${SRV_PREF.noInj?'on':''}">Off</button><small style="display:block">Insane difficulty · Frequent fictional medical emergencies in solo games when injuries are on</small>`;
  d.innerHTML=`<button id="drCpu" style="background:#6a1b9a;color:#fff">Draft vs CPU</button><button id="lmOpen" style="background:#ef6c00;color:#fff">Team Builder (custom team + logo)</button><button id="cpOpen" style="background:#00897b;color:#fff">Create Player</button><span id="drInjT">${paintI()}</span>`;row.insertAdjacentElement('beforebegin',d);
  const bindI=()=>d.querySelectorAll('[data-inj]').forEach(b=>b.onclick=()=>{SRV_PREF.noInj=b.dataset.inj==='0';savePref();d.querySelector('#drInjT').innerHTML=paintI();bindI()});bindI();
  d.querySelector('#drCpu').onclick=()=>{const o=get();Object.assign(SRV_PREF,{t:o.my,o:o.op,q:o.q,d:o.d});savePref();api.panelKey='menu';
+ const reports=document.createElement('details');reports.style.cssText='width:100%;color:#203450;font:800 14px system-ui;padding:6px';
+ reports.innerHTML='<summary style="cursor:pointer">Insane · Medical history (fictional)</summary><div></div>';d.appendChild(reports);
+ reports.ontoggle=()=>{if(reports.open){let rows=[];try{rows=JSON.parse(localStorage.getItem('srv_medical_v1')||'[]')}catch(e){}reports.querySelector('div').innerHTML=caseList(rows)}};
   drLocal(api,panel,[TEAMS[o.my],TEAMS[o.op]],ro=>{api.panelKey='';api.newGame({t:[o.my,o.op],qlen:o.q*60,diff:o.d,ro})})};
  d.querySelector('#lmOpen').onclick=()=>{api.panelKey='menu';lmOpen(panel,api,get().my)};d.querySelector('#cpOpen').onclick=()=>{const o=get();Object.assign(SRV_PREF,{t:o.my,o:o.op});savePref();api.panelKey='menu';cpOpen(panel,api)}};
 SRVX.fns={newDraft,drPool,drRosters,drBest,drApply,drTurn,drTeamOvr,drSimR,drMk,DR_N};
@@ -4782,6 +5088,7 @@ function bindDifficulty(panel,state,save,load){
   status.textContent=saved?'Saved for next game':'Could not save';
  };
  panel.querySelector('.srHd').after(row);
+ if(state.diff===4)panel.querySelector('.srScroll')?.insertAdjacentHTML('afterbegin',recoveryCard(state));
 }
 const seaBack=api=>{api.panelKey='';api.setupMenu()};
 /* entry screen: continue / start a new season */
@@ -4830,9 +5137,9 @@ function seaHub(panel,api,tab){seaCss();api.panelKey='menu';const s=seaLoad();if
 function seaWx(s,m){const h=m.a;return wxFor(wxConfOf(h)||wxConfOf(s.ti),s.w/Math.max(1,SEA_WEEKS),(s.yr||1)*7919+s.w*131+m.a*17+m.b*3)}
 function seaGo(api,s){const m=seaMine(s);if(!m)return;const opp=m.a===s.ti?m.b:m.a;const wk=s.w;const seed=((Math.random()*1e9)|0)+1;
  const ro=s.ro?[s.ro,mkRoster(opp,seed+1)]:undefined;
- api.panelKey='';api.newGame({t:[s.ti,opp],qlen:(s.q||2)*60,diff:s.diff,seed,ro,wx:seaWx(s,m),hook:{kind:'season',end:(st,panel,A)=>seaEnd(st,panel,A,wk)}})}
+ api.panelKey='';api.newGame({rehab:rehabList(s).filter(i=>i.until>injuryWeek(s)),t:[s.ti,opp],qlen:(s.q||2)*60,diff:s.diff,seed,ro,wx:seaWx(s,m),hook:{kind:'season',end:(st,panel,A)=>seaEnd(st,panel,A,wk)}})}
 function seaEnd(st,panel,api,wk){seaCss();const S=api.S;let s=seaLoad();if(!s)return;const g=st.g;const my=g.sc[0],th=g.sc[1];
- if(!S.seaRec){S.seaRec=1;if(s.w===wk&&seaMine(s))seaPlayed(s,[my,th],g.stats);s=seaLoad()}
+ if(!S.seaRec){S.seaRec=1;if(s.w===wk&&seaMine(s)){saveRecovery(s,S);seaPlayed(s,[my,th],g.stats)}s=seaLoad()}
  const T=TEAMS[S.cfg.t[0]],O=TEAMS[S.cfg.t[1]];const won=my>th;const champ=s&&s.done&&s.champ===s.ti;
  panel.innerHTML=`<div class="srPan" id="seaEnd"><div class="srBox" style="max-width:600px"><div class="srHd" style="background:${won?T.p:'#3a4152'}"><div style="flex:1"><h2>${won?'Win!':my===th?'Tie':'Loss'}${s?' &middot; '+seaRecTxt(s,s.ti):''}</h2><div style="font:800 13px Nunito;opacity:.9">${champ?'CHAMPIONS!':won?'The season rolls on.':'Shake it off. Next week matters.'}${(()=>{const tr=ftTrophy(S.cfg.t[0],S.cfg.t[1]);return tr?'<div style="margin-top:3px">'+(won?'&#127942; '+esc(tr.trophy)+' is yours. '+esc(tr.name)+' win!':esc(tr.trophy)+' goes to '+esc(tName(O))+'.')+'</div>':''})()}</div></div></div>
   <div class="srScroll"><div style="display:flex;justify-content:center;align-items:center;gap:18px;font:900 40px 'Baloo 2',Nunito">${logoSVG(T,56)}<span>${my} - ${th}</span>${logoSVG(O,56)}</div>
@@ -5099,13 +5406,13 @@ function crHub(panel,api,tab){crCss();api.panelKey='menu';const c=crLoad();if(!c
  if($('crSim'))$('crSim').onclick=()=>{/* simulated week: your rating decides how many missions you hit */const R=mkRng(c.seed+c.ph*71+c.wk*19+5);const ovr=crOvr(c);const p=clamp(0.25+(ovr-60)*0.012,0.15,0.8);
   const done=mis.map(()=>R()<p);const sst={};mis.forEach((m,i)=>{if(m.k!=='win'&&m.k!=='noint'&&m.k!=='noto'&&m.k!=='cmp'&&m.k!=='long'&&m.k!=='brk')sst[m.k]=done[i]?m.t+Math.floor(R()*m.t*0.3):Math.floor(m.t*(0.3+R()*0.6))});if(c.pos==='QB'){sst.py=sst.py||Math.round(60+R()*120);sst.ptd=sst.ptd!=null?sst.ptd:Math.floor(R()*2)}else if(c.pos==='RB'){sst.ry=sst.ry||Math.round(25+R()*60);sst.rtd=sst.rtd!=null?sst.rtd:(R()<0.3?1:0)}else if(crSide(c)==='d'){sst.tk=sst.tk||2+Math.floor(R()*5);sst.sk=sst.sk!=null?sst.sk:(R()<(c.pos==='DL'?0.45:0.15)?1:0);sst.int=sst.int!=null?sst.int:(R()<(c.pos==='CB'||c.pos==='S'?0.2:0.06)?1:0);sst.pbu=sst.pbu||(R()<0.4?1:0)}else if(c.pos==='OL'){sst.snaps=20;sst.skA=sst.nosk!=null?0:(R()<0.5?0:1);sst.try=sst.try||Math.round(50+R()*80)}else{sst.recy=sst.recy||Math.round(20+R()*50);sst.rec=sst.rec||2+Math.floor(R()*3);sst.rectd=sst.rectd!=null?sst.rectd:(R()<0.3?1:0)}const sc=seaSimScore(ti,oi,R);const won=sc[0]>sc[1];const out=crAward(c,{done,won,stats:sst,opp:oi,sc});c.qq=0;crSave(c);crResult(panel,api,c,{mis,done,won,sc,ti,oi,out,stats:null,sim:1})}}
 function crGo(api,c,ti,oi){const seed=((Math.random()*1e9)|0)+1;const ro=[crRoster(c,ti,seed),mkRoster(oi,seed+1)];const ph=c.ph,wk=c.wk;
- const P=CR_POS[c.pos];const nD=rtgDrives(c,crBig(c));api.panelKey='';api.newGame({t:[ti,oi],qlen:120,diff:c.diff,seed,ro,lock:{side:P.side,k:P.k},rtg:{tm:0,side:P.side,n:nD,k:P.k,dr:0,log:[],rs:(seed%2147483646)+1},hook:{kind:'career',play:crTrack,end:(st,panel,A)=>crEnd(st,panel,A,ph,wk)}});
+ const P=CR_POS[c.pos];const nD=rtgDrives(c,crBig(c));api.panelKey='';api.newGame({rehab:rehabList(c).filter(i=>i.until>injuryWeek(c)),t:[ti,oi],qlen:120,diff:c.diff,seed,ro,lock:{side:P.side,k:P.k},rtg:{tm:0,side:P.side,n:nD,k:P.k,dr:0,log:[],rs:(seed%2147483646)+1},hook:{kind:'career',play:crTrack,end:(st,panel,A)=>crEnd(st,panel,A,ph,wk)}});
  const S=api.S;if(S){S.crM={i:CR_POS[c.pos].k,pos:c.pos,side:CR_POS[c.pos].side};S.crS={py:0,ptd:0,int:0,att:0,cmp:0,ry:0,rtd:0,car:0,rec:0,recy:0,rectd:0,long:0,to:0};try{api.say('Number '+c.num+', '+c.nm+', is in the lineup for '+TEAMS[ti].c+'.')}catch(e){}}}
 /* drive outcomes from the game-day log: your stops on defense, your points on offense */
 function crRtgStats(S,s){const R=S.cfg.rtg;if(!R)return;s.drives=R.n;s.stop=0;s.pts=0;for(const L of R.log){if(!L.mine)continue;if(R.side==='d'){if(/Punt|Interception|Fumble|downs|Missed|End of half|Safety|Defensive/.test(L.res))s.stop++}else{s.pts+=L.res==='Touchdown'?7:L.res==='Field goal'?3:0}}}
 const crBig=c=>c.wk>=CR_WEEKS-1;/* the last game of each stretch (senior night, rivalry / bowl) gets more drives */
 function crEnd(st,panel,api,ph,wk){crCss();const S=api.S;let c=crLoad();if(!c)return;const g=st.g;
- if(!S.crRes&&c.ph===ph&&c.wk===wk){const s=S.crS||{};crRtgStats(S,s);const won=g.sc[0]>g.sc[1];const mis=(c.mis&&c.mis.L)||crMis(c);const done=mis.map(m=>crMisOk(m,s,won));
+ if(!S.crRes&&c.ph===ph&&c.wk===wk){saveRecovery(c,S);const s=S.crS||{};crRtgStats(S,s);const won=g.sc[0]>g.sc[1];const mis=(c.mis&&c.mis.L)||crMis(c);const done=mis.map(m=>crMisOk(m,s,won));
   const ti=S.cfg.t[0],oi=S.cfg.t[1];const out=crAward(c,{done,won,stats:s,opp:oi,sc:g.sc.slice()});c.qq=0;crSave(c);S.crRes={mis,done,won,sc:g.sc.slice(),ti,oi,out,stats:s}}
  if(S.crRes)crResult(panel,api,crLoad(),S.crRes)}
 function crLine(pos,s){const side=(CR_POS[pos]||{}).side;if(side==='d')return `${s.tk|0} tkl, ${s.sk|0} sk, ${s.int|0} INT, ${s.pbu|0} PBU${s.stop!=null?' · '+s.stop+'/'+(s.drives||0)+' stops':''}`;
@@ -5789,9 +6096,9 @@ function dyAwardsView(d){const A=d.awards;if(!A||!A.gh)return '<div class="seaNo
 function dyWx(d,m){return wxFor(wxConfOf(m.neu?d.ti:m.a),Math.min(1,d.w/13),d.seed+d.yr*977+d.w*31+m.a*7+m.b)}
 function dyGo(api,d){const m=dyMine(d);if(!m)return;const op=m.a===d.ti?m.b:m.a;const wk=d.w,yr=d.yr;const seed=((Math.random()*1e9)|0)+1;let ro;
  try{ro=[dyGameRo(d.ro,d.lk),ftGameRoster(ftRoster(dyFT(op),d.seed+d.yr))]}catch(e){console.warn(e);ro=undefined}
- api.panelKey='';api.newGame({t:[d.ti,op],qlen:(d.q||2)*60,diff:d.diff,seed,ro,wx:dyWx(d,m),hook:{kind:'dynasty',play:dyTrack,end:(st,panel,A)=>dyEnd(st,panel,A,wk,yr)}})}
+ api.panelKey='';api.newGame({rehab:rehabList(d).filter(i=>i.until>injuryWeek(d)),t:[d.ti,op],qlen:(d.q||2)*60,diff:d.diff,seed,ro,wx:dyWx(d,m),hook:{kind:'dynasty',play:dyTrack,end:(st,panel,A)=>dyEnd(st,panel,A,wk,yr)}})}
 function dyEnd(st,panel,api,wk,yr){dyCss();const S=api.S;let d=dyLoad();if(!d)return;const g=st.g;const my=g.sc[0],th=g.sc[1];const op=S.cfg.t[1];
- if(!S.dyRec){S.dyRec=1;if(d.w===wk&&d.yr===yr&&dyMine(d)){dyPlayed(d,[my,th],g.stats&&g.stats[0]);d=dyLoad();try{S.dyUp=dyStandouts(d,S.dyPS);dySave(d)}catch(e){console.warn(e)}}d=dyLoad()}
+ if(!S.dyRec){S.dyRec=1;if(d.w===wk&&d.yr===yr&&dyMine(d)){saveRecovery(d,S);dyPlayed(d,[my,th],g.stats&&g.stats[0]);d=dyLoad();try{S.dyUp=dyStandouts(d,S.dyPS);dySave(d)}catch(e){console.warn(e)}}d=dyLoad()}
  const UP=S.dyUp||[];const prog=UP.length?`<div class="dyProg"><div class="dyProgH">PLAYER PROGRESSION</div>${UP.map(u=>`<div class="dyProgR"><span>#${u.num} ${esc(u.nm)} <small>${u.pos} &middot; ${esc(u.line)}</small></span><span>${u.bo?'<b class="dyBO">BREAKOUT</b>':''}<b>${u.o0} &rarr; ${u.o1}</b></span></div>`).join('')}<div class="dyProgN">Big games raise OVR right away; a big season adds more in the offseason.</div></div>`:'';
  const T=TEAMS[S.cfg.t[0]],O=TEAMS[op];const won=my>th;const L=d.log[d.log.length-1];const champ=d.champ===d.ti&&d.ph==='off';
  panel.innerHTML=`<div class="srPan" id="dyEnd"><div class="srBox" style="max-width:600px"><div class="srHd" style="background:${won?T.p:'#3a4152'}"><div style="flex:1"><h2>${champ?'NATIONAL CHAMPIONS!':won?'Win!':my===th?'Tie':'Loss'} &middot; ${dyRecTxt(d,d.ti)}</h2><div style="font:800 13px Nunito;opacity:.9">${L&&L.tro?(won?'The '+esc(L.tro)+' is yours.':'The '+esc(L.tro)+' goes to '+esc(tName(O))+'.'):won?'Big win for the program.':'The film room awaits.'}</div></div></div>
