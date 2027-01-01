@@ -1541,14 +1541,14 @@ function kickAI(S,p,car,rm){const g=S.g,pl=g.play,B=S.B,o=pl.o,A=g.A[o];const j=
   if(best){p.bt=best.i;const dx=kr.x-best.x,dz=kr.z-best.z,d=hyp(dx,dz)||1;steer(p,best.x+dx/d*1.2,best.z+dz/d*1.2,bd<6?1:0.6)}return true}
  return false}
 /* ---------- moves ---------- */
-// Negative spin direction identifies the special jump in network and replay frames.
+// Negative move direction identifies the special jump in network and replay frames.
 function cardboardLift(p){
- if(p?.mk!=='spin'||p.md!==-1)return 0;
+ if(!p||p.md!==-1||(p.mk!=='spin'&&p.mk!=='swat'))return 0;
  const u=clamp(p.mt/.8,0,1);return 12*u*(1-u)
 }
 function doMove(S,p,k,dir){if(p.st||p.mvc>0||p.mv&&p.mv.k!=='throw')return;const g=S.g;
  const mv={k,t:0,dir:dir||1};p.mv=mv;p.mvc={juke:0.85,spin:1.05,stiff:0.9,dive:9,swat:0.9}[k]||0.8;
- if(p.r.cardboard&&k==='spin')mv.dir=-1;
+ if((p.r.cardboard||p.r.foil)&&k==='spin'||p.r.foil&&k==='swat')mv.dir=-1;
  if(p.r.cardboard&&k==='juke')p.mvc=.42;
  if(k==='juke'){const f=Math.atan2(p.vx,p.vz)||0;const sp=Math.max(maxSp(p)*0.95,6)*agF(p);const lx=Math.cos(f)*dir,lz=-Math.sin(f)*dir;/* right of travel = (cos f, -sin f) */const fx=Math.sin(f),fz=Math.cos(f);p.vx=lx*sp+fx*sp*0.35;p.vz=lz*sp+fz*sp*0.35;mv.vx=p.vx;mv.vz=p.vz;evt(S,'mv',{p:p.i,m:k})}
  if(k==='dive'){const sp=Math.hypot(p.vx,p.vz);let fx=Math.sin(p.f),fz=Math.cos(p.f);if(sp>0.5){fx=p.vx/sp;fz=p.vz/sp}mv.vx=fx*8.5;mv.vz=fz*8.5;evt(S,'mv',{p:p.i,m:k})}
@@ -1586,7 +1586,7 @@ function physics(S,IN,pre){const g=S.g,pl=g.play;for(const p of S.P)p.hIn=0;
    if(m.k==='juke'&&m.t<0.25){p.dvx=m.vx;p.dvz=m.vz}
    if(m.k==='dive'){p.dvx=m.vx*Math.max(0,1-m.t/0.5);p.dvz=m.vz*Math.max(0,1-m.t/0.5);p.vx=p.dvx;p.vz=p.dvz;if(m.t>0.5&&carrier(S)!==p){p.mv=null;p.st=1;p.dn=0.7}}
    if(m.k==='spin'&&!p.r.cardboard){p.dvx*=0.88;p.dvz*=0.88}
-   const life={juke:0.4,spin:p.r.cardboard?.8:.5,stiff:0.55,swat:0.55,throw:0.4,kick:0.6}[m.k];if(life&&m.t>life)p.mv=null}
+   const life={juke:0.4,spin:(p.r.cardboard||p.r.foil)?.8:.5,stiff:0.55,swat:p.r.foil?.8:.55,throw:0.4,kick:0.6}[m.k];if(life&&m.t>life)p.mv=null}
   if(pre&&(g.ph!=='pre'||!p.hIn)){p.dvx=p.dvz=0}
   /* engaged defenders crawl */if(p.engN>0){const b=S.P[p.eng];const dn=p.engN>1?0.07:0.2;p.dvx*=dn;p.dvz*=dn;if(b&&b.job&&g.play&&(g.play.k==='run'||runMode(S,carrier(S)))){const A=g.A[b.tm];const dr=clamp((b.r.blk-p.r.str)/30+0.9+(p.engN>1?0.6:0),0.2,1.8);p.dvz+=A*dr;
      if(g.play.k==='run'&&g.play.oP.run&&b.tm===g.play.o){const hp=g.play.oP.run.p;const hL=hp[hp.length-1][0];const qL=fromW(S,b.tm,g.play.los,g.hash,p.x,p.z).L;const sg=qL>=hL?1:-1;p.dvx+=-A*sg*1.3}}
@@ -1649,9 +1649,9 @@ function contacts(S){const g=S.g,pl=g.play;const c=carrier(S);if(!c)return;const
   if(m&&m.k==='juke'&&m.t<0.4)p*=0.45*agT(c);if(m&&m.k==='spin'&&m.t<0.5)p*=front?0.5:0.7;if(m&&m.k==='stiff'&&m.t<0.55&&front)p*=0.45+(q.r.str-c.r.str)/300;if(dv)p=Math.min(0.95,p+0.25);if(!front)p*=0.92;
   if(c.role==='QB'&&pl.k==='pass'&&!pl.thrown)p=Math.min(0.95,p+0.18);if(q.engN)p*=0.5;if(c.role==='K'||c.role==='P')p=0.95;
   if(!ctlOf(S,q))p*=dF(S,q.tm,[0.85,1,1.1,1.11,1.13]);if(!ctlOf(S,c))p=Math.min(0.97,p*dF(S,c.tm,[1.06,1,0.96,0.955,0.95]));
-  if(c.r.cardboard&&m){
+  if((c.r.cardboard||c.r.foil)&&m){
    if(m.k==='spin'&&m.t>.11&&m.t<.69)continue;
-   if(m.k==='juke')p*=.06
+   if(c.r.cardboard&&m.k==='juke')p*=.06
   }
   q.tkc=0.75;
   if(S.force.noTackle)p=0;
@@ -1981,7 +1981,7 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
    if(mk==='spin'){m.spin+=dt*16}else m.spin=0;m.g.rotation.y=rotY+m.spin;
    const down=p.st?1:0;m.fall=lerp(m.fall,down,down?0.22:0.12);
    const dive=mk==='dive'?1:0;
-   m.body.rotation.x=m.fall*1.45+dive*1.1+(p.pre&&!down?0.35:0)+(sp>2?0.12:0);m.body.position.y=m.fall*0.32+(mk==='swat'?Math.sin(Math.min(1,(p.mt||0)/0.5)*PI)*0.8:0)+(p.cele?Math.abs(Math.sin(tAcc*9))*0.5:0);
+   m.body.rotation.x=m.fall*1.45+dive*1.1+(p.pre&&!down?0.35:0)+(sp>2?0.12:0);m.body.position.y=m.fall*0.32+(mk==='swat'&&p.md!==-1?Math.sin(Math.min(1,(p.mt||0)/0.5)*PI)*0.8:0)+(p.cele?Math.abs(Math.sin(tAcc*9))*0.5:0);
    m.body.position.z=-m.fall*0.4;
    m.lL.rotation.x=Math.sin(ph*4.2)*sw*(1-m.fall);m.lR.rotation.x=-Math.sin(ph*4.2)*sw*(1-m.fall);
    let aLx=-Math.sin(ph*4.2)*sw*0.9,aRx=Math.sin(ph*4.2)*sw*0.9,aLz=0,aRz=0;
@@ -2043,7 +2043,12 @@ function mkView(cv,cfg){const T3=THREE,V=T3.Vector3;const R=new T3.WebGLRenderer
   else if(g.ph==='call'){const Av=view.side===o?A:-A;p=new V(hx,13,losZ-Av*20);l=new V(hx,0,losZ+Av*8);k=0.05}
   else if(view.side!==o&&view.me>=0&&P[view.me]&&P[view.me].tm!==o&&(g.ph==='pre'||g.ph==='live'||g.ph==='dead')){/* defense: aerial chase cam ~10 yd behind YOUR player at all times */const dm=P[view.me];const tg=car||(B&&B.st==='air'?{x:B.tx!=null?B.tx:B.x,z:B.tz!=null?B.tz:B.z}:null);let lx=dm.x,lz=dm.z-A*8;if(tg){const w=0.22;lx=lerp(lx,tg.x,w);lz=lerp(lz,tg.z,w)}const cz=Math.max(-68,Math.min(68,dm.z+A*10));p=new V(dm.x*0.9,9.5,cz);l=new V(lx,0.6,lz);k=0.14}
   else{const off=view.side===o;
-   if(g.ph==='live'&&car&&(pl.res||runMode2(pl,car))){const Ac=g.A[car.tm];const vx=car.vx||0,vz=car.vz||0;const back=off||car.tm===view.side?11:14;p=new V(car.x*0.85-vx*0.15,off||car.tm===view.side?6.2:9,car.z-Ac*back-vz*0.25);l=new V(car.x,1.2,car.z+Ac*7);k=0.1}
+   const passer=P[o*11];
+   if(off&&passer&&(pl.k==='pass'||pl.k==='run')&&(g.ph==='pre'||g.ph==='live'&&(car===passer||B.kind==='snap'&&B.st==='air'))){
+    // Keep the same field-relative framing through backpedals and lateral scrambles.
+    p=new V(passer.x,10,passer.z-A*15);l=new V(passer.x,1,passer.z+A*9);k=1
+   }
+   else if(g.ph==='live'&&car&&(pl.res||runMode2(pl,car))){const Ac=g.A[car.tm];const vx=car.vx||0,vz=car.vz||0;const back=off||car.tm===view.side?11:14;p=new V(car.x*0.85-vx*0.15,off||car.tm===view.side?6.2:9,car.z-Ac*back-vz*0.25);l=new V(car.x,1.2,car.z+Ac*7);k=0.1}
    else if(g.ph==='live'&&B&&B.st==='air'&&B.kind==='pass'){const Av=off?A:-A;p=new V(lerp(hx,B.tx,0.4),off?7:10,lerp(losZ-Av*12,B.tz-Av*16,0.45));l=new V(B.x,1,lerp(B.z,B.tz,0.6));k=0.06}
    else if(g.ph==='dead'&&pl.res){const Av=off?A:-A;p=new V(pl.res.x*0.7,8,pl.res.z-Av*13);l=new V(pl.res.x,0.5,pl.res.z+Av*4);k=0.04}
    else if(off){/* Madden-style: low behind the backfield */const qb=P[o*11]||{x:hx,z:losZ};const qd=Math.max(0,A*(losZ-qb.z));p=new V(qb.x*0.5+hx*0.5,7.4,losZ-A*(13+qd*0.6));l=new V(hx,0,losZ+A*13);k=0.07}
