@@ -1236,7 +1236,7 @@ function step(S,IN){const g=S.g;S.t+=DT;g.phT+=DT;
  if(g.ph==='call'){if(g.pick[0]&&g.pick[1]&&g.phT>0.25)beginPlay(S);else{g.pc-=DT;if(g.pc<=-5&&S.cfg.net){for(let t=0;t<2;t++)if(!g.pick[t])g.pick[t]=cpuPick(S,t)}else if(!S.cfg.net&&!S.cfg.multi&&g.phT>1)for(let t=0;t<2;t++)if(!g.pick[t]&&!isHum(S,t))g.pick[t]=cpuPick(S,t)}}
  else if(g.ph==='pre'){prePhase(S,IN)}
  else if(g.ph==='live'){g.play.t+=DT;livePhase(S,IN);if(!g.ot&&g.ph==='live'){g.clk=Math.max(0,g.clk-DT)}}
- else if(g.ph==='dead'){physics(S,IN,1);const r=g.play&&g.play.res;if(g.phT>(r&&r.long?2.2:1.6)+(g.play&&g.play.medical?5:g.play&&g.play.inj?2.4:0)){if(r&&r.long&&!g.play.inj&&!g.play.rp&&!S.cfg.fast&&!S.cfg.noReplay){g.play.rp=1;g.ph='replay';g.phT=0;evt(S,'replay')}else afterPlay(S)}}
+ else if(g.ph==='dead'){physics(S,IN,1);if(g.play?.foilHit)foilSlide(S);const r=g.play&&g.play.res;if(g.phT>(r&&r.long?2.2:1.6)+(g.play&&g.play.medical?5:g.play&&g.play.inj?2.4:0)){if(r&&r.long&&!g.play.inj&&!g.play.rp&&!S.cfg.fast&&!S.cfg.noReplay){g.play.rp=1;g.ph='replay';g.phT=0;evt(S,'replay')}else afterPlay(S)}}
  else if(g.ph==='replay'){/* a skip tap is remembered, so an early tap still skips once the replay has had 0.6 s */for(const c of S.cfg.hum){const i=IN[c.id];if(i&&i.ev&&i.ev.skip)g.rpSk=1}if(g.phT>6.5||g.rpSk&&g.phT>0.6){g.rpSk=0;g.ph='dead';g.phT=99;afterPlay(S)}}
  else if(g.ph==='try'){/* waiting for 1/2 choice */if(S.cfg.rtg&&!S.cfg.rtg.busy&&typeof rtgIntercept==='function'){g.try=1;if(rtgIntercept(S,'try'))return;g.try=0}if(!isHum(S,g.poss)||g.phT>12)chooseTry(S,cpuTry(S))}
  else if(g.ph==='qend'){if(g.phT>2.2)nextQuarter(S)}
@@ -1621,9 +1621,27 @@ function shed(S,q){const g=S.g,pl=g.play;for(const b of S.P){if(b.eng===q.i){b.e
   if(!pl.pen&&pl.k!=='ko'&&(S.force.pen==='hold'||!S.force.pen&&S.rng()<(pl.k==='pass'?0.011:0.008))&&b.tm===pl.o){S.force.pen=null;flag(S,'hold',b)}}}
  q.eng=-1;q.engN=0;q.sh=0;q.vx*=1.2;q.vz*=1.2}
 /* ---------- tackles ---------- */
+// The whistle fixes forward progress before Foil's sideways knockback.
+function foilHit(S,q,c){
+ const g=S.g,pl=g.play;
+ let dir=Math.sign(c.x-q.x)||Math.sign(q.vx)||1;
+ if(Math.abs(c.x+dir*20)>HW)dir=-dir;
+ pl.foilHit={i:c.i,x:c.x,z:c.z,dir};
+ c.mv=q.mv=null;c.vx=c.vz=0;q.tk=1;
+ if(c.role==='QB'&&pl.k==='pass'&&!pl.thrown&&c.tm===pl.o&&ylOf(S,pl.o,c.z)<pl.los)pl.sack=q.i;
+ evt(S,'tackle',{p:q.i,c:c.i});evt(S,'bighit',{p:q.i});
+ endPlay(S,'tackle')
+}
+function foilSlide(S){
+ const g=S.g,h=g.play.foilHit,c=S.P[h.i],u=clamp(g.phT/.94,0,1);
+ c.x=h.x+h.dir*20*u*(2-u);c.z=h.z;c.vx=c.vz=0;
+ c.st=u>=.86?1:0;c.dn=9;
+ S.B.x=c.x;S.B.z=c.z;S.B.y=c.st?.3:1
+}
 function contacts(S){const g=S.g,pl=g.play;const c=carrier(S);if(!c)return;const A=g.A[c.tm];
  if(S.force.tackleNow){S.force.tackleNow=0;c.st=1;c.dn=9;const q=nearestOpp(S,c)[0];if(c.role==='QB'&&pl.k==='pass'&&!pl.thrown&&ylOf(S,pl.o,c.z)<pl.los&&c.tm===pl.o&&q)pl.sack=q.i;evt(S,'tackle',{p:q?q.i:c.i,c:c.i});endPlay(S,'tackle');return}
  for(let k=0;k<11;k++){const q=S.P[opp(c.tm)*11+k];if(q.st&&!(q.mv&&q.mv.k==='dive'))continue;const dv=q.mv&&q.mv.k==='dive';const d=hyp(q.x-c.x,q.z-c.z);if(d>(dv?1.3:0.95)||q.tkc>0)continue;
+  if(q.r.foil&&!S.force.noTackle)return foilHit(S,q,c);
   if(q.engN&&S.rng()<0.85){q.tkc=0.3;continue}
   /* moves */const front=((q.x-c.x)*c.vx+(q.z-c.z)*c.vz)>0;const m=c.mv;let p=0.86+(q.r.tak-80)/150-(c.r.elu-60)/260-(c.r.str-60)/500;
   const closing=((q.vx-c.vx)*(c.x-q.x)+(q.vz-c.vz)*(c.z-q.z))/Math.max(.1,d);
@@ -2739,7 +2757,7 @@ function hitsLive(S){const g=S.g,pl=g.play,B=S.B;const car=carrier(S);
   const diff=car.r.str-q.r.str,stiff=car.mv&&car.mv.k==='stiff'&&car.mv.t<0.55;
   if(front&&cs>3.5&&(S.force.truck||diff>=12&&S.rng()<(diff-8)/60+(stiff?0.2:0))){S.force.truck=0;q.st=1;q.dn=1.6;q.vx=car.vx*1.1;q.vz=car.vz*1.1;q.mv={k:'trv',t:0,dir:0};q.tkc=0.8;car.vx*=0.8;car.vz*=0.8;
    evt(S,'truck',{p:car.i,q:q.i,x:car.x,z:car.z});say(S,hxPick(S,['He TRUCKS him! Ran him right over!','Run over! #'+car.num+' just bulldozed that man!','Oh, he put him on his back! What a run!']),1);pl.hl=2;g.slo=0.09;hxStreak(S,car);hxTalk(S,car)}}}
-function hxBigHit(S,q,c){const g=S.g,pl=g.play,m=q.mv,tm=m.t;const timing=tm<0.06?0.35:tm<0.12?0.75:tm<0.32?1:0.7;
+function hxBigHit(S,q,c){if(q.r.foil)return foilHit(S,q,c);const g=S.g,pl=g.play,m=q.mv,tm=m.t;const timing=tm<0.06?0.35:tm<0.12?0.75:tm<0.32?1:0.7;
  const cm=c.mv;let p=0.6+(q.r.tak-75)/110+(q.r.str-c.r.str)/240+timing*0.2-(c.r.elu-70)/280;
  if(cm&&cm.k==='juke'&&cm.t<0.4)p*=0.5;if(cm&&cm.k==='spin'&&cm.t<0.5)p*=0.6;if(c.role==='QB'&&!pl.thrown)p+=0.15;
  const fx=S.force.hit;S.force.hit=null;let out=S.rng()<clamp(p,0.1,0.95)?'hit':'whiff';if(fx)out=fx==='whiff'?'whiff':'hit';
