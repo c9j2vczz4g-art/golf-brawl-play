@@ -1117,7 +1117,11 @@ function collegeCall(S,t,r){
  if(a.air>.2||g.togo>11)return pick(['verts','postcorner','mesh','smash','verts','paboot','slants']);
  return pick(['slants','mesh','screen','curlflat','smash','postcorner','paboot'])
 }
-function cpuPick(S,t){const g=S.g,r=S.rng();if(S.cfg.diff>=3&&typeof lgPick==='function'){const lv=lgPick(S,t,r);if(lv)return lv}else if(S.cfg.diff===0&&typeof rkPick==='function'){const lv=rkPick(S,t,r);if(lv)return lv}const call=collegeCall(S,t,r);if(call)return call;if(t!==g.poss){/* defense */const tg=g.togo;let L;if(g.try===2||100-g.yl<4)L=['gl','c0','c1','gl'];else if(tg>=12)L=['c4','c2','prev','c3','fire'];else if(tg<=2)L=['gl','c1','c0','fire','c3'];else L=['c2','c3','c1','fire','c4','c0','c3','c2'];return L[Math.floor(r*L.length)]}
+function cpuPick(S,t){const g=S.g,r=S.rng();
+ // Foil baits the CPU on scrimmage downs. Human callers and kicking tries keep their choices.
+ if(t===g.poss&&!isHum(S,t)&&g.try!==1&&S.ro[1-t].d.some(x=>x.r.foil))
+  return ['slants','curlflat','verts','smash','mesh'][Math.floor(r*5)];
+ if(S.cfg.diff>=3&&typeof lgPick==='function'){const lv=lgPick(S,t,r);if(lv)return lv}else if(S.cfg.diff===0&&typeof rkPick==='function'){const lv=rkPick(S,t,r);if(lv)return lv}const call=collegeCall(S,t,r);if(call)return call;if(t!==g.poss){/* defense */const tg=g.togo;let L;if(g.try===2||100-g.yl<4)L=['gl','c0','c1','gl'];else if(tg>=12)L=['c4','c2','prev','c3','fire'];else if(tg<=2)L=['gl','c1','c0','fire','c3'];else L=['c2','c3','c1','fire','c4','c0','c3','c2'];return L[Math.floor(r*L.length)]}
  const yl=g.yl,tg=g.togo,lead=g.sc[t]-g.sc[opp(t)];
  if(g.try===2){return ['slants','sneak','mesh','dive','smash'][Math.floor(r*5)]}
  if(!g.ot&&g.q>=4&&g.clk<40&&lead>0)return 'kneel';
@@ -1177,6 +1181,18 @@ function snap(S){const g=S.g,pl=g.play;if(g.ph!=='pre'||pl.snap)return;
  if(oP.k==='pass'){/* blitz pickup: backs and tight ends stay in when the defense sends more than we block */let nR=0,nB=0;for(let k=0;k<11;k++){if(DPp(k).job.t==='rush')nR++;if(OP(k).job.t==='pblk')nB++}
   for(const key of ['RB','TE']){if(nR<=nB)break;const p=byKey[key];if(p&&p.job.t==='route'&&S.rng()<0.8){p.job={t:'pblk'};p.pts=null;nB++}}}
  pl.rcv=[];if(oP.k==='pass'){const R=[];for(let k=0;k<11;k++){const p=OP(k);if(p.job.t==='route')R.push(p)}R.sort((a,b)=>fromW(S,o,pl.los,g.hash,a.x,a.z).L-fromW(S,o,pl.los,g.hash,b.x,b.z).L);pl.rcv=R.slice(0,5).map(p=>p.i)}
+ if(pl.rcv.length){
+  const foil=S.P.slice(d*11,d*11+11).find(p=>p.r.foil);
+  if(foil){
+   const target=pl.rcv.includes(foil.job.tg)?foil.job.tg:pl.rcv.reduce((a,b)=>Math.abs(S.P[a].x-foil.x)<=Math.abs(S.P[b].x-foil.x)?a:b);
+   pl.foilTarget=target;pl.foilDB=foil.i;
+   if(!isHum(S,o)){
+    foil.job={t:'man',tg:target};
+    const user=S.cfg.hum.find(c=>c.tm===d&&!c.bot);
+    if(user)user.dpick=foil.k
+   }
+  }
+ }
  /* pass protection assignment */assignBlocks(S,1);
  if(oP.k==='punt'){pl.kT=null}
 }
@@ -1308,7 +1324,14 @@ function ballStep(S){const g=S.g,pl=g.play,B=S.B;
     if(B.kind==='punt'){B.z+=-A*3.5;endPlay(S,'downed');return}
     B.st='loose';B.y=0.15;B.vx*=0.3;B.vz*=0.3;B.vy=0}return}
   /* pass / pitch / snap: parabola */const u=Math.min(1,B.t/B.T);const wdx=B.kind==='pass'&&B.wdx||0,wdz=B.kind==='pass'&&B.wdz||0;/* wind bends the flight into the drifted spot */B.x=lerp(B.ox,B.tx-wdx,u)+wdx*u*u;B.z=lerp(B.oz,B.tz-wdz,u)+wdz*u*u;B.y=lerp(B.oy,B.ty,u)+4*B.h*u*(1-u);
-  if(B.kind==='pass'){pl.passT=B.T-B.t;checkDPI(S)}
+  if(B.kind==='pass'){
+   pl.passT=B.T-B.t;
+   if(pl.cardPass){
+    const target=S.P[B.tgt],blend=clamp(1-pl.passT/.28,0,1);
+    B.x=lerp(B.x,target.x,blend);B.z=lerp(B.z,target.z,blend);
+    if(u>=1){B.tx=B.x;B.tz=B.z}
+   }else checkDPI(S)
+  }
   if(u>=1){arrive(S)}return}
  if(B.st==='loose'){B.x+=B.vx*DT;B.z+=B.vz*DT;B.vx*=0.97;B.vz*=0.97;let best=null,bd=0.9;for(const p of S.P){if(p.st)continue;const dd=hyp(p.x-B.x,p.z-B.z);if(dd<bd){bd=dd;best=p}}
   if(best){B.st='held';B.c=best.i;pl.ret=best.i;if(best.tm!==pl.d&&pl.k==='ko'){say(S,'Kicking team recovers!',1)}}
@@ -1326,6 +1349,13 @@ function throwBall(S,qb,tgt,pw,spot){const g=S.g,pl=g.play,B=S.B;if(B.st!=='held
  let err=((1-qb.r.thr/100)*D*0.09+press*1.1+(qb.mvRun?0.6:0))/df;if(hum)err*=0.8;if(qb.r.cardboard)err*=.025;
  const ea=S.rng()*PI*2,er=Math.abs(gauss(S))*err*0.6;B.er=+er.toFixed(3);tx+=Math.cos(ea)*er;tz+=Math.sin(ea)*er;tx=clamp(tx,-HW-2,HW+2);
  B.st='air';B.kind='pass';B.c=-1;B.ox=B.x;B.oy=1.9;B.oz=B.z;B.tx=tx;B.tz=tz;B.ty=1.3;B.T=hyp(tx-qb.x,tz-qb.z)/v+0.05;B.t=0;B.h=G_*B.T*B.T/8;B.tgt=tgt;B.pw=pw;pl.thrown=1;pl.att=1;qb.mv={k:'throw',t:0};wxThrow(S,B);
+ pl.cardPass=!!qb.r.cardboard;
+ if(pl.foilTarget===tgt){
+  // Stretch travel time after calculating the normal arc and catch point.
+  B.T=Math.max(2.2,B.T*2.5);
+  const user=S.cfg.hum.find(c=>c.tm===pl.d&&!c.bot);
+  if(user&&!S.cfg.lock)selectD(S,user,pl.foilDB)
+ }
  g.stats[pl.o].att++;evt(S,'throw',{p:tgt});pl.dpiChk=0}
 function gauss(S){return (S.rng()+S.rng()+S.rng()-1.5)*1.4}
 function predict(S,p,T){/* route-aware prediction */if(p.pts&&p.job&&p.job.t==='route'&&p.ri<p.pts.length){let x=p.x,z=p.z,left=maxSp(p)*0.95*T,i=p.ri;while(left>0&&i<p.pts.length){const q=p.pts[i];const d=hyp(q[0]-x,q[1]-z);if(d>=left){x+=(q[0]-x)/d*left;z+=(q[1]-z)/d*left;left=0}else{x=q[0];z=q[1];left-=d;i++}}
@@ -1344,6 +1374,7 @@ function resolveCatch(S){const g=S.g,pl=g.play,B=S.B;const r=S.P[B.tgt];const bx
  const foil=S.P.slice(pl.d*11,pl.d*11+11).find(q=>q.r.foil&&!q.st&&hyp(q.x-bx,q.z-bz)<=3);
  if(F){out=F}
  else if(foil){bd=foil;out='int'}
+ else if(pl.cardPass&&r)out='catch';
  else{const recIn=dr<reach,defIn=dd<dreach;
   if(!recIn&&dr<2.7&&!humR&&S.rng()<0.5){r.mv={k:'dive',t:0,dx:(bx-r.x),dz:(bz-r.z)};reach=2.7}
   const recIn2=dr<reach;
@@ -1420,6 +1451,10 @@ function qbAI(S,p){const g=S.g,pl=g.play,B=S.B,o=pl.o;const oP=pl.oP;const t=pl.
  else{steer(p,w.x,w.z,oP.boot?0.85:0.62,0.6);if(pl.k!=='pass'){}}
  if(oP.pa&&t>0.3&&t<0.6){p.fake=1}}
 function cpuRead(S,qb,pr){const g=S.g,pl=g.play,o=pl.o;const t=pl.t;const oP=pl.oP;const tMin=oP.quick?0.75:oP.screen?1.45:oP.pa?1.7:1.25+(oP.drop||0)*0.12;
+ if(pl.foilTarget!=null&&!isHum(S,o)){
+  if(t>=(pr>.45?.42:.83))throwBall(S,qb,pl.foilTarget,.82);
+  return
+ }
  if(pl.cfb&&!pl.thrown&&t>=Math.min(tMin,0.9)&&t-pl.cfb.t>0.3&&S.B.c===qb.i&&rtgCallRead(S,qb,pr))return;
  if(t<tMin||pl.thrown)return;if(((S.t*60)|0)%6)return;
  let best=-1,bs=-1e9,bo=0;for(const ri of pl.rcv){const r=S.P[ri];if(r.st)continue;const T0=hyp(r.x-qb.x,r.z-qb.z)/22;const c=predict(S,r,T0+0.1);let open=99;
